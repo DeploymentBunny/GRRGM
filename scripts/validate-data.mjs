@@ -1,0 +1,48 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const read = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
+const catalog = await read('data/catalog.json');
+const schedule = await read('data/schedules/common-m8.json');
+const schedule2017 = await read('data/schedules/2017-m8.json');
+const schedule2018 = await read('data/schedules/2018-m8.json');
+const procedures = await read('data/procedures.json');
+const specs = await read('data/specifications.json');
+const sources = await read('data/sources.json');
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+assert(catalog.product === 'GRRGM', 'Product name must be GRRGM.');
+assert(catalog.tagline === 'Great Rides Require Great Maintenance', 'Tagline mismatch.');
+assert(catalog.descriptor === 'Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles', 'Descriptor mismatch.');
+assert(catalog.years[0] === 2017 && catalog.years.at(-1) >= 2026, 'Model-year coverage must begin in 2017 and include current catalog year.');
+assert(new Set(catalog.years).size === catalog.years.length, 'Duplicate years.');
+assert(schedule.intervalsMiles.join(',') === '1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000', 'Unexpected interval sequence.');
+assert(schedule.repeatAfterMiles === 50000 && schedule.repeatFromMiles === 5000 && schedule.repeatEveryMiles === 5000, 'Repeat rule missing.');
+assert(schedule.tasks.every(task => task.id && task.label && task.risk), 'Every task needs id, label and risk.');
+assert(new Set(schedule.tasks.map(x => x.id)).size === schedule.tasks.length, 'Duplicate task id.');
+assert(schedule.tasks.every(task => task.intervals === 'all' || task.intervals.every(interval => schedule.intervalsMiles.includes(interval))), 'Task has an unknown interval.');
+assert(procedures.procedures.every(p => p.steps.length >= 3 && p.warning), 'Procedure summary incomplete.');
+assert(Array.isArray(specs.torqueValues) && specs.torqueValues.length === 0, 'Unverified torque values must not be published.');
+const sourceIds = new Set(sources.sources.map(s => s.id));
+for (const id of schedule.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2017.coverage.years.join(',') === '2017', '2017 schedule must only cover 2017.');
+assert(schedule2017.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2017 interval sequence mismatch.');
+assert(new Set(schedule2017.tasks.map(task => task.id)).size === schedule2017.tasks.length, 'Duplicate 2017 task id.');
+for (const task of schedule2017.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2017 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2017.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+  if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
+}
+for (const id of schedule2017.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2018.coverage.years.join(',') === '2018,2019', '2018 schedule must cover 2018 and 2019.');
+assert(schedule2018.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2018 interval sequence mismatch.');
+assert(new Set(schedule2018.tasks.map(task => task.id)).size === schedule2018.tasks.length, 'Duplicate 2018 task id.');
+for (const task of schedule2018.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2018 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2018.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+  if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
+}
+for (const id of schedule2018.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+for (const spec of specs.verified) assert(sourceIds.has(spec.sourceId), `Specification has unknown source ${spec.sourceId}.`);
+for (const file of await readdir(join(root, 'data'))) assert(!file.endsWith('.tmp'), 'Temporary data file found.');
+console.log(`Validated ${catalog.years.length} model years, ${schedule.tasks.length} interval tasks, ${schedule.timeOrDistance.length} time/distance tasks, ${procedures.procedures.length} procedure summaries and ${sources.sources.length} sources.`);

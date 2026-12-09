@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "product": "GRRGM",
+  "tagline": "Great Rides Require Great Maintenance",
+  "descriptor": "Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles",
+  "coverage": {
+    "fromModelYear": 2017,
+    "throughModelYear": 2026,
+    "engineFamily": "Milwaukee-Eight",
+    "note": "Choose the model family and equipment on the motorcycle. Exact model-code-to-equipment mapping is intentionally not inferred."
+  },
+  "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  "familiesByYear": {
+    "2017": ["Touring", "Police Touring", "Trike", "CVO Touring"],
+    "2018": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
+    "2019": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
+    "2020": ["Softail", "Touring", "Trike", "CVO Touring"],
+    "2021": ["Softail", "Touring", "Trike", "CVO Touring"],
+    "2022": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
+    "2023": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
+    "2024": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
+    "2025": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
+    "2026": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"]
+  },
+  "engines": ["107", "114", "117", "121", "121 VVT", "Other M8"],
+  "equipment": {
+    "cooling": ["Oil/air cooled", "Twin-Cooled / liquid-cooled heads", "Not sure"],
+    "clutch": ["Cable", "Hydraulic", "Not sure"]
+  }
+}

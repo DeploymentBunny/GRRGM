@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f56600">
+  <meta name="description" content="Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles">
+  <title>GRRGM — Great Rides Require Great Maintenance</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true"><span>GRRGM</span></div>
+      <div class="brand-copy">
+        <p class="eyebrow">Great Rides Require Great Maintenance</p>
+        <h1>GRRGM</h1>
+        <p class="brand-descriptor">Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles</p>
+        <p id="bike-summary">Milwaukee-Eight · 2017–2026</p>
+      </div>
+      <button id="install-button" class="button button-ghost hidden" type="button">Install</button>
+    </div>
+    <div class="safety-strip"><strong>Planning aid — not a service manual.</strong> Always check the correct official manual before working.</div>
+  </header>
+
+  <nav class="tabbar" aria-label="Main navigation">
+    <button class="tab active" data-view="dashboard" type="button"><span>Overview</span></button>
+    <button class="tab" data-view="schedule" type="button"><span>Schedule</span></button>
+    <button class="tab" data-view="procedures" type="button"><span>Procedures</span></button>
+    <button class="tab" data-view="history" type="button"><span>History</span></button>
+    <button class="tab" data-view="settings" type="button"><span>More</span></button>
+  </nav>
+
+  <main id="main" class="shell">
+    <section id="view-dashboard" class="view active" aria-labelledby="dashboard-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Your motorcycle</p><h2 id="dashboard-title">Service on time</h2></div>
+        <button id="edit-bike" class="button button-small" type="button">Edit profile</button>
+      </div>
+      <div id="no-bike" class="empty-state">
+        <div class="empty-icon">G</div>
+        <h3>Add your motorcycle</h3>
+        <p>Model year, family, equipment, and odometer reading are used locally to customize the schedule.</p>
+        <button id="add-bike" class="button" type="button">Create profile</button>
+      </div>
+      <div id="dashboard-content" class="hidden">
+        <div class="hero-grid">
+          <article class="metric-card accent"><p>Next service interval</p><strong id="next-service-miles">—</strong><span id="previous-service">—</span><span id="distance-left">—</span></article>
+          <article class="metric-card"><p>Odometer</p><strong id="odometer-display">—</strong><button id="update-odometer" class="text-button" type="button">Update</button></article>
+          <article class="metric-card"><p>Profile</p><strong id="profile-display">—</strong><span id="equipment-display">—</span></article>
+        </div>
+        <section class="panel">
+          <div class="panel-title-row"><div><p class="eyebrow">Current checklist</p><h3 id="current-interval-title">—</h3></div><span id="progress-pill" class="pill">0 / 0</span></div>
+          <div id="current-checklist" class="checklist"></div>
+          <div class="panel-actions"><button id="complete-service" class="button" type="button">Record completed service</button><button id="reset-checklist" class="button button-ghost" type="button">Clear checklist</button></div>
+        </section>
+        <section class="panel warning-panel">
+          <h3>Time-based items</h3>
+          <div id="time-tasks" class="due-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-schedule" class="view" aria-labelledby="schedule-title">
+      <div class="section-heading"><div><p class="eyebrow">Model-year schedule</p><h2 id="schedule-title">Service intervals</h2></div></div>
+      <div class="notice"><strong>How to read the schedule:</strong> The 1,000-mile service is the break-in service. The schedule then shows 5,000-mile intervals through 50,000 miles; after that, it repeats from the 5,000-mile interval. Annual and two-year items apply even at low mileage. Previous and next intervals are schedule milestones, not records of completed work.</div>
+      <div id="schedule-notice" class="notice"></div>
+      <div id="interval-chips" class="interval-chips" role="list"></div>
+      <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Selected interval</p><h3 id="schedule-interval-title">1,000 mi</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
+      <section class="panel"><h3>Time or distance</h3><div id="time-distance-list" class="schedule-list"></div></section>
+    </section>
+
+    <section id="view-procedures" class="view" aria-labelledby="procedures-title">
+      <div class="section-heading"><div><p class="eyebrow">Summaries, not complete manuals</p><h2 id="procedures-title">Procedures</h2></div></div>
+      <div id="procedure-list" class="procedure-grid"></div>
+      <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Technical specifications</p><h3>Verified only</h3></div><span class="verified-badge">Source-tracked</span></div><div id="spec-list" class="spec-list"></div><div id="torque-notice" class="notice danger"></div></section>
+    </section>
+
+    <section id="view-history" class="view" aria-labelledby="history-title">
+      <div class="section-heading"><div><p class="eyebrow">Saved only in your browser</p><h2 id="history-title">Service history</h2></div><button id="add-history" class="button button-small" type="button">New entry</button></div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <section id="view-settings" class="view" aria-labelledby="settings-title">
+      <div class="section-heading"><div><p class="eyebrow">Data, sources, and safety</p><h2 id="settings-title">More</h2></div></div>
+      <div class="settings-grid">
+        <section class="panel"><h3>Backup</h3><p>Export your profile, checklist, and service history to JSON. Import replaces data only after validation.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Export</button><label class="button button-ghost file-label">Import<input id="import-backup" type="file" accept="application/json"></label></div></section>
+        <section class="panel"><h3>Report an error</h3><p>Create a GitHub issue with the selected model year, family, and data version. Never include personal information in the report.</p><button id="report-issue" class="button" type="button">Report incorrect information</button></section>
+        <section class="panel"><h3>Sources and data quality</h3><p>Each published item has a source and review date. Numerical torque values are blocked until double-verified for the exact model and joint.</p><div id="source-list" class="source-list"></div></section>
+        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">Data v1 · reviewed 2026-12-09</p></section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="bike-dialog" class="modal">
+    <form id="bike-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">Local profile</p><h2>My motorcycle</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label>Model year<select id="bike-year" required></select></label>
+        <label>Model family<select id="bike-family" required></select></label>
+        <label id="bike-cvo-variant-label" class="hidden">CVO schedule<select id="bike-cvo-variant"><option value="">Select the correct model</option><option value="FLHTKSE">CVO Ultra (FLHTKSE)</option><option value="FLHXSE">CVO Street Glide (FLHXSE)</option><option value="FLTRXSE">CVO Road Glide (FLTRXSE)</option></select></label>
+        <label>Model / code<input id="bike-model" maxlength="60" placeholder="e.g., FLHTK Ultra Limited"></label>
+        <label>M8 variant<select id="bike-engine" required></select></label>
+        <label>Cooling<select id="bike-cooling" required></select></label>
+        <label>Clutch<select id="bike-clutch" required></select></label>
+        <fieldset class="unit-options">
+          <legend>Odometer unit</legend>
+          <label><input type="radio" name="distance-unit" value="mi" checked> Miles</label>
+          <label><input type="radio" name="distance-unit" value="km"> Kilometers</label>
+        </fieldset>
+        <label><span>Odometer (<span id="bike-unit-label">mi</span>)</span><input id="bike-odometer" type="number" min="0" step="any" required></label>
+        <label class="check-row"><input id="bike-spoked" type="checkbox"> Spoked wheels</label>
+      </div>
+      <div class="notice compact">The app does not infer equipment from the model name. Check your selections against the motorcycle and its documentation.</div>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel" formnovalidate>Cancel</button><button id="save-bike" class="button" value="default">Save locally</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="history-dialog" class="modal">
+    <form id="history-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">Service history</p><h2>New entry</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label>Date<input id="history-date" type="date" required></label>
+        <label><span>Odometer (<span id="history-unit-label">mi</span>)</span><input id="history-odometer" type="number" min="0" step="any" required></label>
+        <label class="span-2">Title<input id="history-title-input" maxlength="100" required placeholder="e.g., 10,000 mi service"></label>
+        <label class="span-2">Notes<textarea id="history-notes" rows="4" maxlength="2000"></textarea></label>
+      </div>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel">Cancel</button><button id="save-history" class="button" value="default">Save locally</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="disclaimer-dialog" class="modal modal-wide">
+    <div class="modal-heading"><div><p class="eyebrow">Important safety information</p><h2>Independent maintenance reference</h2></div><button id="close-disclaimer-x" class="icon-button" aria-label="Close">×</button></div>
+    <div class="legal-copy">
+      <p>This application is an independent, community-developed maintenance reference for motorcycles equipped with Milwaukee-Eight engines. It is not affiliated with, endorsed by, or approved by Harley-Davidson Motor Company.</p>
+      <p>Information is provided for general informational and educational purposes only and may contain errors, omissions, or outdated specifications. It is not a substitute for the official service manual for the specific motorcycle, model year, market, equipment and configuration.</p>
+      <p>Motorcycle maintenance and repair involve inherent risks, including serious injury, death and property damage. You are responsible for deciding whether you have the required knowledge, skills, tools and equipment, and for verifying every procedure and specification against official documentation before work begins.</p>
+      <p>To the fullest extent permitted by applicable law, developers and contributors disclaim liability for losses, damage or injuries arising from use of or reliance on the application. A disclaimer cannot exclude liability where exclusion is prohibited by law. If uncertain, consult a qualified motorcycle technician.</p>
+      <p><strong>Privacy:</strong> profile and history are stored locally on this device. Clearing site data can erase them. Use Export Backup.</p>
+    </div>
+    <label class="accept-row"><input id="accept-checkbox" type="checkbox"> I have read and understand the limitations.</label>
+    <div class="modal-actions"><button id="accept-disclaimer" class="button" type="button" disabled>I understand</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

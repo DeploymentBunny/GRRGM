@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only values traceable to a public primary source and scoped to applicable models are shown as verified.",
+  "verified": [
+    {"label":"Baseline interval after break-in service","value":"5,000 mi (approximately 8,047 km)","scope":"Milwaukee-Eight baseline schedule","sourceId":"hd-current-interval-procedure"},
+    {"label":"Break-in service","value":"1,000 mi (approximately 1,609 km)","scope":"Milwaukee-Eight baseline schedule","sourceId":"hd-2017-schedule"},
+    {"label":"Brake fluid","value":"DOT 4; follow the selected model/year schedule for replacement and moisture limits","scope":"Models with DOT 4 hydraulic brake systems","sourceId":"hd-2017-schedule"},
+    {"label":"Spark plugs","value":"Every two years or 30,000 mi (approximately 48,280 km), whichever comes first","scope":"Current M8 schedule baseline","sourceId":"hd-current-interval-procedure"},
+    {"label":"Fuel filter element","value":"100,000 mi (approximately 160,934 km)","scope":"Current M8 schedule baseline","sourceId":"hd-current-interval-procedure"},
+    {"label":"Front fork service","value":"50,000 mi (approximately 80,467 km)","scope":"Verify exact operation for selected model/year","sourceId":"hd-2017-schedule"}
+  ],
+  "torqueValues": [],
+  "torqueNotice": "No numerical torque values are published yet. They must be double-checked against the exact model, model year, fastener, material, lubrication, and threadlocker before they can be presented as fact."
+}
