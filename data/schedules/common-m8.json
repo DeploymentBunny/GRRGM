@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "m8-family-baseline-us",
+  "title": "Milwaukee-Eight family baseline schedule",
+  "market": "US reference; verify local requirements",
+  "coverage": {"years": [2017,2018,2019,2020,2021,2022,2023,2024,2025,2026], "families": ["Softail","Touring","Trike","CVO Touring","CVO Trike"]},
+  "intervalsKm": [1600,8000,16000,24000,32000,40000,48000,56000,64000,72000,80000],
+  "repeatAfterKm": 80000,
+  "repeatFromKm": 8000,
+  "repeatEveryKm": 8000,
+  "tasks": [
+    {"id":"electrical","label":"Kontrollera elutrustning och strömbrytare","action":"Kontroll","intervals":"all","risk":"basic"},
+    {"id":"tires","label":"Kontrollera däcktryck och slitbana","action":"Kontroll","intervals":"all","annual":true,"risk":"basic"},
+    {"id":"spokes","label":"Kontrollera ekerspänning (om utrustad)","action":"Kontroll","intervals":[1600,8000,32000,56000,80000],"requires":"spokedWheels","risk":"advanced","dealerRecommended":true},
+    {"id":"brake-fluid-level","label":"Kontrollera bromsvätskenivå och fukthalt","action":"Kontroll","intervals":"all","annual":true,"risk":"advanced","dealerRecommended":true},
+    {"id":"controls","label":"Kontrollera broms- och kopplingsreglage","action":"Kontroll/smörjning","intervals":"all","risk":"intermediate"},
+    {"id":"air-cleaner","label":"Kontrollera luftfilter; serva vid behov","action":"Kontroll","intervals":[8000,16000,24000,32000,40000,48000,56000,64000,72000,80000],"risk":"basic","severeUse":true},
+    {"id":"engine-oil","label":"Byt motorolja och oljefilter","action":"Byte","intervals":"all","annual":true,"risk":"intermediate","severeUse":true},
+    {"id":"oil-cooler","label":"Rengör oljekylare (om utrustad)","action":"Rengöring","intervals":"all","risk":"basic"},
+    {"id":"primary-lube","label":"Byt primärtransmissionsolja","action":"Byte","intervals":[1600,16000,32000,48000,64000,80000],"risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"transmission-lube","label":"Byt växellådsolja","action":"Byte","intervals":[1600,32000,64000],"risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"lines","label":"Kontrollera olje-, broms- och bränsleledningar","action":"Kontroll","intervals":"all","annual":true,"risk":"advanced","dealerRecommended":true},
+    {"id":"brakes","label":"Kontrollera bromsbelägg och skivor","action":"Kontroll","intervals":"all","risk":"advanced"},
+    {"id":"jiffy","label":"Kontrollera och smörj sidostöd","action":"Kontroll/smörjning","intervals":"all","risk":"basic","severeUse":true},
+    {"id":"clutch","label":"Kontrollera kopplingssystemet enligt utrustning","action":"Kontroll/justering","intervals":"all","risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"belt","label":"Kontrollera drivrem och remhjul; justera vid behov","action":"Kontroll","intervals":"all","risk":"advanced","dealerRecommended":true},
+    {"id":"exhaust","label":"Kontrollera avgassystem, fästen och värmesköldar","action":"Kontroll","intervals":"all","annual":true,"risk":"intermediate"},
+    {"id":"fasteners","label":"Kontrollera angivna säkerhetskritiska fästen enligt servicemanual","action":"Momentkontroll","intervals":[1600,16000,32000,48000,64000,80000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"windshield","label":"Kontrollera vindrutebussningar (om utrustad)","action":"Kontroll","intervals":[16000,32000,48000,64000,80000],"risk":"basic"},
+    {"id":"steering","label":"Kontrollera/justera styrlager enligt modellschema","action":"Kontroll/justering","intervals":[40000,80000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"trike-reverse","label":"Kontrollera backfunktion och parkeringsbroms","action":"Funktionskontroll","intervals":"all","families":["Trike","CVO Trike"],"risk":"advanced","dealerRecommended":true},
+    {"id":"road-test","label":"Provkör och verifiera systemfunktioner","action":"Verifiering","intervals":"all","risk":"advanced"}
+  ],
+  "timeOrDistance": [
+    {"id":"battery","label":"Kontrollera batteri, anslutningar och polskydd","months":12,"risk":"basic"},
+    {"id":"brake-fluid","label":"Spola bromssystem och byt DOT 4-vätska","months":24,"condition":"Tidigare om fukthalten är 3 % eller högre","risk":"advanced","dealerRecommended":true},
+    {"id":"spark-plugs","label":"Byt tändstift","months":24,"km":48000,"whicheverFirst":true,"risk":"intermediate"},
+    {"id":"forks","label":"Renovera framgaffel/byt gaffelolja enligt modellschema","km":80000,"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"fuel-filter","label":"Byt bränslefilterelement","km":161000,"risk":"advanced","dealerRecommended":true},
+    {"id":"coolant","label":"Kontrollera kylsystem; följ exakt modellschema för vätskebyte","months":null,"requires":"liquidCooling","risk":"advanced","dealerRecommended":true,"manualRequired":true,"status":"manual-only"}
+  ],
+  "notes": [
+    "Efter 80 000 km upprepas körsträckeschemat från 8 000-km-steget.",
+    "Krävande körförhållanden kräver tätare service.",
+    "Lokala garanti- och myndighetskrav kan lägga till servicepunkter.",
+    "Exakta moment, mängder och modellspecifika undantag måste verifieras i rätt årsmodells servicemanual."
+  ],
+  "sourceIds": ["hd-2017-schedule","hd-2026-schedule","hd-current-interval-procedure"]
+}

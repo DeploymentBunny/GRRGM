@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only values traceable to a public primary source and scoped to applicable models are shown as verified.",
+  "verified": [
+    {"label":"Grundintervall efter inkörningsservice","value":"8 000 km (5 000 mi)","scope":"Milwaukee-Eight baseline schedule","sourceId":"hd-current-interval-procedure"},
+    {"label":"Inkörningsservice","value":"1 600 km (1 000 mi)","scope":"Milwaukee-Eight baseline schedule","sourceId":"hd-2017-schedule"},
+    {"label":"Bromsvätska","value":"DOT 4; byt vartannat år eller tidigare vid ≥3 % fukt","scope":"Modeller med DOT 4 hydrauliskt bromssystem","sourceId":"hd-current-interval-procedure"},
+    {"label":"Tändstift","value":"Vartannat år eller 48 000 km (30 000 mi), det som inträffar först","scope":"Current M8 schedule baseline","sourceId":"hd-current-interval-procedure"},
+    {"label":"Bränslefilterelement","value":"161 000 km (100 000 mi)","scope":"Current M8 schedule baseline","sourceId":"hd-current-interval-procedure"},
+    {"label":"Framgaffelservice","value":"80 000 km (50 000 mi)","scope":"Verify exact operation for selected model/year","sourceId":"hd-2017-schedule"}
+  ],
+  "torqueValues": [],
+  "torqueNotice": "Inga numeriska åtdragningsmoment publiceras ännu. De måste dubbelverifieras mot exakt modell, årsmodell, fäste, material, smörjning och gänglåsning innan de kan visas som fakta."
+}

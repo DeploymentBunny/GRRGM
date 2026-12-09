@@ -1,0 +1,36 @@
+name: Report incorrect maintenance data
+description: Report a suspected interval, model applicability, procedure summary or specification error.
+title: "Data correction: "
+labels: ["data-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you. Do not include personal information. Safety-critical corrections need a primary-source reference."
+  - type: input
+    id: motorcycle
+    attributes:
+      label: Motorcycle and market
+      description: Model year, family/model, engine, cooling and market.
+      placeholder: "2021 Touring, FLHTK, M8 114, Sweden/EU"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What appears incorrect?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected information and primary source
+      description: Link and document/publication version where possible. Do not paste copyrighted manual pages.
+    validations:
+      required: true
+  - type: checkboxes
+    id: declaration
+    attributes:
+      label: Checks
+      options:
+        - label: I did not include personal information or copyrighted manual scans.
+          required: true

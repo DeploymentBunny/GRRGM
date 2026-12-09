@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "lastReviewed": "2026-12-09",
+  "sources": [
+    {"id":"hd-2017-schedule","title":"2017 Maintenance Service Interval Tables","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/document/original/425664/2017%20Maintenance%20Schedules.pdf","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2018-schedule","title":"2018 Maintenance Schedules","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/document/original/424622/2018%20Maintenance%20Schedules.pdf","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2022-schedule","title":"2022 Maintenance Service Interval Checklists","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/view?id=1597473321813176622","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2023-schedule","title":"2023 Maintenance Service Interval Tables","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/view?id=1797672643414160751","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2024-schedule","title":"2024 Maintenance Schedules & Checklist","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/view?id=1861245071077265791","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2025-schedule","title":"2025 Maintenance Service Interval Checklists","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/detail?documentId=2148807582893419169","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2026-schedule","title":"2026 Maintenance Service Interval Checklists","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/detail?documentId=2193830412767804108","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-current-interval-procedure","title":"Regular Service Intervals","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/procedure/2209381982604157675/BLAISE/1447036/en_US?nid=6549","kind":"primary","reviewed":"2026-12-09"}
+  ]
+}

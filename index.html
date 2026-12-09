@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f26a21">
+  <meta name="description" content="Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles">
+  <title>GRRGM — Great Rides Require Great Maintenance</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Hoppa till innehåll</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true"><span>GRRGM</span></div>
+      <div class="brand-copy">
+        <p class="eyebrow">Great Rides Require Great Maintenance</p>
+        <h1>GRRGM</h1>
+        <p class="brand-descriptor">Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles</p>
+        <p id="bike-summary">Milwaukee-Eight · 2017–2026</p>
+      </div>
+      <button id="install-button" class="button button-ghost hidden" type="button">Installera</button>
+    </div>
+    <div class="safety-strip"><strong>Planeringshjälp — inte verkstadshandbok.</strong> Kontrollera alltid rätt officiell manual före arbete.</div>
+  </header>
+
+  <nav class="tabbar" aria-label="Huvudmeny">
+    <button class="tab active" data-view="dashboard" type="button"><span>Översikt</span></button>
+    <button class="tab" data-view="schedule" type="button"><span>Schema</span></button>
+    <button class="tab" data-view="procedures" type="button"><span>Moment</span></button>
+    <button class="tab" data-view="history" type="button"><span>Historik</span></button>
+    <button class="tab" data-view="settings" type="button"><span>Mer</span></button>
+  </nav>
+
+  <main id="main" class="shell">
+    <section id="view-dashboard" class="view active" aria-labelledby="dashboard-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Din motorcykel</p><h2 id="dashboard-title">Service i rätt tid</h2></div>
+        <button id="edit-bike" class="button button-small" type="button">Redigera profil</button>
+      </div>
+      <div id="no-bike" class="empty-state">
+        <div class="empty-icon">G</div>
+        <h3>Lägg till din motorcykel</h3>
+        <p>Årsmodell, familj, utrustning och mätarställning används lokalt för att anpassa schemat.</p>
+        <button id="add-bike" class="button" type="button">Skapa profil</button>
+      </div>
+      <div id="dashboard-content" class="hidden">
+        <div class="hero-grid">
+          <article class="metric-card accent"><p>Nästa körsträckesteg</p><strong id="next-service-km">—</strong><span id="distance-left">—</span></article>
+          <article class="metric-card"><p>Mätarställning</p><strong id="odometer-display">—</strong><button id="update-odometer" class="text-button" type="button">Uppdatera</button></article>
+          <article class="metric-card"><p>Profil</p><strong id="profile-display">—</strong><span id="equipment-display">—</span></article>
+        </div>
+        <section class="panel">
+          <div class="panel-title-row"><div><p class="eyebrow">Aktuell checklista</p><h3 id="current-interval-title">—</h3></div><span id="progress-pill" class="pill">0 / 0</span></div>
+          <div id="current-checklist" class="checklist"></div>
+          <div class="panel-actions"><button id="complete-service" class="button" type="button">Registrera utförd service</button><button id="reset-checklist" class="button button-ghost" type="button">Nollställ bockar</button></div>
+        </section>
+        <section class="panel warning-panel">
+          <h3>Tidsstyrda punkter</h3>
+          <div id="time-tasks" class="due-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-schedule" class="view" aria-labelledby="schedule-title">
+      <div class="section-heading"><div><p class="eyebrow">Verifierad grundstruktur</p><h2 id="schedule-title">Serviceintervall</h2></div></div>
+      <div class="notice"><strong>Så läser du schemat:</strong> 1 600 km är inkörningsservice. Därefter visas 8 000-km-steg till 80 000 km; sedan upprepas schemat från 8 000-km-steget. Årliga och tvååriga punkter gäller även vid låg körsträcka.</div>
+      <div id="interval-chips" class="interval-chips" role="list"></div>
+      <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Valt intervall</p><h3 id="schedule-interval-title">1 600 km</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
+      <section class="panel"><h3>Tid eller körsträcka</h3><div id="time-distance-list" class="schedule-list"></div></section>
+    </section>
+
+    <section id="view-procedures" class="view" aria-labelledby="procedures-title">
+      <div class="section-heading"><div><p class="eyebrow">Sammanfattningar, inte fulla manualer</p><h2 id="procedures-title">Arbetsmoment</h2></div></div>
+      <div id="procedure-list" class="procedure-grid"></div>
+      <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Tekniska uppgifter</p><h3>Endast verifierat</h3></div><span class="verified-badge">Källspårat</span></div><div id="spec-list" class="spec-list"></div><div id="torque-notice" class="notice danger"></div></section>
+    </section>
+
+    <section id="view-history" class="view" aria-labelledby="history-title">
+      <div class="section-heading"><div><p class="eyebrow">Sparas bara i din webbläsare</p><h2 id="history-title">Servicehistorik</h2></div><button id="add-history" class="button button-small" type="button">Ny post</button></div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <section id="view-settings" class="view" aria-labelledby="settings-title">
+      <div class="section-heading"><div><p class="eyebrow">Data, källor och trygghet</p><h2 id="settings-title">Mer</h2></div></div>
+      <div class="settings-grid">
+        <section class="panel"><h3>Backup</h3><p>Exportera profil, checklista och servicehistorik till JSON. Import ersätter data först efter kontroll.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Exportera</button><label class="button button-ghost file-label">Importera<input id="import-backup" type="file" accept="application/json"></label></div></section>
+        <section class="panel"><h3>Rapportera fel</h3><p>Skapa ett GitHub Issue med vald årsmodell, familj och dataversion. Lägg aldrig personuppgifter i rapporten.</p><button id="report-issue" class="button" type="button">Rapportera felaktig uppgift</button></section>
+        <section class="panel"><h3>Källor och datakvalitet</h3><p>Varje publicerad uppgift har källa och granskningsdatum. Numeriska moment är blockerade tills de är dubbelverifierade för exakt modell och förband.</p><div id="source-list" class="source-list"></div></section>
+        <section class="panel"><h3>Om appen</h3><p>Gratis och oberoende. Ingen inloggning, analys eller molnlagring. Harley-Davidson och modellnamn tillhör respektive rättighetsinnehavare.</p><button id="show-disclaimer" class="button button-ghost" type="button">Visa full ansvarsfriskrivning</button><p class="version">Data v1 · granskad 2026-12-09</p></section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="bike-dialog" class="modal">
+    <form id="bike-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">Lokal profil</p><h2>Min motorcykel</h2></div><button class="icon-button" value="cancel" aria-label="Stäng">×</button></div>
+      <div class="form-grid">
+        <label>Årsmodell<select id="bike-year" required></select></label>
+        <label>Modellfamilj<select id="bike-family" required></select></label>
+        <label>Modell / kod<input id="bike-model" maxlength="60" placeholder="t.ex. FLHTK Ultra Limited"></label>
+        <label>M8-variant<select id="bike-engine" required></select></label>
+        <label>Kylning<select id="bike-cooling" required></select></label>
+        <label>Koppling<select id="bike-clutch" required></select></label>
+        <label>Mätarställning (km)<input id="bike-odometer" type="number" min="0" step="1" required></label>
+        <label class="check-row"><input id="bike-spoked" type="checkbox"> Ekerhjul</label>
+      </div>
+      <div class="notice compact">Appen gissar inte utrustning från modellnamnet. Kontrollera valen mot motorcykeln och dess dokumentation.</div>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel">Avbryt</button><button id="save-bike" class="button" value="default">Spara lokalt</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="history-dialog" class="modal">
+    <form id="history-form" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">Servicehistorik</p><h2>Ny post</h2></div><button class="icon-button" value="cancel" aria-label="Stäng">×</button></div>
+      <div class="form-grid">
+        <label>Datum<input id="history-date" type="date" required></label>
+        <label>Mätarställning (km)<input id="history-km" type="number" min="0" required></label>
+        <label class="span-2">Rubrik<input id="history-title-input" maxlength="100" required placeholder="t.ex. 16 000 km-service"></label>
+        <label class="span-2">Anteckningar<textarea id="history-notes" rows="4" maxlength="2000"></textarea></label>
+      </div>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel">Avbryt</button><button id="save-history" class="button" value="default">Spara lokalt</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="disclaimer-dialog" class="modal modal-wide">
+    <div class="modal-heading"><div><p class="eyebrow">Important safety information</p><h2>Independent maintenance reference</h2></div><button id="close-disclaimer-x" class="icon-button" aria-label="Stäng">×</button></div>
+    <div class="legal-copy">
+      <p>This application is an independent, community-developed maintenance reference for motorcycles equipped with Milwaukee-Eight engines. It is not affiliated with, endorsed by, or approved by Harley-Davidson Motor Company.</p>
+      <p>Information is provided for general informational and educational purposes only and may contain errors, omissions, or outdated specifications. It is not a substitute for the official service manual for the specific motorcycle, model year, market, equipment and configuration.</p>
+      <p>Motorcycle maintenance and repair involve inherent risks, including serious injury, death and property damage. You are responsible for deciding whether you have the required knowledge, skills, tools and equipment, and for verifying every procedure and specification against official documentation before work begins.</p>
+      <p>To the fullest extent permitted by applicable law, developers and contributors disclaim liability for losses, damage or injuries arising from use of or reliance on the application. A disclaimer cannot exclude liability where exclusion is prohibited by law. If uncertain, consult a qualified motorcycle technician.</p>
+      <p><strong>Privacy:</strong> profile and history are stored locally on this device. Clearing site data can erase them. Use Export Backup.</p>
+    </div>
+    <label class="accept-row"><input id="accept-checkbox" type="checkbox"> Jag har läst och förstått begränsningarna.</label>
+    <div class="modal-actions"><button id="accept-disclaimer" class="button" type="button" disabled>Jag förstår</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
