@@ -14,7 +14,10 @@ A free, independent, local-first Progressive Web App for owners of Harley-Davids
 ## What works
 
 - Select model year, family, M8 variant and installed equipment without the app guessing from a model name.
-- View the 1,600 km running-in service, 8,000 km recurring schedule through 80,000 km and longer time/distance items.
+- Enter the odometer in miles or kilometers and view the previous and next schedule milestones in miles.
+- View the 1,000-mile break-in service, 5,000-mile recurring schedule through 50,000 miles and longer time/distance items.
+- Use the 2017 Touring, Police Touring, Trike, CVO Ultra and CVO Street Glide schedule from the supplied 2017 maintenance tables. Select the specific CVO model in the profile.
+- Use the 2018 Softail, Touring, Police Touring, Trike and CVO Touring schedules from the supplied 2018 maintenance tables. The same schedule is used for 2019 based on user-provided information. Select Ultra, Street Glide or Road Glide for a CVO Touring profile.
 - Read original high-level procedure summaries with risk level and explicit manual gates.
 - Save one motorcycle profile, checklist state and service history in IndexedDB with no sign-in.
 - Export/import a JSON backup.
@@ -27,13 +30,21 @@ The public data layer intentionally contains **no numerical torque values** yet.
 
 The year/family selector covers M8 families through 2026. It does not claim that every engine or equipment option applies to every named model. Users select the equipment actually fitted, then verify the official documentation for that motorcycle and market.
 
+The 2017 document applies only to 2017. The 2018 document is also used for 2019 based on user-provided information, not a supplied 2019 document; verify it against the correct model-year schedule. Years after 2019 use a general baseline that must be verified against the correct model-year schedule. The 2017 and 2018 documents also cover non-M8 families, which are outside this app's current coverage. They do not provide fluid quantities or numerical fastener torques; consult the exact service manual, including Shop Practices for torque instructions. Existing 2017–2019 CVO profiles must select the correct model before their checklist is shown.
+
+The schedule uses miles as its reference. Kilometer readings are converted using 1 mile = 1.609344 kilometers; previous and next milestones indicate scheduled intervals, not proof of completed service. Existing profiles, checklists and backups retain their kilometer-based readings.
+
 ## Run locally
 
-```bash
-npm test
-npm run serve
-# open http://localhost:4173
+On Windows, start the local server from PowerShell:
+
+```powershell
+.\scripts\serve.ps1
 ```
+
+The app opens automatically at `http://localhost:4173`. Press Ctrl+C in PowerShell to stop the server. No Python, Node.js or .NET SDK installation is required to serve the app.
+
+To run the data and JavaScript checks, install Node.js and run `npm test`.
 
 ## GitHub Pages
 

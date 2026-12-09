@@ -11,9 +11,9 @@
   },
   "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
   "familiesByYear": {
-    "2017": ["Touring", "Trike", "CVO Touring"],
-    "2018": ["Softail", "Touring", "Trike", "CVO Touring"],
-    "2019": ["Softail", "Touring", "Trike", "CVO Touring"],
+    "2017": ["Touring", "Police Touring", "Trike", "CVO Touring"],
+    "2018": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
+    "2019": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
     "2020": ["Softail", "Touring", "Trike", "CVO Touring"],
     "2021": ["Softail", "Touring", "Trike", "CVO Touring"],
     "2022": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
