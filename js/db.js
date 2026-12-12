@@ -76,6 +76,35 @@ export async function deleteRecord(storeName, id) {
   db.close();
 }
 
+export async function deleteMotorcycle(profileId) {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES, 'readwrite');
+  const profiles = tx.objectStore('profile');
+  const history = tx.objectStore('history');
+  const state = tx.objectStore('state');
+  const remaining = profiles.getAll();
+  remaining.onsuccess = () => {
+    const next = remaining.result.find(profile => profile.id === 'primary' && profile.id !== profileId) ||
+      remaining.result.find(profile => profile.id !== profileId);
+    if (next) state.put({ id: 'active-profile', profileId: next.id });
+    else state.delete('active-profile');
+  };
+  profiles.delete(profileId);
+  state.delete(profileId === 'primary' ? 'current' : `checklist:${profileId}`);
+  const cursor = history.openCursor();
+  cursor.onsuccess = () => {
+    const record = cursor.result;
+    if (!record) return;
+    if ((record.value.profileId || 'primary') === profileId) record.delete();
+    record.continue();
+  };
+  try {
+    await transactionDone(tx);
+  } finally {
+    db.close();
+  }
+}
+
 export async function replaceAll(data) {
   const db = await openDatabase();
   const tx = db.transaction(STORES, 'readwrite');

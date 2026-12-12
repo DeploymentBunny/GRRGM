@@ -284,13 +284,15 @@ const saved = [];
 const stores = { profile: new Map(), history: new Map(), state: new Map() };
 let nextId = 0;
 let failChecklistRead = false;
+let confirmDelete = true;
+let failDelete = false;
 class TestFileReader {
   readAsDataURL(file) { this.result = `data:${file.type};base64,${file.base64}`; this.onload(); }
 }
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => true, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2020, schedule2022, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2020, schedule2022, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
   getRecord: async (store, id) => {
     if (failChecklistRead && store === 'state' && id === 'current') throw new Error('Simulated read failure');
     return stores[store].get(id);
@@ -301,6 +303,15 @@ const context = { document, window: { addEventListener() {} }, crypto: { randomU
     saved.push(['profile', profile], ['state', { id: 'active-profile', profileId: profile.id }]);
     stores.profile.set(profile.id, structuredClone(profile));
     stores.state.set('active-profile', { id: 'active-profile', profileId: profile.id });
+  },
+  deleteMotorcycle: async id => {
+    if (failDelete) throw new Error('Simulated delete failure');
+    stores.profile.delete(id);
+    stores.state.delete(id === 'primary' ? 'current' : `checklist:${id}`);
+    for (const [key, entry] of stores.history) if ((entry.profileId || 'primary') === id) stores.history.delete(key);
+    const next = stores.profile.get('primary') || stores.profile.values().next().value;
+    if (next) stores.state.set('active-profile', { id: 'active-profile', profileId: next.id });
+    else stores.state.delete('active-profile');
   },
   replaceAll: async data => { for (const name of Object.keys(stores)) { stores[name].clear(); for (const record of data[name]) stores[name].set(record.id, structuredClone(record)); } },
   setTimeout, clearTimeout };
@@ -636,5 +647,34 @@ await hooks.importBackup({ text: async () => JSON.stringify(legacyBackup) });
 assert.equal(hooks.state.profile.id, 'primary');
 assert.equal(hooks.state.history[0].id, 'old');
 assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
+
+await hooks.importBackup({ text: async () => JSON.stringify(garageBackup) });
+confirmDelete = false;
+await element('#garage-delete').listeners.click();
+assert.equal(stores.profile.size, 2);
+assert.equal(hooks.state.profile.id, secondId);
+confirmDelete = true;
+failDelete = true;
+await element('#garage-delete').listeners.click();
+assert.equal(stores.profile.size, 2);
+assert.equal(hooks.state.profile.id, secondId);
+assert.match(element('#toast').textContent, /Could not delete motorcycle/);
+failDelete = false;
+await element('#garage-delete').listeners.click();
+assert.equal(stores.profile.has(secondId), false);
+assert.equal(stores.state.has(`checklist:${secondId}`), false);
+assert.equal([...stores.history.values()].some(entry => entry.profileId === secondId), false);
+assert.equal(hooks.state.profile.id, 'primary');
+assert.equal(hooks.state.history[0].id, 'legacy');
+assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
+assert.equal(stores.state.get('active-profile').profileId, 'primary');
+await element('#garage-delete').listeners.click();
+assert.equal(stores.profile.size, 0);
+assert.equal(stores.history.size, 0);
+assert.equal(stores.state.has('current'), false);
+assert.equal(stores.state.has('active-profile'), false);
+assert.equal(hooks.state.profile, null);
+hooks.renderGarage();
+assert.equal(element('#garage-delete').disabled, true);
 
 console.log('Verified model selection and unavailable-profile tests passed.');

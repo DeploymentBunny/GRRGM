@@ -1,4 +1,4 @@
-import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecord, replaceAll, exportAll } from './db.js';
+import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecord, deleteMotorcycle, replaceAll, exportAll } from './db.js';
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from './schedules.js';
 import { modelsForYear, findModel, findCandidate, profileModel } from './models.js';
@@ -140,6 +140,7 @@ function renderGarage() {
   select.disabled = !state.profiles.length;
   select.value = state.profile?.id || '';
   $('#edit-bike').disabled = !state.profile;
+  $('#garage-delete').disabled = !state.profile;
   const photo = $('#bike-photo-display');
   const hasPhoto = validPhoto(state.profile?.photoDataUrl);
   photo.src = hasPhoto ? state.profile.photoDataUrl : MOTORCYCLE_SILHOUETTE;
@@ -425,6 +426,28 @@ function bindEvents() {
   $('#garage-add').addEventListener('click', () => openBikeDialog(true));
   $('#edit-bike').addEventListener('click', () => openBikeDialog(false));
   $('#update-odometer').addEventListener('click', () => openBikeDialog(false));
+  $('#garage-delete').addEventListener('click', async () => {
+    const profile = state.profile;
+    if (!profile || !confirm(`Delete ${profileName(profile)}? Its photo, service history and checklist will be permanently deleted from this device. This cannot be undone.`)) return;
+    $('#main').inert = true;
+    try {
+      await deleteMotorcycle(profile.id);
+    } catch (error) {
+      console.error(error);
+      toast(`Could not delete motorcycle: ${error.message}`);
+      $('#main').inert = false;
+      return;
+    }
+    try {
+      await loadLocalData();
+      renderAll();
+      toast('Motorcycle deleted.');
+      $('#main').inert = false;
+    } catch (error) {
+      console.error(error);
+      toast(`Motorcycle deleted, but the garage could not be reloaded: ${error.message}. Reload the app.`);
+    }
+  });
   $('#garage-select').addEventListener('change', async event => {
     const select = event.target;
     const profile = state.profiles.find(item => item.id === select.value);
