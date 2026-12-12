@@ -9,6 +9,7 @@ const schedule2017 = await read('data/schedules/2017-m8.json');
 const schedule2018 = await read('data/schedules/2018-m8.json');
 const schedule2023 = await read('data/schedules/2023-m8.json');
 const schedule2024 = await read('data/schedules/2024-m8.json');
+const schedule2025 = await read('data/schedules/2025-m8.json');
 const procedures = await read('data/procedures.json');
 const specs = await read('data/specifications.json');
 const sources = await read('data/sources.json');
@@ -68,6 +69,18 @@ assert(new Set(schedule2024.timeOrDistance.map(task => task.id)).size === schedu
 for (const id of schedule2024.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2024.coverage.softailVariants.join(',') === 'FL,FX', 'Unexpected 2024 Softail model coverage.');
 assert(schedule2024.coverage.cvoVariants.join(',') === 'FLHXSE,FLTRXSE,FLTRXSTSE', 'Unexpected 2024 CVO model coverage.');
+assert(schedule2025.coverage.years.join(',') === '2025', '2025 schedule must only cover 2025.');
+assert(schedule2025.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2025 interval sequence mismatch.');
+assert(new Set(schedule2025.tasks.map(task => task.id)).size === schedule2025.tasks.length, 'Duplicate 2025 task id.');
+for (const task of schedule2025.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2025 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2025.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+  if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
+}
+assert(new Set(schedule2025.timeOrDistance.map(task => task.id)).size === schedule2025.timeOrDistance.length, 'Duplicate 2025 time/distance task id.');
+for (const id of schedule2025.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2025.coverage.softailVariants.join(',') === 'FL,FX', 'Unexpected 2025 Softail model coverage.');
+assert(schedule2025.coverage.cvoVariants.join(',') === 'FLHXSE,FLTRXSE,FLTRXSTSE', 'Unexpected 2025 CVO model coverage.');
 for (const spec of specs.verified) assert(sourceIds.has(spec.sourceId), `Specification has unknown source ${spec.sourceId}.`);
 for (const file of await readdir(join(root, 'data'))) assert(!file.endsWith('.tmp'), 'Temporary data file found.');
 console.log(`Validated ${catalog.years.length} model years, ${schedule.tasks.length} interval tasks, ${schedule.timeOrDistance.length} time/distance tasks, ${procedures.procedures.length} procedure summaries and ${sources.sources.length} sources.`);

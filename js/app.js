@@ -5,7 +5,7 @@ import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from './
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2023: null, schedule2024: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2023: null, schedule2024: null, schedule2025: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
 
 async function fetchJson(path) {
   const response = await fetch(path);
@@ -50,7 +50,7 @@ function fillSelect(select, values, selected) {
 }
 
 function variantOptionsFor(year, family) {
-  if (year === 2024 && family === 'Softail') return [
+  if ((year === 2024 || year === 2025) && family === 'Softail') return [
     ['FL', 'Softail FL models'],
     ['FX', 'Softail FX models']
   ];
@@ -66,7 +66,7 @@ function variantOptionsFor(year, family) {
     ['FLTRKSEANV', 'CVO Road Glide Limited Anniversary (FLTRKSEANV)'],
     ['FLTRXSE', 'CVO Road Glide (FLTRXSE)']
   ];
-  if (year === 2024) return [
+  if (year === 2024 || year === 2025) return [
     ['FLHXSE', 'CVO Street Glide (FLHXSE)'],
     ['FLTRXSE', 'CVO Road Glide (FLTRXSE)'],
     ['FLTRXSTSE', 'CVO Road Glide ST (FLTRXSTSE)']
@@ -160,8 +160,10 @@ function renderSchedule(interval = state.selectedInterval) {
   $('#interval-chips').innerHTML = state.schedule.intervalsMiles.map(miles => `<button class="interval-chip ${miles === state.selectedInterval ? 'active' : ''}" data-miles="${miles}" role="listitem" type="button">${formatDistance(miles, 'mi')}</button>`).join('');
   const ready = scheduleReady(state.profile);
   const tasks = tasksForInterval(state.schedule, state.selectedInterval, state.profile);
-  const year = state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : null;
-  const pages = year === 2024
+  const year = state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : null;
+  const pages = year === 2025
+    ? state.schedule2025.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2025.sourcePages[state.profile?.family] || ''
+    : year === 2024
     ? state.schedule2024.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2024.sourcePages[state.profile?.family] || ''
     : year === 2023
       ? state.schedule2023.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2023.sourcePages[state.profile?.family] || ''
@@ -169,15 +171,15 @@ function renderSchedule(interval = state.selectedInterval) {
   let scheduleLabel = `${year} schedule`;
   if (year === 2018 && Number(state.profile?.year) === 2019) {
     scheduleLabel = '2019 schedule, using the 2018 schedule based on user-provided information';
-  } else if (year === 2024 && state.profile?.family === 'CVO Touring') {
-    scheduleLabel = `2024 ${state.profile.scheduleVariant} schedule`;
-  } else if (year === 2024 && state.profile?.family === 'Softail') {
-    scheduleLabel = `2024 Softail ${state.profile.scheduleVariant} schedule`;
+  } else if ((year === 2024 || year === 2025) && state.profile?.family === 'CVO Touring') {
+    scheduleLabel = `${year} ${state.profile.scheduleVariant} schedule`;
+  } else if ((year === 2024 || year === 2025) && state.profile?.family === 'Softail') {
+    scheduleLabel = `${year} Softail ${state.profile.scheduleVariant} schedule`;
   } else if (year === 2023 && state.profile?.family === 'CVO Touring') {
     scheduleLabel = `2023 ${state.profile.scheduleVariant} schedule`;
   }
   const source = year ? state.sources.sources.find(item => item.id === `hd-${year}-schedule`) : null;
-  const sourceTitle = year === 2023 || year === 2024 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
+  const sourceTitle = year >= 2023 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
   $('#schedule-notice').innerHTML = !ready ? 'No verified schedule covers this year, family, or model. Consult the correct official manual.' : year ? `${scheduleLabel}: <a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>, PDF pages ${pages}. For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
   $('#schedule-interval-title').textContent = formatDistance(state.selectedInterval, 'mi');
   $('#schedule-count').textContent = `${tasks.length} items`;
@@ -285,7 +287,7 @@ async function loadLocalData() {
 }
 
 function renderAll() {
-  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024);
+  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025);
   renderDashboard();
   renderSchedule();
   renderProcedures();
@@ -374,8 +376,8 @@ function bindEvents() {
 
 async function init() {
   try {
-    [state.catalog, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.procedures, state.specs, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
+    [state.catalog, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.procedures, state.specs, state.sources] = await Promise.all([
+      fetchJson('data/catalog.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();

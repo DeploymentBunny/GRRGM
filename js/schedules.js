@@ -1,7 +1,8 @@
 import { normalizeInterval } from './distance.js';
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025) {
   if (Number(profile?.year) === 2017) return schedule2017;
+  if (schedule2025?.coverage.years.includes(Number(profile?.year))) return schedule2025;
   if (schedule2024?.coverage.years.includes(Number(profile?.year))) return schedule2024;
   if (schedule2023?.coverage.years.includes(Number(profile?.year))) return schedule2023;
   if (schedule2018.coverage.years.includes(Number(profile?.year))) return schedule2018;
@@ -10,7 +11,7 @@ export function selectSchedule(profile, baseline, schedule2017, schedule2018, sc
 
 export function scheduleReady(profile) {
   const year = Number(profile?.year);
-  if (year === 2024) {
+  if (year === 2025 || year === 2024) {
     const families = ['Softail', 'Touring', 'Police Touring', 'CVO Touring', 'Trike'];
     if (!families.includes(profile.family)) return false;
     if (profile.family === 'Softail') return ['FL', 'FX'].includes(profile.scheduleVariant);
