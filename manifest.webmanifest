@@ -1,7 +1,7 @@
 {
   "name": "GRRGM — Great Rides Require Great Maintenance",
   "short_name": "GRRGM",
-  "description": "Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles",
+  "description": "Maintenance Made Simple for Harley-Davidson Motorcycles",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

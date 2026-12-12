@@ -1,11 +1,12 @@
 import { getRecord, getAllRecords, putRecord, deleteRecord, replaceAll, exportAll } from './db.js';
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from './schedules.js';
+import { modelsForYear, findModel, candidatesForYear, findCandidate, profileModel } from './models.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2023: null, schedule2024: null, schedule2025: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
 
 async function fetchJson(path) {
   const response = await fetch(path);
@@ -41,72 +42,58 @@ function toast(message) {
   toast.timer = setTimeout(() => node.classList.remove('show'), 3200);
 }
 
-function familiesForYear(year) {
-  return state.catalog.familiesByYear[String(year)] || [];
-}
-
 function fillSelect(select, values, selected) {
   select.innerHTML = values.map(v => `<option${String(v) === String(selected) ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('');
 }
 
-function variantOptionsFor(year, family) {
-  if ((year === 2024 || year === 2025) && family === 'Softail') return [
-    ['FL', 'Softail FL models'],
-    ['FX', 'Softail FX models']
-  ];
-  if (family !== 'CVO Touring') return [];
-  if (year === 2017) return [['FLHTKSE', 'CVO Ultra (FLHTKSE)'], ['FLHXSE', 'CVO Street Glide (FLHXSE)']];
-  if (year === 2018 || year === 2019) return [
-    ['FLHTKSE', 'CVO Ultra (FLHTKSE)'],
-    ['FLHXSE', 'CVO Street Glide (FLHXSE)'],
-    ['FLTRXSE', 'CVO Road Glide (FLTRXSE)']
-  ];
-  if (year === 2023) return [
-    ['FLHXSE', 'CVO Street Glide (FLHXSE)'],
-    ['FLTRKSEANV', 'CVO Road Glide Limited Anniversary (FLTRKSEANV)'],
-    ['FLTRXSE', 'CVO Road Glide (FLTRXSE)']
-  ];
-  if (year === 2024 || year === 2025) return [
-    ['FLHXSE', 'CVO Street Glide (FLHXSE)'],
-    ['FLTRXSE', 'CVO Road Glide (FLTRXSE)'],
-    ['FLTRXSTSE', 'CVO Road Glide ST (FLTRXSTSE)']
-  ];
-  return [];
+function updateModelPresets(selected = '') {
+  const select = $('#bike-model-preset');
+  const year = $('#bike-year').value;
+  const models = modelsForYear(state.catalog, year);
+  const candidates = candidatesForYear(state.candidates, year).filter(candidate => !models.some(model => model.nhtsaModelId === candidate.id));
+  select.innerHTML = `<option value="">Select your model</option>${models.length ? `<optgroup label="Verified service data">${models.map(model => `<option value="${escapeHtml(model.code)}">${escapeHtml(`${model.name} (${model.code})`)}</option>`).join('')}</optgroup>` : ''}${candidates.length ? `<optgroup label="Model names only — not yet verified">${candidates.map(model => `<option value="nhtsa:${model.id}">${escapeHtml(model.name)}</option>`).join('')}</optgroup>` : ''}<option value="__other__">My model is not listed</option>`;
+  if (selected === '__other__' || models.some(model => model.code === selected) || candidates.some(model => `nhtsa:${model.id}` === selected)) select.value = selected;
 }
 
-function updateVariantField(selected = $('#bike-schedule-variant').value) {
-  const year = Number($('#bike-year').value);
-  const variants = variantOptionsFor(year, $('#bike-family').value);
-  const select = $('#bike-schedule-variant');
-  select.innerHTML = `<option value="">Select the correct model</option>${variants.map(([value, label]) => `<option value="${value}">${escapeHtml(label)}</option>`).join('')}`;
-  if (variants.some(([value]) => value === selected)) select.value = selected;
-  const visible = variants.length > 0;
-  $('#bike-schedule-variant-label').classList.toggle('hidden', !visible);
-  select.required = visible;
+function applyModelPreset() {
+  const selected = $('#bike-model-preset').value;
+  const model = findModel(state.catalog, $('#bike-year').value, selected);
+  $('#bike-other-model-label').classList.toggle('hidden', selected !== '__other__');
+  $('#bike-spoked-label').classList.toggle('hidden', !model);
+  $('#bike-spoked').checked = Boolean(model);
+  $('#bike-model-notice').textContent = model
+    ? 'Available factory configuration is prefilled; unknown equipment is marked Not sure. Confirm the wheels fitted and check the official manual for modifications and market differences.'
+    : !selected
+      ? 'Select your model, or choose “My model is not listed” if it is missing. Model names are not verified for every year or market.'
+      : 'Your model is not available yet. We are working on it; consult its official manual in the meantime.';
 }
 
 function renderBikeForm() {
   const p = state.profile || {};
   fillSelect($('#bike-year'), state.catalog.years, p.year || state.catalog.years.at(-1));
-  fillSelect($('#bike-family'), familiesForYear(p.year || state.catalog.years.at(-1)), p.family);
-  fillSelect($('#bike-engine'), state.catalog.engines, p.engine || state.catalog.engines[0]);
-  fillSelect($('#bike-cooling'), state.catalog.equipment.cooling, p.cooling || state.catalog.equipment.cooling[0]);
-  fillSelect($('#bike-clutch'), state.catalog.equipment.clutch, p.clutch || state.catalog.equipment.clutch[0]);
-  updateVariantField(p.scheduleVariant || '');
-  $('#bike-model').value = p.model || '';
+  const candidate = findCandidate(state.candidates, p.year, p.modelCandidateId);
+  const mapped = candidate && modelsForYear(state.catalog, p.year).find(model => model.nhtsaModelId === candidate.id);
+  updateModelPresets(profileModel(state.catalog, p) ? p.modelCode : mapped ? mapped.code : candidate ? p.modelCandidateId : p.id ? '__other__' : '');
+  applyModelPreset();
+  $('#bike-model').value = profileModel(state.catalog, p) ? '' : p.model || '';
   const unit = p.id ? profileUnit() : 'mi';
   $(`input[name="distance-unit"][value="${unit}"]`).checked = true;
   $('#bike-unit-label').textContent = unit;
   $('#bike-odometer').dataset.unit = unit;
   $('#bike-odometer').value = inputDistance(p.odometer ?? 0, unit);
-  $('#bike-spoked').checked = Boolean(p.spokedWheels);
+  if (profileModel(state.catalog, p) && p.wheelsConfirmed === true) $('#bike-spoked').checked = Boolean(p.spokedWheels);
+}
+
+function profileReady() {
+  return Boolean(profileModel(state.catalog, state.profile)) &&
+    state.schedule !== state.baseline && scheduleReady(state.profile);
 }
 
 function profileName(profile) {
-  if (!profile) return 'Milwaukee-Eight · 2017–2026';
-  const model = profile.model || profile.family;
-  const variant = profile.scheduleVariant ? ` (${profile.scheduleVariant})` : '';
-  return `${profile.year} ${model}${variant} · M8 ${profile.engine}`;
+  if (!profile) return 'Twin Cam and Milwaukee-Eight';
+  const model = profileModel(state.catalog, profile);
+  return model ? `${model.year} ${model.name} (${model.code}) · ${model.engineFamily} ${model.engine}`
+    : `${profile.year} ${profile.model || 'Model not selected'}`;
 }
 
 function renderDashboard() {
@@ -117,29 +104,44 @@ function renderDashboard() {
   $('#bike-summary').textContent = profileName(state.profile);
   if (!hasProfile) return;
 
+  const ready = profileReady();
+  $('#odometer-display').textContent = formatDistance(fromKm(state.profile.odometer, profileUnit()), profileUnit());
+  $('#profile-display').textContent = ready ? profileName(state.profile) : `${state.profile.year} ${state.profile.model || 'Model not selected'}`;
+  $('#equipment-display').textContent = ready ? `${state.profile.cooling} · ${state.profile.clutch} clutch` : 'Select a listed model to see verified details.';
+  $('#complete-service').disabled = !ready;
+  $('#reset-checklist').disabled = !ready;
+  if (!ready) {
+    $('#next-service-miles').textContent = 'Unavailable';
+    $('#previous-service').textContent = 'No verified schedule available';
+    $('#distance-left').textContent = 'Consult the exact model-year manual.';
+    $('#current-interval-title').textContent = 'No verified schedule';
+    $('#current-checklist').innerHTML = '<div class="notice danger">Your model is not available yet. We are working on it. If you have an older profile, edit it and select a listed model. Consult the official manual.</div>';
+    updateProgress();
+    renderTimeTasks();
+    return;
+  }
   const { previous, next: target } = serviceIntervals(state.profile.odometer, state.schedule);
   const normalized = normalizeInterval(target, state.schedule);
-  const tasks = tasksForInterval(state.schedule, target, state.profile);
-  const ready = scheduleReady(state.profile);
+  const tasks = tasksForInterval(state.schedule, target, scheduleProfile());
   $('#next-service-miles').textContent = formatDistance(target, 'mi');
   $('#previous-service').textContent = previous === null ? 'Previous interval: none' : `Previous interval: ${formatDistance(previous, 'mi')}`;
   $('#distance-left').textContent = `Approximately ${formatDistance(Math.max(0, target - fromKm(state.profile.odometer, 'mi')), 'mi')} remaining · ${formatDistance(normalized, 'mi')} checklist`;
-  $('#odometer-display').textContent = formatDistance(fromKm(state.profile.odometer, profileUnit()), profileUnit());
-  $('#profile-display').textContent = `${state.profile.year} ${state.profile.family}${state.profile.scheduleVariant ? ` · ${state.profile.scheduleVariant}` : ''}`;
-  $('#equipment-display').textContent = `M8 ${state.profile.engine} · ${state.profile.cooling} · ${state.profile.clutch} clutch`;
   $('#current-interval-title').textContent = `${formatDistance(target, 'mi')} service`;
 
   const specific = state.schedule !== state.baseline;
-  const scheduleKey = specific ? `${state.schedule.id}:${state.profile.family}:${state.profile.scheduleVariant || ''}${Number(state.profile.year) === 2019 ? ':2019' : ''}` : state.schedule.id;
+  const scheduleKey = specific ? `${state.schedule.id}:${state.profile.year}:${state.profile.modelCode}:${state.profile.family}:${state.profile.scheduleVariant || ''}` : state.schedule.id;
   if (!state.checklist || state.checklist.targetMiles !== target || (state.checklist.scheduleKey !== scheduleKey && (state.checklist.scheduleKey || specific))) state.checklist = { id: 'current', targetMiles: target, scheduleKey, checked: [] };
-  $('#complete-service').disabled = !ready;
-  $('#current-checklist').innerHTML = ready ? tasks.map(task => {
+  $('#current-checklist').innerHTML = tasks.map(task => {
     const checked = state.checklist.checked.includes(task.id);
     const notes = [task.dealerRecommended ? 'A service shop is recommended if data, tools, or skills are unavailable' : '', task.annual ? 'Also at least annually where specified by the schedule' : '', task.severeUse ? 'More frequently under severe riding conditions' : ''].filter(Boolean).join(' · ');
     return `<label class="check-item"><input type="checkbox" data-task-id="${task.id}" ${checked ? 'checked' : ''}><span><strong>${escapeHtml(task.label)}</strong><small>${escapeHtml(notes || task.action)}</small></span><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></label>`;
-  }).join('') : '<div class="notice danger">This year, family, or model is not covered by a verified schedule. Consult its official manual; select the exact CVO Touring model where prompted.</div>';
+  }).join('');
   updateProgress();
   renderTimeTasks();
+}
+
+function scheduleProfile() {
+  return { ...state.profile, spokedWheels: state.profile.wheelsConfirmed === true ? state.profile.spokedWheels : true };
 }
 
 function updateProgress() {
@@ -149,7 +151,7 @@ function updateProgress() {
 }
 
 function renderTimeTasks() {
-  $('#time-tasks').innerHTML = !scheduleReady(state.profile) ? 'No verified schedule covers this year, family, or model. Consult the correct official manual.' : state.schedule.timeOrDistance.filter(task => taskApplies(task, state.profile)).map(task => {
+  $('#time-tasks').innerHTML = !profileReady() ? 'Your model is not available yet. Consult the correct official manual.' : state.schedule.timeOrDistance.filter(task => taskApplies(task, scheduleProfile())).map(task => {
     const timing = task.months && task.miles ? `${task.months} months or ${formatDistance(task.miles, 'mi')}, whichever comes first` : task.months ? `${task.months} months` : task.miles ? formatDistance(task.miles, 'mi') : task.condition ? '' : 'Manual for the exact model required';
     return `<div class="due-item"><strong>${escapeHtml(task.label)}</strong><span>${escapeHtml([timing, task.condition].filter(Boolean).join(' · '))}</span></div>`;
   }).join('');
@@ -157,18 +159,21 @@ function renderTimeTasks() {
 
 function renderSchedule(interval = state.selectedInterval) {
   state.selectedInterval = Number(interval);
-  $('#interval-chips').innerHTML = state.schedule.intervalsMiles.map(miles => `<button class="interval-chip ${miles === state.selectedInterval ? 'active' : ''}" data-miles="${miles}" role="listitem" type="button">${formatDistance(miles, 'mi')}</button>`).join('');
-  const ready = scheduleReady(state.profile);
-  const tasks = tasksForInterval(state.schedule, state.selectedInterval, state.profile);
-  const year = state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : null;
-  const pages = year === 2025
+  const ready = profileReady();
+  $('#interval-chips').innerHTML = !ready ? '' : state.schedule.intervalsMiles.map(miles => `<button class="interval-chip ${miles === state.selectedInterval ? 'active' : ''}" data-miles="${miles}" role="listitem" type="button">${formatDistance(miles, 'mi')}</button>`).join('');
+  const tasks = ready ? tasksForInterval(state.schedule, state.selectedInterval, scheduleProfile()) : [];
+  const year = state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : null;
+  const pages = state.schedule === state.twinCam2017 ? '12–13' : year === 2025
     ? state.schedule2025.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2025.sourcePages[state.profile?.family] || ''
     : year === 2024
     ? state.schedule2024.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2024.sourcePages[state.profile?.family] || ''
     : year === 2023
       ? state.schedule2023.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2023.sourcePages[state.profile?.family] || ''
-    : year === 2017 ? '4–10 and 21–22' : '4–16';
-  let scheduleLabel = `${year} schedule`;
+    : year === 2017 ? state.profile?.family === 'Trike' ? '21–22'
+      : state.profile?.family === 'Police Touring' ? '6–7'
+      : state.profile?.family === 'CVO Touring' ? state.profile.scheduleVariant === 'FLHTKSE' ? '8–9' : '10–11'
+      : '4–5' : '4–16';
+  let scheduleLabel = state.schedule === state.twinCam2017 ? '2017 Twin Cam Dyna schedule' : `${year} schedule`;
   if (year === 2018 && Number(state.profile?.year) === 2019) {
     scheduleLabel = '2019 schedule, using the 2018 schedule based on user-provided information';
   } else if ((year === 2024 || year === 2025) && state.profile?.family === 'CVO Touring') {
@@ -180,17 +185,23 @@ function renderSchedule(interval = state.selectedInterval) {
   }
   const source = year ? state.sources.sources.find(item => item.id === `hd-${year}-schedule`) : null;
   const sourceTitle = year >= 2023 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
-  $('#schedule-notice').innerHTML = !ready ? 'No verified schedule covers this year, family, or model. Consult the correct official manual.' : year ? `${scheduleLabel}: <a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>, PDF pages ${pages}. For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
-  $('#schedule-interval-title').textContent = formatDistance(state.selectedInterval, 'mi');
+  $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: <a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>, PDF pages ${pages}. For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
+  $('#schedule-interval-title').textContent = !ready ? 'No verified schedule' : formatDistance(state.selectedInterval, 'mi');
   $('#schedule-count').textContent = `${tasks.length} items`;
   $('#schedule-list').innerHTML = tasks.map(task => `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml([task.action, task.annual ? 'also time-based' : '', task.manualRequired ? 'official manual required' : ''].filter(Boolean).join(' · '))}</p></div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`).join('');
-  $('#time-distance-list').innerHTML = (ready ? state.schedule.timeOrDistance : []).filter(task => taskApplies(task, state.profile)).map(task => {
+  $('#time-distance-list').innerHTML = (ready ? state.schedule.timeOrDistance : []).filter(task => taskApplies(task, scheduleProfile())).map(task => {
     const parts = [task.months ? `${task.months} months` : '', task.miles ? formatDistance(task.miles, 'mi') : '', task.whicheverFirst ? 'whichever comes first' : '', task.condition || ''].filter(Boolean);
     return `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml(parts.join(' · '))}</p></div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
   }).join('');
 }
 
 function renderProcedures() {
+  if (!profileReady() || state.profile?.engineFamily === 'Twin Cam') {
+    $('#procedure-list').innerHTML = '<div class="notice">Procedures are not available for this model. Consult the exact service manual.</div>';
+    $('#spec-list').innerHTML = '';
+    $('#torque-notice').textContent = 'Specifications must be verified for the exact motorcycle.';
+    return;
+  }
   $('#procedure-list').innerHTML = state.procedures.procedures.map(proc => `<article class="procedure-card" data-risk="${proc.risk}"><button class="procedure-card-header" type="button" aria-expanded="false"><div><h3>${escapeHtml(proc.title)}</h3><p>${escapeHtml(proc.summary)}</p></div><span>＋</span></button><div class="procedure-card-body"><p><strong>Prepare:</strong> ${proc.tools.map(escapeHtml).join(' · ')}</p><ol>${proc.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol><div class="procedure-warning"><strong>Warning:</strong> ${escapeHtml(proc.warning)}</div></div></article>`).join('');
   $('#spec-list').innerHTML = state.specs.verified.map(spec => `<div class="spec-item"><span>${escapeHtml(spec.label)} · ${escapeHtml(spec.scope)}</span><strong>${escapeHtml(spec.value)}</strong></div>`).join('');
   $('#torque-notice').textContent = state.specs.torqueNotice;
@@ -274,7 +285,7 @@ function reportIssue() {
   const parts = location.pathname.split('/').filter(Boolean);
   let base = 'https://github.com/DeploymentBunny/GRRGM';
   if (host.endsWith('.github.io') && parts[0]) base = `https://github.com/${host.split('.')[0]}/${parts[0]}`;
-  const profile = state.profile ? `${state.profile.year} ${state.profile.family}, M8 ${state.profile.engine}` : 'No local profile';
+  const profile = state.profile ? profileName(state.profile) : 'No local profile';
   const title = encodeURIComponent('Data correction: ');
   const body = encodeURIComponent(`## What appears incorrect\n\n\n## Expected information and source\n\n\n## App context\n- Profile: ${profile}\n- Data reviewed: ${state.sources.lastReviewed}\n\nDo not include personal information.`);
   location.href = `${base}/issues/new?title=${title}&body=${body}&labels=data-correction`;
@@ -287,7 +298,7 @@ async function loadLocalData() {
 }
 
 function renderAll() {
-  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025);
+  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017);
   renderDashboard();
   renderSchedule();
   renderProcedures();
@@ -304,8 +315,15 @@ function bindEvents() {
   $('#add-bike').addEventListener('click', openBikeDialog);
   $('#edit-bike').addEventListener('click', openBikeDialog);
   $('#update-odometer').addEventListener('click', openBikeDialog);
-  $('#bike-year').addEventListener('change', event => { fillSelect($('#bike-family'), familiesForYear(event.target.value)); updateVariantField(); });
-  $('#bike-family').addEventListener('change', updateVariantField);
+  $('#bike-year').addEventListener('change', () => {
+    updateModelPresets();
+    $('#bike-model').value = '';
+    applyModelPreset();
+  });
+  $('#bike-model-preset').addEventListener('change', () => {
+    $('#bike-model').value = '';
+    applyModelPreset();
+  });
   $$('input[name="distance-unit"]').forEach(radio => radio.addEventListener('change', event => {
     const input = $('#bike-odometer');
     const unit = event.target.value;
@@ -320,15 +338,20 @@ function bindEvents() {
     const odometer = Number($('#bike-odometer').value);
     const distanceUnit = $('input[name="distance-unit"]:checked').value;
     const odometerKm = toKm(odometer, distanceUnit);
-    if (!state.catalog.years.includes(year) || !Number.isFinite(odometerKm) || odometer < 0) return toast('Check the model year and odometer reading.');
-    state.profile = { id:'primary', year, family:$('#bike-family').value, model:$('#bike-model').value.trim(), scheduleVariant:$('#bike-schedule-variant').value, engine:$('#bike-engine').value, cooling:$('#bike-cooling').value, clutch:$('#bike-clutch').value, odometer:odometerKm, distanceUnit, spokedWheels:$('#bike-spoked').checked, updatedAt:new Date().toISOString() };
+    const code = $('#bike-model-preset').value;
+    const model = findModel(state.catalog, year, code);
+    const candidate = findCandidate(state.candidates, year, code);
+    if (!state.catalog.years.includes(year) || !Number.isFinite(odometerKm) || odometer < 0 || (!model && !candidate && code !== '__other__')) return toast('Check the model year, model, and odometer reading.');
+    state.profile = model
+      ? { id:'primary', year, model:`${model.name} (${model.code})`, modelCode:model.code, family:model.family, scheduleVariant:model.scheduleVariant, engineFamily:model.engineFamily, engine:model.engine, cooling:model.cooling, clutch:model.clutch, spokedWheels:$('#bike-spoked').checked, wheelsConfirmed:true, odometer:odometerKm, distanceUnit, updatedAt:new Date().toISOString() }
+      : { id:'primary', year, model:candidate ? candidate.name : $('#bike-model').value.trim(), modelCode:'', ...(candidate ? { modelCandidateId:code } : {}), odometer:odometerKm, distanceUnit, updatedAt:new Date().toISOString() };
     await putRecord('profile', state.profile);
     $('#bike-dialog').close();
     renderAll();
     toast('Profile saved locally.');
   });
   $('#current-checklist').addEventListener('change', saveChecklist);
-  $('#reset-checklist').addEventListener('click', async () => { if (!state.checklist) return; state.checklist.checked = []; await putRecord('state', state.checklist); renderDashboard(); });
+  $('#reset-checklist').addEventListener('click', async () => { if (!state.checklist || !profileReady()) return; state.checklist.checked = []; await putRecord('state', state.checklist); renderDashboard(); });
   $('#complete-service').addEventListener('click', () => openHistoryDialog(true));
   $('#add-history').addEventListener('click', () => openHistoryDialog(false));
   $('#history-form').addEventListener('submit', async event => {
@@ -341,7 +364,7 @@ function bindEvents() {
     await putRecord('history', entry);
     state.history.push(entry);
     if (km > state.profile.odometer) { state.profile.odometer = km; await putRecord('profile', state.profile); }
-    if (state.checklist) { state.checklist.checked = []; await putRecord('state', state.checklist); }
+    if (state.checklist && profileReady()) { state.checklist.checked = []; await putRecord('state', state.checklist); }
     $('#history-dialog').close();
     renderAll();
     toast('Service entry saved locally.');
@@ -376,8 +399,8 @@ function bindEvents() {
 
 async function init() {
   try {
-    [state.catalog, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.procedures, state.specs, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
+    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.procedures, state.specs, state.sources] = await Promise.all([
+      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();

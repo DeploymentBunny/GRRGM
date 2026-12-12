@@ -1,7 +1,7 @@
-const CACHE = 'grrgm-v10';
+const CACHE = 'grrgm-v16';
 const ASSETS = [
-  './','index.html','css/style.css','js/app.js','js/db.js','js/distance.js','js/schedules.js','manifest.webmanifest',
-  'data/catalog.json','data/schedules/common-m8.json','data/schedules/2017-m8.json','data/schedules/2018-m8.json','data/schedules/2023-m8.json','data/schedules/2024-m8.json','data/schedules/2025-m8.json','data/procedures.json','data/specifications.json','data/sources.json',
+  './','index.html','css/style.css','js/app.js','js/db.js','js/distance.js','js/schedules.js','js/models.js','manifest.webmanifest',
+  'data/catalog.json','data/nhtsa-models.json','data/schedules/common-m8.json','data/schedules/2017-m8.json','data/schedules/2017-twincam-dyna.json','data/schedules/2018-m8.json','data/schedules/2023-m8.json','data/schedules/2024-m8.json','data/schedules/2025-m8.json','data/procedures.json','data/specifications.json','data/sources.json',
   'assets/icon-192.png','assets/icon-512.png'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));

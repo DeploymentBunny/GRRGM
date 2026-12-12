@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "product": "GRRGM",
   "tagline": "Great Rides Require Great Maintenance",
-  "descriptor": "Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles",
+  "descriptor": "Maintenance Made Simple for Harley-Davidson Motorcycles",
   "coverage": {
-    "fromModelYear": 2017,
+    "fromModelYear": 1998,
     "throughModelYear": 2026,
-    "engineFamily": "Milwaukee-Eight",
-    "note": "Choose the model family and equipment on the motorcycle. Exact model-code-to-equipment mapping is intentionally not inferred."
+    "engineFamily": "Twin Cam and Milwaukee-Eight",
+    "note": "Model presets contain source-reviewed factory defaults; confirm actual equipment and any modifications."
   },
-  "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  "years": [1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],
   "familiesByYear": {
-    "2017": ["Touring", "Police Touring", "Trike", "CVO Touring"],
+    "2017": ["Touring", "Police Touring", "Trike", "CVO Touring", "Dyna", "Softail", "CVO Softail"],
     "2018": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
     "2019": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
     "2020": ["Softail", "Touring", "Trike", "CVO Touring"],
@@ -22,7 +22,54 @@
     "2025": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
     "2026": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"]
   },
-  "engines": ["107", "114", "117", "121", "121 VVT", "Other M8"],
+  "legacyFamilies": ["Dyna", "Softail", "Touring", "Police Touring", "Trike", "CVO Touring", "CVO Softail", "Other / unknown"],
+  "models": [
+    {
+      "year": 2017,
+      "code": "FLHXS",
+      "name": "Street Glide Special",
+      "nhtsaModelId": 8516,
+      "family": "Touring",
+      "scheduleVariant": "",
+      "engineFamily": "Milwaukee-Eight",
+      "engine": "107",
+      "cooling": "Oil/air cooled",
+      "clutch": "Hydraulic",
+      "spokedWheels": false,
+      "sourceIds": ["nhtsa-2017-flhxs", "hd-2017-schedule", "motorcycle-2017-flhxs", "tmc-2017-flhxs"]
+    },
+    {
+      "year": 2017,
+      "code": "FLHR",
+      "name": "Road King",
+      "nhtsaModelId": 8508,
+      "family": "Touring",
+      "scheduleVariant": "",
+      "engineFamily": "Milwaukee-Eight",
+      "engine": "107",
+      "cooling": "Oil/air cooled",
+      "clutch": "Hydraulic",
+      "spokedWheels": false,
+      "sourceIds": ["nhtsa-2017-flhr", "hd-2017-schedule", "motorcycle-2017-flhr", "tmc-2017-flhr"]
+    },
+    {"year":2017,"code":"FLHRXS","name":"Road King Special","nhtsaModelId":36545,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Oil/air cooled","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhrxs"]},
+    {"year":2017,"code":"FLHTCU","name":"Electra Glide Ultra Classic","nhtsaModelId":8509,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Oil/air cooled","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhtcu"]},
+    {"year":2017,"code":"FLHTK","name":"Ultra Limited","nhtsaModelId":36065,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhtk"]},
+    {"year":2017,"code":"FLHTKL","name":"Ultra Limited Low","nhtsaModelId":8512,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhtkl"]},
+    {"year":2017,"code":"FLHX","name":"Street Glide","nhtsaModelId":8515,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Oil/air cooled","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhx"]},
+    {"year":2017,"code":"FLTRX","name":"Road Glide","nhtsaModelId":36067,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Oil/air cooled","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-fltrx"]},
+    {"year":2017,"code":"FLTRXS","name":"Road Glide Special","nhtsaModelId":8518,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Oil/air cooled","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-fltrxs"]},
+    {"year":2017,"code":"FLTRU","name":"Road Glide Ultra","nhtsaModelId":8519,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-fltru"]},
+    {"year":2017,"code":"FLHTCUTG","name":"Tri Glide Ultra","nhtsaModelId":36550,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhtcutg"]},
+    {"year":2017,"code":"FLRT","name":"Freewheeler","nhtsaModelId":8521,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Oil/air cooled","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flrt"]},
+    {"year":2017,"code":"FLHTKSE","name":"CVO Limited","nhtsaModelId":12635,"family":"CVO Touring","scheduleVariant":"FLHTKSE","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhtkse"]},
+    {"year":2017,"code":"FLHXSE","name":"CVO Street Glide","nhtsaModelId":8525,"family":"CVO Touring","scheduleVariant":"FLHXSE","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Hydraulic","spokedWheels":false,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motorcycle-2017-flhxse"]},
+    {"year":2017,"code":"FLHP","name":"Police Road King","nhtsaModelId":8507,"family":"Police Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Not sure","clutch":"Hydraulic","spokedWheels":null,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motogallery-2017-touring"]},
+    {"year":2017,"code":"FLHTP","name":"Police Electra Glide","nhtsaModelId":12627,"family":"Police Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Not sure","clutch":"Hydraulic","spokedWheels":null,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motogallery-2017-touring"]},
+    {"year":2017,"code":"FLHTK SHRINE","name":"Ultra Limited Shrine","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"107","cooling":"Not sure","clutch":"Hydraulic","spokedWheels":null,"sourceIds":["hd-2017-vin-update","hd-2017-schedule","motogallery-2017-touring"]}
+  ],
+  "engines": ["107", "114", "117", "121", "121 VVT", "Other M8", "Not sure"],
+  "twinCamEngines": ["88", "96", "103", "110", "Other Twin Cam", "Not sure"],
   "equipment": {
     "cooling": ["Oil/air cooled", "Twin-Cooled / liquid-cooled heads", "Not sure"],
     "clutch": ["Cable", "Hydraulic", "Not sure"]

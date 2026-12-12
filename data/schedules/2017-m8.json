@@ -44,7 +44,7 @@
     {"id":"trike-suspension","label":"Check air suspension pressure, operation and leaks","action":"Inspection","intervals":"all","families":["Trike"],"annual":true,"risk":"advanced","dealerRecommended":true,"severeUse":true},
     {"id":"exhaust","label":"Inspect exhaust for leaks, cracks and loose or missing fasteners or shields","action":"Inspection","intervals":"all","families":["Touring","Police Touring","CVO Touring"],"risk":"intermediate","severeUse":true},
     {"id":"trike-exhaust","label":"Inspect exhaust for leaks, cracks and loose or missing fasteners or shields","action":"Inspection","intervals":"all","families":["Trike"],"annual":true,"risk":"intermediate","severeUse":true},
-    {"id":"fuel-door","label":"Lubricate fuel door hinge and latch","action":"Lubrication","intervals":"all","families":["Touring","Police Touring","Trike"],"risk":"basic"},
+    {"id":"fuel-door","label":"Lubricate fuel door hinge and latch if fitted","action":"Lubrication","intervals":"all","families":["Touring","Police Touring","Trike"],"risk":"basic"},
     {"id":"cvo-fuel-door","label":"Lubricate fuel door hinge and latch","action":"Lubrication","intervals":"all","families":["CVO Touring"],"variants":["FLHTKSE"],"risk":"basic"},
     {"id":"forks","label":"Disassemble, inspect and rebuild front forks; replace fork oil","action":"Overhaul","intervals":[50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
     {"id":"damper-rebuild","label":"Replace or rebuild hydraulic steering damper","action":"Overhaul","intervals":[50000],"families":["Trike"],"risk":"advanced","dealerRecommended":true},

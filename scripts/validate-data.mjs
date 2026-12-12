@@ -4,20 +4,22 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
 const catalog = await read('data/catalog.json');
+const candidates = await read('data/nhtsa-models.json');
 const schedule = await read('data/schedules/common-m8.json');
 const schedule2017 = await read('data/schedules/2017-m8.json');
 const schedule2018 = await read('data/schedules/2018-m8.json');
 const schedule2023 = await read('data/schedules/2023-m8.json');
 const schedule2024 = await read('data/schedules/2024-m8.json');
 const schedule2025 = await read('data/schedules/2025-m8.json');
+const twinCam2017 = await read('data/schedules/2017-twincam-dyna.json');
 const procedures = await read('data/procedures.json');
 const specs = await read('data/specifications.json');
 const sources = await read('data/sources.json');
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 assert(catalog.product === 'GRRGM', 'Product name must be GRRGM.');
 assert(catalog.tagline === 'Great Rides Require Great Maintenance', 'Tagline mismatch.');
-assert(catalog.descriptor === 'Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles', 'Descriptor mismatch.');
-assert(catalog.years[0] === 2017 && catalog.years.at(-1) >= 2026, 'Model-year coverage must begin in 2017 and include current catalog year.');
+assert(catalog.descriptor === 'Maintenance Made Simple for Harley-Davidson Motorcycles', 'Descriptor mismatch.');
+assert(catalog.years[0] === 1998 && catalog.years.at(-1) >= 2026, 'Model-year selection must begin in 1998 and include current catalog year.');
 assert(new Set(catalog.years).size === catalog.years.length, 'Duplicate years.');
 assert(schedule.intervalsMiles.join(',') === '1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000', 'Unexpected interval sequence.');
 assert(schedule.repeatAfterMiles === 50000 && schedule.repeatFromMiles === 5000 && schedule.repeatEveryMiles === 5000, 'Repeat rule missing.');
@@ -27,7 +29,38 @@ assert(schedule.tasks.every(task => task.intervals === 'all' || task.intervals.e
 assert(procedures.procedures.every(p => p.steps.length >= 3 && p.warning), 'Procedure summary incomplete.');
 assert(Array.isArray(specs.torqueValues) && specs.torqueValues.length === 0, 'Unverified torque values must not be published.');
 const sourceIds = new Set(sources.sources.map(s => s.id));
+assert(sourceIds.has(candidates.sourceId), 'Missing candidate model source.');
+assert(/^\d{4}-\d{2}-\d{2}$/.test(candidates.retrieved), 'Missing candidate retrieval date.');
+for (const year of catalog.years) {
+  const entries = candidates.years[String(year)];
+  assert(Array.isArray(entries) && entries.length > 0, `Missing model candidates for ${year}.`);
+  assert(entries.every(entry => Number.isInteger(entry.id) && entry.id > 0 && typeof entry.name === 'string' && entry.name.trim()), `Invalid model candidate for ${year}.`);
+  assert(new Set(entries.map(entry => entry.id)).size === entries.length, `Duplicate candidate id in ${year}.`);
+}
+const modelKeys = new Set();
+for (const model of catalog.models) {
+  const key = `${model.year}:${model.code}`;
+  assert(!modelKeys.has(key), `Duplicate model preset ${key}.`);
+  modelKeys.add(key);
+  const families = catalog.familiesByYear[String(model.year)] || catalog.legacyFamilies;
+  assert(catalog.years.includes(model.year) && families.includes(model.family), `Invalid year or family for ${key}.`);
+  const engines = model.engineFamily === 'Twin Cam' ? catalog.twinCamEngines : model.engineFamily === 'Milwaukee-Eight' ? catalog.engines : [];
+  assert(model.name && model.code && engines.includes(model.engine) && typeof model.scheduleVariant === 'string', `Invalid model or engine for ${key}.`);
+  assert(catalog.equipment.cooling.includes(model.cooling) && catalog.equipment.clutch.includes(model.clutch), `Invalid equipment for ${key}.`);
+  assert((model.spokedWheels === null || typeof model.spokedWheels === 'boolean') && Array.isArray(model.sourceIds) && model.sourceIds.length, `Missing wheel or source data for ${key}.`);
+  if (model.nhtsaModelId !== undefined) assert(candidates.years[String(model.year)].some(entry => entry.id === model.nhtsaModelId), `Invalid candidate link for ${key}.`);
+  for (const id of model.sourceIds) assert(sourceIds.has(id), `Missing model source ${id}.`);
+}
 for (const id of schedule.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(twinCam2017.coverage.years.join(',') === '2017' && twinCam2017.coverage.families.join(',') === 'Dyna', 'Unexpected Twin Cam schedule coverage.');
+assert(new Set(twinCam2017.tasks.map(task => task.id)).size === twinCam2017.tasks.length, 'Duplicate Twin Cam task id.');
+for (const task of twinCam2017.tasks) {
+  assert(task.id && task.label && task.risk, 'Every Twin Cam task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => twinCam2017.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+  if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
+}
+assert(new Set(twinCam2017.timeOrDistance.map(task => task.id)).size === twinCam2017.timeOrDistance.length, 'Duplicate Twin Cam time/distance task id.');
+for (const id of twinCam2017.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2017.coverage.years.join(',') === '2017', '2017 schedule must only cover 2017.');
 assert(schedule2017.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2017 interval sequence mismatch.');
 assert(new Set(schedule2017.tasks.map(task => task.id)).size === schedule2017.tasks.length, 'Duplicate 2017 task id.');

@@ -1,0 +1,4652 @@
+{
+  "sourceId": "nhtsa-model-names",
+  "retrieved": "2026-12-12",
+  "years": {
+    "1998": [
+      {
+        "id": 11423,
+        "name": "Dyna Convertible"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11413,
+        "name": "Dyna Super Glide T-Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11523,
+        "name": "FXR2"
+      },
+      {
+        "id": 11524,
+        "name": "FXR3"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11416,
+        "name": "Heritage Springer"
+      },
+      {
+        "id": 11526,
+        "name": "Military"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11412,
+        "name": "Sportster 1200 Sport"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11587,
+        "name": "XL 1200"
+      }
+    ],
+    "1999": [
+      {
+        "id": 11423,
+        "name": "Dyna Convertible"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11413,
+        "name": "Dyna Super Glide T-Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11401,
+        "name": "Electra Glide Classic Shrine"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11523,
+        "name": "FXR2"
+      },
+      {
+        "id": 11524,
+        "name": "FXR3"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11416,
+        "name": "Heritage Springer"
+      },
+      {
+        "id": 11526,
+        "name": "Military"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11412,
+        "name": "Sportster 1200 Sport"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11587,
+        "name": "XL 1200"
+      }
+    ],
+    "2000": [
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 11425,
+        "name": "CVO Super Glide 4"
+      },
+      {
+        "id": 11423,
+        "name": "Dyna Convertible"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11407,
+        "name": "Dyna Super Glide Police"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11401,
+        "name": "Electra Glide Classic Shrine"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11416,
+        "name": "Heritage Springer"
+      },
+      {
+        "id": 11426,
+        "name": "MT500"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 10240,
+        "name": "Sportster 1200"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11412,
+        "name": "Sportster 1200 Sport"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11410,
+        "name": "Sportster 883 Hugger"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      }
+    ],
+    "2001": [
+      {
+        "id": 11421,
+        "name": "CVO Dyna Wide Glide 2"
+      },
+      {
+        "id": 11422,
+        "name": "CVO Road Glide 2"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11407,
+        "name": "Dyna Super Glide Police"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11413,
+        "name": "Dyna Super Glide T-Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11416,
+        "name": "Heritage Springer"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11412,
+        "name": "Sportster 1200 Sport"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11587,
+        "name": "XL 1200"
+      }
+    ],
+    "2002": [
+      {
+        "id": 11420,
+        "name": "CVO Dyna Wide Glide 3"
+      },
+      {
+        "id": 11042,
+        "name": "CVO Road King"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11407,
+        "name": "Dyna Super Glide Police"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11413,
+        "name": "Dyna Super Glide T-Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11401,
+        "name": "Electra Glide Classic Shrine"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11416,
+        "name": "Heritage Springer"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 10240,
+        "name": "Sportster 1200"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11412,
+        "name": "Sportster 1200 Sport"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11410,
+        "name": "Sportster 883 Hugger"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      },
+      {
+        "id": 11411,
+        "name": "XL883R"
+      }
+    ],
+    "2003": [
+      {
+        "id": 11418,
+        "name": "CVO Road King 2"
+      },
+      {
+        "id": 11417,
+        "name": "CVO Softail Deuce"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11407,
+        "name": "Dyna Super Glide Police"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11413,
+        "name": "Dyna Super Glide T-Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11401,
+        "name": "Electra Glide Classic Shrine"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11416,
+        "name": "Heritage Springer"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 10240,
+        "name": "Sportster 1200"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11412,
+        "name": "Sportster 1200 Sport"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11410,
+        "name": "Sportster 883 Hugger"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      },
+      {
+        "id": 11411,
+        "name": "XL883R"
+      }
+    ],
+    "2004": [
+      {
+        "id": 11400,
+        "name": "CVO Electra Glide"
+      },
+      {
+        "id": 11406,
+        "name": "CVO Softail Deuce 2"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11407,
+        "name": "Dyna Super Glide Police"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11401,
+        "name": "Electra Glide Classic Shrine"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11196,
+        "name": "Road King Custom"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11164,
+        "name": "Sportster 1200 Roadster"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      }
+    ],
+    "2005": [
+      {
+        "id": 11400,
+        "name": "CVO Electra Glide"
+      },
+      {
+        "id": 11395,
+        "name": "CVO Fat Boy"
+      },
+      {
+        "id": 11393,
+        "name": "CVO V-Rod"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11394,
+        "name": "Dyna Super Glide Sport"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11401,
+        "name": "Electra Glide Classic Shrine"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11397,
+        "name": "Fat Boy Anniversary"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11196,
+        "name": "Road King Custom"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11198,
+        "name": "Softail Springer Classic"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11164,
+        "name": "Sportster 1200 Roadster"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11144,
+        "name": "Sportster 883 Low"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      }
+    ],
+    "2006": [
+      {
+        "id": 11392,
+        "name": "CHP"
+      },
+      {
+        "id": 11395,
+        "name": "CVO Fat Boy"
+      },
+      {
+        "id": 11084,
+        "name": "CVO Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11393,
+        "name": "CVO V-Rod"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11390,
+        "name": "Dyna Super Glide 35th Anniversary"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 11146,
+        "name": "Heritage Softail"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 11203,
+        "name": "Night Rod"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11196,
+        "name": "Road King Custom"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11175,
+        "name": "Softail Springer"
+      },
+      {
+        "id": 11198,
+        "name": "Softail Springer Classic"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11131,
+        "name": "Sportster 1200 Low"
+      },
+      {
+        "id": 11164,
+        "name": "Sportster 1200 Roadster"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11163,
+        "name": "Sportster 883R"
+      },
+      {
+        "id": 11388,
+        "name": "Sportster XL883 Low"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      },
+      {
+        "id": 36611,
+        "name": "V-Rod Destroyer"
+      }
+    ],
+    "2007": [
+      {
+        "id": 11200,
+        "name": "50th Anniversary Sportster"
+      },
+      {
+        "id": 11372,
+        "name": "CVO Dyna"
+      },
+      {
+        "id": 11042,
+        "name": "CVO Road King"
+      },
+      {
+        "id": 11371,
+        "name": "CVO Softail Springer"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 11203,
+        "name": "Night Rod"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11196,
+        "name": "Road King Custom"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11216,
+        "name": "Screamin' Eagle Road King"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 11199,
+        "name": "Softail Deuce"
+      },
+      {
+        "id": 11198,
+        "name": "Softail Springer Classic"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11131,
+        "name": "Sportster 1200 Low"
+      },
+      {
+        "id": 11164,
+        "name": "Sportster 1200 Roadster"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11144,
+        "name": "Sportster 883 Low"
+      },
+      {
+        "id": 11163,
+        "name": "Sportster 883R"
+      },
+      {
+        "id": 11143,
+        "name": "Sportster XR1200"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      }
+    ],
+    "2008": [
+      {
+        "id": 11128,
+        "name": "Cross Bones"
+      },
+      {
+        "id": 11372,
+        "name": "CVO Dyna"
+      },
+      {
+        "id": 11042,
+        "name": "CVO Road King"
+      },
+      {
+        "id": 11371,
+        "name": "CVO Softail Springer"
+      },
+      {
+        "id": 11084,
+        "name": "CVO Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 11146,
+        "name": "Heritage Softail"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 11203,
+        "name": "Night Rod"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11157,
+        "name": "Rocker"
+      },
+      {
+        "id": 11130,
+        "name": "Rocker C"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11131,
+        "name": "Sportster 1200 Low"
+      },
+      {
+        "id": 11164,
+        "name": "Sportster 1200 Roadster"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11144,
+        "name": "Sportster 883 Low"
+      },
+      {
+        "id": 11163,
+        "name": "Sportster 883R"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      },
+      {
+        "id": 11349,
+        "name": "XR1200"
+      }
+    ],
+    "2009": [
+      {
+        "id": 11128,
+        "name": "Cross Bones"
+      },
+      {
+        "id": 11371,
+        "name": "CVO Softail Springer"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 11415,
+        "name": "Dyna Low Rider"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11559,
+        "name": "Electra Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 11146,
+        "name": "Heritage Softail"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 11147,
+        "name": "Night Train"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11157,
+        "name": "Rocker"
+      },
+      {
+        "id": 11130,
+        "name": "Rocker C"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11131,
+        "name": "Sportster 1200 Low"
+      },
+      {
+        "id": 11164,
+        "name": "Sportster 1200 Roadster"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 11162,
+        "name": "Sportster 883 Custom"
+      },
+      {
+        "id": 11144,
+        "name": "Sportster 883 Low"
+      },
+      {
+        "id": 11163,
+        "name": "Sportster 883R"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 11536,
+        "name": "TLE Ultra"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 11059,
+        "name": "Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 11349,
+        "name": "XR1200"
+      }
+    ],
+    "2010": [
+      {
+        "id": 11128,
+        "name": "Cross Bones"
+      },
+      {
+        "id": 11086,
+        "name": "CVO Softail Convertible"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 11348,
+        "name": "CVO Ultra Classic Electra Glide 5 / CVO Ultra Classic Ltd"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 10588,
+        "name": "Dyna Super Glide"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 11121,
+        "name": "Electra Glide Ultra Limited"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 11138,
+        "name": "Road Glide Custom"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11130,
+        "name": "Rocker C"
+      },
+      {
+        "id": 11145,
+        "name": "Softail Custom"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 10240,
+        "name": "Sportster 1200"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11161,
+        "name": "Sportster 883"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 11139,
+        "name": "Street Glide Trike"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 11141,
+        "name": "V-Rod"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 11349,
+        "name": "XR1200"
+      },
+      {
+        "id": 11120,
+        "name": "XR1200X"
+      }
+    ],
+    "2011": [
+      {
+        "id": 11065,
+        "name": "Blackline"
+      },
+      {
+        "id": 11128,
+        "name": "Cross Bones"
+      },
+      {
+        "id": 8523,
+        "name": "CVO Road Glide Ultra"
+      },
+      {
+        "id": 11086,
+        "name": "CVO Softail Convertible"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 11084,
+        "name": "CVO Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11320,
+        "name": "Electra Glide Ultra Classic Shrine"
+      },
+      {
+        "id": 11121,
+        "name": "Electra Glide Ultra Limited"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 11346,
+        "name": "Fat Boy Shrine"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 11138,
+        "name": "Road Glide Custom"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 11130,
+        "name": "Rocker C"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11131,
+        "name": "Sportster 1200 Low"
+      },
+      {
+        "id": 11293,
+        "name": "Sportster SuperLow"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 11139,
+        "name": "Street Glide Trike"
+      },
+      {
+        "id": 15908,
+        "name": "TLE"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 11120,
+        "name": "XR1200X"
+      }
+    ],
+    "2012": [
+      {
+        "id": 11324,
+        "name": "Blackline 103"
+      },
+      {
+        "id": 11085,
+        "name": "CVO Road Glide Custom"
+      },
+      {
+        "id": 11086,
+        "name": "CVO Softail Convertible"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 11084,
+        "name": "CVO Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11075,
+        "name": "Electra Glide Classic 103"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 38167,
+        "name": "Electra Glide Ultra Classic 103"
+      },
+      {
+        "id": 38170,
+        "name": "Electra Glide Ultra Classic 103 Shrine"
+      },
+      {
+        "id": 11121,
+        "name": "Electra Glide Ultra Limited"
+      },
+      {
+        "id": 11062,
+        "name": "Fat Boy 103"
+      },
+      {
+        "id": 11117,
+        "name": "Fat Boy Lo 103"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 11332,
+        "name": "Heritage Softail Classic 103"
+      },
+      {
+        "id": 11325,
+        "name": "Heritage Softail Classic 103 Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 11078,
+        "name": "Road Glide Custom 103"
+      },
+      {
+        "id": 11323,
+        "name": "Road Glide Ultra 103"
+      },
+      {
+        "id": 11329,
+        "name": "Road King 103"
+      },
+      {
+        "id": 11326,
+        "name": "Road King 103 Shrine"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 11064,
+        "name": "Softail Deluxe 103"
+      },
+      {
+        "id": 11060,
+        "name": "Softail Slim 103"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11277,
+        "name": "Sportster 1200 Custom HD1 Base"
+      },
+      {
+        "id": 11293,
+        "name": "Sportster SuperLow"
+      },
+      {
+        "id": 11077,
+        "name": "Street Glide 103"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 11120,
+        "name": "XR1200X"
+      }
+    ],
+    "2013": [
+      {
+        "id": 20323,
+        "name": "1200 Custom"
+      },
+      {
+        "id": 11065,
+        "name": "Blackline"
+      },
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 11044,
+        "name": "CVO Breakout"
+      },
+      {
+        "id": 11085,
+        "name": "CVO Road Glide Custom"
+      },
+      {
+        "id": 11042,
+        "name": "CVO Road King"
+      },
+      {
+        "id": 11084,
+        "name": "CVO Ultra Classic Electra Glide"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11137,
+        "name": "Electra Glide Classic"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11121,
+        "name": "Electra Glide Ultra Limited"
+      },
+      {
+        "id": 11288,
+        "name": "Electra Glide Ultra Limited Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 11138,
+        "name": "Road Glide Custom"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 11319,
+        "name": "Road King Shrine"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8477,
+        "name": "SuperLow"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 11120,
+        "name": "XR1200X"
+      }
+    ],
+    "2014": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 11044,
+        "name": "CVO Breakout"
+      },
+      {
+        "id": 11292,
+        "name": "CVO Electra Glide Ultra Limited"
+      },
+      {
+        "id": 8523,
+        "name": "CVO Road Glide Ultra"
+      },
+      {
+        "id": 11042,
+        "name": "CVO Road King"
+      },
+      {
+        "id": 11043,
+        "name": "CVO Softail Deluxe"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11087,
+        "name": "Dyna Super Glide Custom"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11121,
+        "name": "Electra Glide Ultra Limited"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 11296,
+        "name": "Heritage Softail Classic Shrine"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 11046,
+        "name": "Shrine Street Glide"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11277,
+        "name": "Sportster 1200 Custom HD1 Base"
+      },
+      {
+        "id": 11293,
+        "name": "Sportster SuperLow"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      }
+    ],
+    "2015": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 11292,
+        "name": "CVO Electra Glide Ultra Limited"
+      },
+      {
+        "id": 8523,
+        "name": "CVO Road Glide Ultra"
+      },
+      {
+        "id": 11043,
+        "name": "CVO Softail Deluxe"
+      },
+      {
+        "id": 11290,
+        "name": "CVO Street Glide Special"
+      },
+      {
+        "id": 11055,
+        "name": "Dyna Fat Bob"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11056,
+        "name": "Dyna Wide Glide"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11121,
+        "name": "Electra Glide Ultra Limited"
+      },
+      {
+        "id": 11288,
+        "name": "Electra Glide Ultra Limited Shrine"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 8526,
+        "name": "Harley-Davidson Street 500"
+      },
+      {
+        "id": 8544,
+        "name": "Harley-Davidson Street 750"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 11138,
+        "name": "Road Glide Custom"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 11277,
+        "name": "Sportster 1200 Custom HD1 Base"
+      },
+      {
+        "id": 11293,
+        "name": "Sportster SuperLow"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 8490,
+        "name": "SuperLow 1200T"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 11122,
+        "name": "Tri Glide Ultra Classic"
+      },
+      {
+        "id": 11283,
+        "name": "Ultra Classic Low"
+      },
+      {
+        "id": 8512,
+        "name": "Ultra Limited Low"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      }
+    ],
+    "2016": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 12635,
+        "name": "CVO Limited"
+      },
+      {
+        "id": 12638,
+        "name": "CVO Pro Street Breakout"
+      },
+      {
+        "id": 8523,
+        "name": "CVO Road Glide Ultra"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 12599,
+        "name": "Roadster"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 12640,
+        "name": "Street 500"
+      },
+      {
+        "id": 12641,
+        "name": "Street 750"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 8477,
+        "name": "SuperLow"
+      },
+      {
+        "id": 8490,
+        "name": "SuperLow 1200T"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 8512,
+        "name": "Ultra Limited Low"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 12606,
+        "name": "Wide Glide"
+      }
+    ],
+    "2017": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 12635,
+        "name": "CVO Limited"
+      },
+      {
+        "id": 12638,
+        "name": "CVO Pro Street Breakout"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 12599,
+        "name": "Roadster"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 12640,
+        "name": "Street 500"
+      },
+      {
+        "id": 12641,
+        "name": "Street 750"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 8477,
+        "name": "SuperLow"
+      },
+      {
+        "id": 8490,
+        "name": "SuperLow 1200T"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 8512,
+        "name": "Ultra Limited Low"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 12606,
+        "name": "Wide Glide"
+      }
+    ],
+    "2018": [
+      {
+        "id": 20323,
+        "name": "1200 Custom"
+      },
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 20343,
+        "name": "Breakout 114"
+      },
+      {
+        "id": 12635,
+        "name": "CVO Limited"
+      },
+      {
+        "id": 12638,
+        "name": "CVO Pro Street Breakout"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 20339,
+        "name": "Deluxe"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 20346,
+        "name": "Fat Bob 114"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 20338,
+        "name": "Fat Boy 114"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 24761,
+        "name": "Forty-Eight Special"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 20336,
+        "name": "Heritage Classic 114"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 24760,
+        "name": "Iron 1200"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 12599,
+        "name": "Roadster"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 12640,
+        "name": "Street 500"
+      },
+      {
+        "id": 12641,
+        "name": "Street 750"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 8477,
+        "name": "SuperLow"
+      },
+      {
+        "id": 8490,
+        "name": "SuperLow 1200T"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 8512,
+        "name": "Ultra Limited Low"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 12606,
+        "name": "Wide Glide"
+      }
+    ],
+    "2019": [
+      {
+        "id": 20323,
+        "name": "1200 Custom"
+      },
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 20343,
+        "name": "Breakout 114"
+      },
+      {
+        "id": 12635,
+        "name": "CVO Limited"
+      },
+      {
+        "id": 12638,
+        "name": "CVO Pro Street Breakout"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 20339,
+        "name": "Deluxe"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 20346,
+        "name": "Fat Bob 114"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 20338,
+        "name": "Fat Boy 114"
+      },
+      {
+        "id": 8503,
+        "name": "Fat Boy Lo"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 24761,
+        "name": "Forty-Eight Special"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 25098,
+        "name": "FXDR 114"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 20336,
+        "name": "Heritage Classic 114"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 24760,
+        "name": "Iron 1200"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36581,
+        "name": "Road King Classic"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 12599,
+        "name": "Roadster"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 12640,
+        "name": "Street 500"
+      },
+      {
+        "id": 12641,
+        "name": "Street 750"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 8477,
+        "name": "SuperLow"
+      },
+      {
+        "id": 8490,
+        "name": "SuperLow 1200T"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 8512,
+        "name": "Ultra Limited Low"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 12606,
+        "name": "Wide Glide"
+      }
+    ],
+    "2020": [
+      {
+        "id": 20323,
+        "name": "1200 Custom"
+      },
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 20343,
+        "name": "Breakout 114"
+      },
+      {
+        "id": 12635,
+        "name": "CVO Limited"
+      },
+      {
+        "id": 12638,
+        "name": "CVO Pro Street Breakout"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 29287,
+        "name": "CVO Tri Glide"
+      },
+      {
+        "id": 20339,
+        "name": "Deluxe"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 20346,
+        "name": "Fat Bob 114"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 20338,
+        "name": "Fat Boy 114"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 24761,
+        "name": "Forty-Eight Special"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 25098,
+        "name": "FXDR 114"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 20336,
+        "name": "Heritage Classic 114"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 24760,
+        "name": "Iron 1200"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 36554,
+        "name": "Road Glide Limited"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 12599,
+        "name": "Roadster"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 12640,
+        "name": "Street 500"
+      },
+      {
+        "id": 12641,
+        "name": "Street 750"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 8477,
+        "name": "SuperLow"
+      },
+      {
+        "id": 8490,
+        "name": "SuperLow 1200T"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 12606,
+        "name": "Wide Glide"
+      }
+    ],
+    "2021": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 20343,
+        "name": "Breakout 114"
+      },
+      {
+        "id": 12635,
+        "name": "CVO Limited"
+      },
+      {
+        "id": 12638,
+        "name": "CVO Pro Street Breakout"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 29287,
+        "name": "CVO Tri Glide"
+      },
+      {
+        "id": 12603,
+        "name": "Dyna Street Bob"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 8509,
+        "name": "Electra Glide Ultra Classic"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 20346,
+        "name": "Fat Bob 114"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 20338,
+        "name": "Fat Boy 114"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 20336,
+        "name": "Heritage Classic 114"
+      },
+      {
+        "id": 8501,
+        "name": "Heritage Softail Classic"
+      },
+      {
+        "id": 24760,
+        "name": "Iron 1200"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 35424,
+        "name": "Low Rider"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 8497,
+        "name": "Night Rod Special"
+      },
+      {
+        "id": 28728,
+        "name": "Pan America"
+      },
+      {
+        "id": 36555,
+        "name": "Pan America Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 28972,
+        "name": "Revival"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 36554,
+        "name": "Road Glide Limited"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 8519,
+        "name": "Road Glide Ultra"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 12599,
+        "name": "Roadster"
+      },
+      {
+        "id": 8489,
+        "name": "Seventy-Two"
+      },
+      {
+        "id": 8505,
+        "name": "Softail Deluxe"
+      },
+      {
+        "id": 8499,
+        "name": "Softail Slim"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 8479,
+        "name": "Sportster 1200 Custom"
+      },
+      {
+        "id": 36560,
+        "name": "Sportster S"
+      },
+      {
+        "id": 12640,
+        "name": "Street 500"
+      },
+      {
+        "id": 12641,
+        "name": "Street 750"
+      },
+      {
+        "id": 29172,
+        "name": "Street Bob 114"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 11202,
+        "name": "Street Rod"
+      },
+      {
+        "id": 8491,
+        "name": "Switchback"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 8512,
+        "name": "Ultra Limited Low"
+      },
+      {
+        "id": 8498,
+        "name": "V-Rod Muscle"
+      },
+      {
+        "id": 12606,
+        "name": "Wide Glide"
+      }
+    ],
+    "2022": [
+      {
+        "id": 20343,
+        "name": "Breakout 114"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 29637,
+        "name": "CVO Road Glide Limited"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 29287,
+        "name": "CVO Tri Glide"
+      },
+      {
+        "id": 11142,
+        "name": "Electra Glide Standard"
+      },
+      {
+        "id": 20346,
+        "name": "Fat Bob 114"
+      },
+      {
+        "id": 20338,
+        "name": "Fat Boy 114"
+      },
+      {
+        "id": 8480,
+        "name": "Forty-Eight"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 20336,
+        "name": "Heritage Classic 114"
+      },
+      {
+        "id": 12593,
+        "name": "Iron 883"
+      },
+      {
+        "id": 30615,
+        "name": "Low Rider EL Diablo"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 36549,
+        "name": "Low Rider ST"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 28728,
+        "name": "Pan America"
+      },
+      {
+        "id": 36555,
+        "name": "Pan America Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 36554,
+        "name": "Road Glide Limited"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 36558,
+        "name": "Road Glide ST"
+      },
+      {
+        "id": 8508,
+        "name": "Road King"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 36560,
+        "name": "Sportster S"
+      },
+      {
+        "id": 29172,
+        "name": "Street Bob 114"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 36557,
+        "name": "Street Glide ST"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      }
+    ],
+    "2023": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 36559,
+        "name": "Electra Glide Highway King"
+      },
+      {
+        "id": 20346,
+        "name": "Fat Bob 114"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 20338,
+        "name": "Fat Boy 114"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 31380,
+        "name": "Harley-Davidson X350RA"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 20336,
+        "name": "Heritage Classic 114"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 36549,
+        "name": "Low Rider ST"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 36553,
+        "name": "Nightster Special"
+      },
+      {
+        "id": 28728,
+        "name": "Pan America"
+      },
+      {
+        "id": 36555,
+        "name": "Pan America Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 11352,
+        "name": "Road Glide 3"
+      },
+      {
+        "id": 36554,
+        "name": "Road Glide Limited"
+      },
+      {
+        "id": 8518,
+        "name": "Road Glide Special"
+      },
+      {
+        "id": 36558,
+        "name": "Road Glide ST"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 36560,
+        "name": "Sportster S"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 8516,
+        "name": "Street Glide Special"
+      },
+      {
+        "id": 36557,
+        "name": "Street Glide ST"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 33178,
+        "name": "X350RA"
+      }
+    ],
+    "2024": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 36556,
+        "name": "CVO Pan America"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 36546,
+        "name": "CVO Road Glide ST"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 11355,
+        "name": "Fat Bob"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 31380,
+        "name": "Harley-Davidson X350RA"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 33766,
+        "name": "Hydra-Glide Revival"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 36549,
+        "name": "Low Rider ST"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 36553,
+        "name": "Nightster Special"
+      },
+      {
+        "id": 28728,
+        "name": "Pan America"
+      },
+      {
+        "id": 36555,
+        "name": "Pan America Special"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 33559,
+        "name": "Police Road Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 11352,
+        "name": "Road Glide 3"
+      },
+      {
+        "id": 36554,
+        "name": "Road Glide Limited"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 11197,
+        "name": "Softail Standard"
+      },
+      {
+        "id": 21963,
+        "name": "Sport Glide"
+      },
+      {
+        "id": 29034,
+        "name": "Sportster"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      },
+      {
+        "id": 36065,
+        "name": "Ultra Limited"
+      },
+      {
+        "id": 33178,
+        "name": "X350RA"
+      }
+    ],
+    "2025": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 11424,
+        "name": "CVO Road Glide"
+      },
+      {
+        "id": 36547,
+        "name": "CVO Road Glide RR"
+      },
+      {
+        "id": 36546,
+        "name": "CVO Road Glide ST"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 8521,
+        "name": "Freewheeler"
+      },
+      {
+        "id": 31380,
+        "name": "Harley-Davidson X350RA"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 36549,
+        "name": "Low Rider ST"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 28728,
+        "name": "Pan America"
+      },
+      {
+        "id": 12627,
+        "name": "Police Electra Glide"
+      },
+      {
+        "id": 33559,
+        "name": "Police Road Glide"
+      },
+      {
+        "id": 8507,
+        "name": "Police Road King"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 11352,
+        "name": "Road Glide 3"
+      },
+      {
+        "id": 36545,
+        "name": "Road King Special"
+      },
+      {
+        "id": 29034,
+        "name": "Sportster"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 36544,
+        "name": "Street Glide Ultra"
+      },
+      {
+        "id": 36550,
+        "name": "Tri Glide Ultra"
+      }
+    ],
+    "2026": [
+      {
+        "id": 8506,
+        "name": "Breakout"
+      },
+      {
+        "id": 36546,
+        "name": "CVO Road Glide ST"
+      },
+      {
+        "id": 8525,
+        "name": "CVO Street Glide"
+      },
+      {
+        "id": 39116,
+        "name": "CVO Street Glide 3"
+      },
+      {
+        "id": 38168,
+        "name": "Deadwood"
+      },
+      {
+        "id": 8502,
+        "name": "Fat Boy"
+      },
+      {
+        "id": 12628,
+        "name": "FLHX / Street Glide"
+      },
+      {
+        "id": 31380,
+        "name": "Harley-Davidson X350RA"
+      },
+      {
+        "id": 36551,
+        "name": "Heritage Classic"
+      },
+      {
+        "id": 36548,
+        "name": "Low Rider S"
+      },
+      {
+        "id": 36549,
+        "name": "Low Rider ST"
+      },
+      {
+        "id": 11330,
+        "name": "Nightster"
+      },
+      {
+        "id": 36553,
+        "name": "Nightster Special"
+      },
+      {
+        "id": 28728,
+        "name": "Pan America"
+      },
+      {
+        "id": 36555,
+        "name": "Pan America Special"
+      },
+      {
+        "id": 33559,
+        "name": "Police Road Glide"
+      },
+      {
+        "id": 36067,
+        "name": "Road Glide"
+      },
+      {
+        "id": 11352,
+        "name": "Road Glide 3"
+      },
+      {
+        "id": 36554,
+        "name": "Road Glide Limited"
+      },
+      {
+        "id": 36560,
+        "name": "Sportster S"
+      },
+      {
+        "id": 36552,
+        "name": "Street Bob"
+      },
+      {
+        "id": 8515,
+        "name": "Street Glide"
+      },
+      {
+        "id": 39115,
+        "name": "Street Glide 3"
+      },
+      {
+        "id": 36681,
+        "name": "Super Glide"
+      }
+    ]
+  }
+}

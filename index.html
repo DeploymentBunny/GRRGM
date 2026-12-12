@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f56600">
-  <meta name="description" content="Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles">
+  <meta name="description" content="Maintenance Made Simple for Harley-Davidson Motorcycles">
   <title>GRRGM — Great Rides Require Great Maintenance</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon-192.png">
@@ -18,8 +18,8 @@
       <div class="brand-copy">
         <p class="eyebrow">Great Rides Require Great Maintenance</p>
         <h1>GRRGM</h1>
-        <p class="brand-descriptor">Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles</p>
-        <p id="bike-summary">Milwaukee-Eight · 2017–2026</p>
+        <p class="brand-descriptor">Maintenance Made Simple for Harley-Davidson Motorcycles</p>
+        <p id="bike-summary">Twin Cam and Milwaukee-Eight</p>
       </div>
       <button id="install-button" class="button button-ghost hidden" type="button">Install</button>
     </div>
@@ -43,7 +43,7 @@
       <div id="no-bike" class="empty-state">
         <div class="empty-icon">G</div>
         <h3>Add your motorcycle</h3>
-        <p>Model year, family, equipment, and odometer reading are used locally to customize the schedule.</p>
+        <p>Choose your model year and model to see available verified information. Your profile stays local.</p>
         <button id="add-bike" class="button" type="button">Create profile</button>
       </div>
       <div id="dashboard-content" class="hidden">
@@ -66,7 +66,7 @@
 
     <section id="view-schedule" class="view" aria-labelledby="schedule-title">
       <div class="section-heading"><div><p class="eyebrow">Model-year schedule</p><h2 id="schedule-title">Service intervals</h2></div></div>
-      <div class="notice"><strong>How to read the schedule:</strong> The 1,000-mile service is the break-in service. Charts show mileage intervals through 50,000 miles. For 2023, 2024 and general baseline schedules, verify service above 50,000 miles in the exact official manual. Annual and two-year items apply even at low mileage. Previous and next intervals are schedule milestones, not records of completed work.</div>
+      <div class="notice"><strong>How to read the schedule:</strong> Verify all intervals against the official manual for your motorcycle. Previous and next intervals are schedule milestones, not records of completed work.</div>
       <div id="schedule-notice" class="notice"></div>
       <div id="interval-chips" class="interval-chips" role="list"></div>
       <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Selected interval</p><h3 id="schedule-interval-title">1,000 mi</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
@@ -100,21 +100,17 @@
       <div class="modal-heading"><div><p class="eyebrow">Local profile</p><h2>My motorcycle</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="form-grid">
         <label>Model year<select id="bike-year" required></select></label>
-        <label>Model family<select id="bike-family" required></select></label>
-        <label id="bike-schedule-variant-label" class="hidden">Model-specific schedule<select id="bike-schedule-variant"><option value="">Select the correct model</option></select></label>
-        <label>Model / code<input id="bike-model" maxlength="60" placeholder="e.g., FLHTK Ultra Limited"></label>
-        <label>M8 variant<select id="bike-engine" required></select></label>
-        <label>Cooling<select id="bike-cooling" required></select></label>
-        <label>Clutch<select id="bike-clutch" required></select></label>
+        <label>Model<select id="bike-model-preset" required></select></label>
+        <label id="bike-other-model-label" class="hidden">Model name / code (optional)<input id="bike-model" maxlength="60"></label>
         <fieldset class="unit-options">
           <legend>Odometer unit</legend>
           <label><input type="radio" name="distance-unit" value="mi" checked> Miles</label>
           <label><input type="radio" name="distance-unit" value="km"> Kilometers</label>
         </fieldset>
         <label><span>Odometer (<span id="bike-unit-label">mi</span>)</span><input id="bike-odometer" type="number" min="0" step="any" required></label>
-        <label class="check-row"><input id="bike-spoked" type="checkbox"> Spoked wheels</label>
+        <label id="bike-spoked-label" class="check-row hidden"><input id="bike-spoked" type="checkbox"> Spoked wheels fitted (leave checked if unsure)</label>
       </div>
-      <div class="notice compact">The app does not infer equipment from the model name. Check your selections against the motorcycle and its documentation.</div>
+      <div id="bike-model-notice" class="notice compact" role="status"></div>
       <div class="modal-actions"><button class="button button-ghost" value="cancel" formnovalidate>Cancel</button><button id="save-bike" class="button" value="default">Save locally</button></div>
     </form>
   </dialog>
@@ -135,7 +131,7 @@
   <dialog id="disclaimer-dialog" class="modal modal-wide">
     <div class="modal-heading"><div><p class="eyebrow">Important safety information</p><h2>Independent maintenance reference</h2></div><button id="close-disclaimer-x" class="icon-button" aria-label="Close">×</button></div>
     <div class="legal-copy">
-      <p>This application is an independent, community-developed maintenance reference for motorcycles equipped with Milwaukee-Eight engines. It is not affiliated with, endorsed by, or approved by Harley-Davidson Motor Company.</p>
+      <p>This application is an independent, community-developed maintenance reference for Harley-Davidson motorcycles. It is not affiliated with, endorsed by, or approved by Harley-Davidson Motor Company.</p>
       <p>Information is provided for general informational and educational purposes only and may contain errors, omissions, or outdated specifications. It is not a substitute for the official service manual for the specific motorcycle, model year, market, equipment and configuration.</p>
       <p>Motorcycle maintenance and repair involve inherent risks, including serious injury, death and property damage. You are responsible for deciding whether you have the required knowledge, skills, tools and equipment, and for verifying every procedure and specification against official documentation before work begins.</p>
       <p>To the fullest extent permitted by applicable law, developers and contributors disclaim liability for losses, damage or injuries arising from use of or reliance on the application. A disclaimer cannot exclude liability where exclusion is prohibited by law. If uncertain, consult a qualified motorcycle technician.</p>

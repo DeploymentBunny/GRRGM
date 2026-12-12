@@ -2,25 +2,22 @@
 
 **Great Rides Require Great Maintenance**
 
-*Maintenance Made Simple for Harley-Davidson Milwaukee-Eight Motorcycles*
+*Maintenance Made Simple for Harley-Davidson Motorcycles*
 
 Repository: `https://github.com/DeploymentBunny/GRRGM`  
 Planned GitHub Pages URL: `https://deploymentbunny.github.io/GRRGM/`
 
-A free, independent, local-first Progressive Web App for owners of Harley-Davidson motorcycles equipped with Milwaukee-Eight engines, model years 2017–2026.
+A free, independent, local-first Progressive Web App for Harley-Davidson maintenance. Profile years are selectable from 1998; verified schedule coverage remains limited to the specific years and models below.
 
 > **Not affiliated with or endorsed by Harley-Davidson Motor Company.** This is a planning and educational reference, not a replacement for the official manual or a qualified technician.
 
 ## What works
 
-- Select model year, family, M8 variant and installed equipment without the app guessing from a model name.
+- Select the model year followed by a model. NHTSA vPIC model-name candidates are available for 1998–2026, but are not individually reviewed for model year, market or engine family. The 2017 Touring, CVO, Police and Trike entries use reviewed US-market service schedules; some equipment details remain unknown and are marked accordingly.
+- If your model is not listed, save its name and odometer without displaying a guessed schedule. Existing profiles and imported backups without a matching verified model need a new model selection; their history is retained.
 - Enter the odometer in miles or kilometers and view the previous and next schedule milestones in miles.
 - View the 1,000-mile break-in service, 5,000-mile recurring schedule through 50,000 miles and longer time/distance items.
-- Use the 2017 Touring, Police Touring, Trike, CVO Ultra and CVO Street Glide schedule from the supplied 2017 maintenance tables. Select the specific CVO model in the profile.
-- Use the 2018 Softail, Touring, Police Touring, Trike and CVO Touring schedules from the supplied 2018 maintenance tables. The same schedule is used for 2019 based on user-provided information. Select Ultra, Street Glide or Road Glide for a CVO Touring profile.
-- Use the 2023 Softail, Touring, Police Touring, Trike and CVO Touring schedules from the supplied 2023 maintenance charts. Select the exact 2023 CVO model; CVO Trike, Pan America and Sportster RH schedules are not included.
-- Use the 2024 Softail, Touring, Police Touring, Trike and CVO Touring schedules from the supplied 2024 maintenance charts. Select FL or FX for Softail and the exact CVO model; CVO Trike, Pan America and Sportster RH schedules are not included.
-- Use the 2025 Softail, Touring, Police Touring, Trike and CVO Touring schedules from the supplied 2025 maintenance charts. Select FL or FX for Softail and the exact CVO model; CVO Trike, Pan America and Sportster RH schedules are not included.
+- Source charts for additional years and families are stored in the app, but are not shown for a motorcycle until its exact model mapping has been reviewed.
 - Read original high-level procedure summaries with risk level and explicit manual gates.
 - Save one motorcycle profile, checklist state and service history in IndexedDB with no sign-in.
 - Export/import a JSON backup.
@@ -31,9 +28,11 @@ A free, independent, local-first Progressive Web App for owners of Harley-Davids
 
 The public data layer intentionally contains **no numerical torque values** yet. Safety-critical specifications are blocked until exact model/year/joint conditions are double-verified. The source register is in `data/sources.json`; presentation code never embeds maintenance facts.
 
-The year/family selector covers M8 families through 2026. It does not claim that every engine or equipment option applies to every named model. Users select the equipment actually fitted, then verify the official documentation for that motorcycle and market.
+The year selector begins at 1998 to allow older profiles; it does not assert that every selected model and engine existed in that year. Unlisted or unverified profiles do not display a baseline, service milestones, procedures or specifications. The reviewed 2017 models use US-market factory defaults from the sources. Check equipment actually fitted, aftermarket changes, and official documentation for the motorcycle and market. Wheel-spoke checks remain visible unless the user confirms that spoked wheels are not fitted.
 
-The 2017 document applies only to 2017. The 2018 document is also used for 2019 based on user-provided information, not a supplied 2019 document; verify it against the correct model-year schedule. The 2023, 2024 and 2025 charts are model-specific through 50,000 miles; the app's post-50,000-mile cycle and years other than 2017–2019 and 2023–2025 must be verified against the correct model-year schedule. The supplied 2017, 2018, 2023, 2024 and 2025 documents also cover non-M8 families, which are outside this app's current coverage. These documents do not provide fluid quantities or numerical fastener torques; consult the exact service manual, including Shop Practices for torque instructions. CVO profiles for supported years must select the correct model, and 2024 and 2025 Softail profiles must select FL or FX, before their verified checklist is shown.
+The offline model-name list is a snapshot from [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/), sourced from manufacturer submissions. Names can include duplicates, other engine families, unavailable market variants, or incorrect year associations; they do not establish a model code, equipment, or service coverage. Refresh the snapshot with `node scripts/import-nhtsa-models.mjs`; the script stops without writing if any year's response is missing or invalid.
+
+The 2017 document applies only to 2017. Its Dyna chart is imported but no individual Twin Cam model has yet been reviewed and made selectable. Other imported charts similarly require reviewed model mappings before use. The 2018 document is also used for 2019 based on user-provided information, not a supplied 2019 document; verify it against the correct model-year schedule. The documents do not provide fluid quantities or numerical fastener torques; consult the exact service manual, including Shop Practices for torque instructions.
 
 The schedule uses miles as its reference. Kilometer readings are converted using 1 mile = 1.609344 kilometers; previous and next milestones indicate scheduled intervals, not proof of completed service. Existing profiles, checklists and backups retain their kilometer-based readings.
 
