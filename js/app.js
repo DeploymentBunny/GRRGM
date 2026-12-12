@@ -9,6 +9,7 @@ const DATA_VERSION = 1;
 const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2020: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const MOTORCYCLE_SILHOUETTE = 'assets/motorcycle-silhouette.svg';
 const SUPPORTED_ENGINE_FAMILIES = new Set(['Twin Cam', 'Milwaukee-Eight']);
 
 function isSupportedModel(model) {
@@ -141,14 +142,10 @@ function renderGarage() {
   $('#edit-bike').disabled = !state.profile;
   const photo = $('#bike-photo-display');
   const hasPhoto = validPhoto(state.profile?.photoDataUrl);
-  photo.classList.toggle('hidden', !hasPhoto);
-  if (hasPhoto) {
-    photo.src = state.profile.photoDataUrl;
-    photo.alt = `Photo of ${state.profile.nickname || state.profile.model || 'motorcycle'}`;
-  } else {
-    photo.removeAttribute('src');
-    photo.alt = '';
-  }
+  photo.src = hasPhoto ? state.profile.photoDataUrl : MOTORCYCLE_SILHOUETTE;
+  photo.alt = hasPhoto
+    ? `Photo of ${state.profile.nickname || state.profile.model || 'motorcycle'}`
+    : 'Motorcycle silhouette. Add a photo in Edit profile.';
 }
 
 function renderDashboard() {

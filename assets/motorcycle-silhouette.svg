@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img">
+  <rect width="640" height="280" rx="8" fill="#111"/>
+  <g fill="none" stroke="#f56600" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M115 190h55l47-65h95l42 65h62" stroke-width="8"/>
+    <path d="m217 125-24-34h47m72 34 31-35h47l26 35" stroke-width="8"/>
+    <path d="m239 126 36 42h56m-132-43-31 65m95-65-43 65m75-65 25 65m58-65 23 65m-126-88h44" stroke-width="7"/>
+    <circle cx="142" cy="194" r="39" stroke-width="8"/>
+    <circle cx="423" cy="194" r="39" stroke-width="8"/>
+    <path d="M278 105c17-17 42-22 66-15l19 35h-77zm99-16 28-17 26 5 16 24h-43" stroke-width="7"/>
+    <path d="M93 241h365" stroke="#383838" stroke-width="3"/>
+  </g>
+  <text x="320" y="264" fill="#777" font-family="system-ui,sans-serif" font-size="12" letter-spacing="3" text-anchor="middle">YOUR MOTORCYCLE</text>
+</svg>

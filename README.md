@@ -19,7 +19,7 @@ A free, independent, local-first Progressive Web App for Harley-Davidson mainten
 - View the 1,000-mile break-in service, 5,000-mile recurring schedule through 50,000 miles and longer time/distance items.
 - Source charts for additional years and families are stored in the app, but are not shown for a motorcycle until its exact model mapping has been reviewed.
 - Read original high-level procedure summaries with risk level and explicit manual gates.
-- Save multiple motorcycles in a local garage, each with an optional name and photo, its own checklist and service history. Photos remain on the device.
+- Save multiple motorcycles in a local garage, each with an optional name and photo, its own checklist and service history. A fixed-size image area shows a motorcycle silhouette when no photo is saved; photos remain on the device.
 - Export/import a JSON backup of the entire garage, including photos. Existing single-motorcycle data and backups remain supported.
 - Install and use offline as a PWA.
 - Report suspected data errors through a GitHub Issue form.

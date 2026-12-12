@@ -85,7 +85,9 @@ const expected2018 = [
   ['FXFB', 'Softail', '107', 'Oil/air cooled'],
   ['FXFBS', 'Softail', '114', 'Oil/air cooled'],
   ['FXLR', 'Softail', '107', 'Oil/air cooled'],
-  ['FLSB', 'Softail', '107', 'Oil/air cooled']
+  ['FLSB', 'Softail', '107', 'Oil/air cooled'],
+  ['FLHXSE', 'CVO Touring', '117', 'Oil/air cooled'],
+  ['FLTRXSE', 'CVO Touring', '117', 'Oil/air cooled']
 ];
 for (const [code, family, engine, cooling] of expected2018) {
   const entry = findModel(catalog, 2018, code);
@@ -106,8 +108,15 @@ const cvo2018 = findModel(catalog, 2018, 'FLHTKSE');
 assert.equal(cvo2018.engine, '117');
 assert.equal(cvo2018.scheduleVariant, 'FLHTKSE');
 assert.ok(tasksForInterval(schedule2018, 1000, cvo2018).some(task => task.id === 'cvo-coolant-inspection'));
-assert.equal(findModel(catalog, 2018, 'FLHXSE'), null);
-assert.equal(findModel(catalog, 2018, 'FLTRXSE'), null);
+for (const code of ['FLHXSE', 'FLTRXSE']) {
+  const cvo = findModel(catalog, 2018, code);
+  assert.equal(cvo.engineFamily, 'Milwaukee-Eight');
+  assert.equal(cvo.scheduleVariant, code);
+  assert.equal(scheduleReady(cvo), true);
+  assert.ok(tasksForInterval(schedule2018, 1000, cvo).some(task => task.id === 'engine-oil'));
+  assert.ok(!tasksForInterval(schedule2018, 1000, cvo).some(task => task.id === 'cvo-coolant-inspection'));
+  assert.ok(!schedule2018.timeOrDistance.filter(task => task.id === 'cvo-coolant').some(task => taskApplies(task, cvo)));
+}
 for (const [code, family, engine] of [
   ['FLHCS ANV', 'Softail', '114'], ['FLFBS ANV', 'Softail', '114'], ['FLFBS ANX', 'Softail', '114'],
   ['FXBRS ANX', 'Softail', '114'], ['FLHTK ANV', 'Touring', '107'], ['FLHTK SHRINE', 'Touring', '107'],
@@ -354,6 +363,10 @@ hooks.renderBikeForm();
 assert.equal(element('#bike-model-preset').value, 'FLHR');
 assert.equal(hooks.profileReady(), false, 'opening the form must not silently activate a candidate');
 hooks.state.profile = profile;
+element('#bike-year').value = '2018';
+hooks.updateModelPresets();
+assert.match(element('#bike-model-preset').innerHTML, /CVO Street Glide \(FLHXSE\)/);
+assert.match(element('#bike-model-preset').innerHTML, /CVO Road Glide \(FLTRXSE\)/);
 element('#bike-year').value = '2017';
 hooks.updateModelPresets();
 assert.match(element('#bike-model-preset').innerHTML, /Street Glide Special \(FLHXS\)/);
@@ -538,11 +551,15 @@ assert.equal(element('#bike-photo-display').src, 'data:image/png;base64,AQID');
 const garage = element('#garage-select');
 garage.value = 'primary';
 await garage.listeners.change({ target: garage });
+hooks.renderGarage();
 assert.equal(hooks.state.profile.nickname, 'First bike');
 assert.equal(hooks.state.history[0].id, 'legacy');
 assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
+assert.equal(element('#bike-photo-display').src, 'assets/motorcycle-silhouette.svg');
+assert.equal(element('#bike-photo-display').alt, 'Motorcycle silhouette. Add a photo in Edit profile.');
 garage.value = secondId;
 await garage.listeners.change({ target: garage });
+hooks.renderGarage();
 assert.equal(hooks.state.profile.nickname, 'Second bike');
 assert.equal(hooks.state.history.length, 0);
 assert.equal(hooks.state.checklist == null, true);
