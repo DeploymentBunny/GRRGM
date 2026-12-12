@@ -1,13 +1,28 @@
 import { normalizeInterval } from './distance.js';
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024) {
   if (Number(profile?.year) === 2017) return schedule2017;
+  if (schedule2024?.coverage.years.includes(Number(profile?.year))) return schedule2024;
+  if (schedule2023?.coverage.years.includes(Number(profile?.year))) return schedule2023;
   if (schedule2018.coverage.years.includes(Number(profile?.year))) return schedule2018;
   return baseline;
 }
 
 export function scheduleReady(profile) {
   const year = Number(profile?.year);
+  if (year === 2024) {
+    const families = ['Softail', 'Touring', 'Police Touring', 'CVO Touring', 'Trike'];
+    if (!families.includes(profile.family)) return false;
+    if (profile.family === 'Softail') return ['FL', 'FX'].includes(profile.scheduleVariant);
+    return profile.family !== 'CVO Touring' ||
+      ['FLHXSE', 'FLTRXSE', 'FLTRXSTSE'].includes(profile.scheduleVariant);
+  }
+  if (year === 2023) {
+    const families = ['Softail', 'Touring', 'Police Touring', 'CVO Touring', 'Trike'];
+    if (!families.includes(profile.family)) return false;
+    return profile.family !== 'CVO Touring' ||
+      ['FLHXSE', 'FLTRKSEANV', 'FLTRXSE'].includes(profile.scheduleVariant);
+  }
   if (![2017, 2018, 2019].includes(year)) return true;
   const families = ['Touring', 'Police Touring', 'Trike', 'CVO Touring'];
   if (year !== 2017) families.push('Softail');

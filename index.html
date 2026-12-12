@@ -66,7 +66,7 @@
 
     <section id="view-schedule" class="view" aria-labelledby="schedule-title">
       <div class="section-heading"><div><p class="eyebrow">Model-year schedule</p><h2 id="schedule-title">Service intervals</h2></div></div>
-      <div class="notice"><strong>How to read the schedule:</strong> The 1,000-mile service is the break-in service. The schedule then shows 5,000-mile intervals through 50,000 miles; after that, it repeats from the 5,000-mile interval. Annual and two-year items apply even at low mileage. Previous and next intervals are schedule milestones, not records of completed work.</div>
+      <div class="notice"><strong>How to read the schedule:</strong> The 1,000-mile service is the break-in service. Charts show mileage intervals through 50,000 miles. For 2023, 2024 and general baseline schedules, verify service above 50,000 miles in the exact official manual. Annual and two-year items apply even at low mileage. Previous and next intervals are schedule milestones, not records of completed work.</div>
       <div id="schedule-notice" class="notice"></div>
       <div id="interval-chips" class="interval-chips" role="list"></div>
       <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Selected interval</p><h3 id="schedule-interval-title">1,000 mi</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
@@ -101,7 +101,7 @@
       <div class="form-grid">
         <label>Model year<select id="bike-year" required></select></label>
         <label>Model family<select id="bike-family" required></select></label>
-        <label id="bike-cvo-variant-label" class="hidden">CVO schedule<select id="bike-cvo-variant"><option value="">Select the correct model</option><option value="FLHTKSE">CVO Ultra (FLHTKSE)</option><option value="FLHXSE">CVO Street Glide (FLHXSE)</option><option value="FLTRXSE">CVO Road Glide (FLTRXSE)</option></select></label>
+        <label id="bike-schedule-variant-label" class="hidden">Model-specific schedule<select id="bike-schedule-variant"><option value="">Select the correct model</option></select></label>
         <label>Model / code<input id="bike-model" maxlength="60" placeholder="e.g., FLHTK Ultra Limited"></label>
         <label>M8 variant<select id="bike-engine" required></select></label>
         <label>Cooling<select id="bike-cooling" required></select></label>
