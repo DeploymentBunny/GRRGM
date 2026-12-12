@@ -266,9 +266,15 @@ const elements = new Map();
 function element(selector) {
   if (!elements.has(selector)) {
     let html = '';
+    const classes = new Set();
     const node = {
       value: '', textContent: '', checked: false, disabled: false, files: [], dataset: {}, listeners: {},
-      classList: { toggle() {}, add() {}, remove() {} },
+      classList: {
+        toggle(name, force) { if (force === undefined) force = !classes.has(name); if (force) classes.add(name); else classes.delete(name); return force; },
+        add(name) { classes.add(name); },
+        remove(name) { classes.delete(name); },
+        contains(name) { return classes.has(name); }
+      },
       addEventListener(type, handler) { this.listeners[type] = handler; },
       removeAttribute(name) { delete this[name]; },
       close() {}, showModal() {},
@@ -558,6 +564,7 @@ hooks.renderGarage();
 assert.match(element('#garage-select').innerHTML, /First bike/);
 assert.match(element('#garage-select').innerHTML, /Second bike/);
 assert.equal(element('#bike-photo-display').src, 'data:image/png;base64,AQID');
+assert.equal(element('#bike-photo-display').classList.contains('bike-photo-placeholder'), false);
 
 const garage = element('#garage-select');
 garage.value = 'primary';
@@ -566,11 +573,13 @@ hooks.renderGarage();
 assert.equal(hooks.state.profile.nickname, 'First bike');
 assert.equal(hooks.state.history[0].id, 'legacy');
 assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
-assert.equal(element('#bike-photo-display').src, 'assets/motorcycle-silhouette.svg');
+assert.equal(element('#bike-photo-display').src, 'assets/motorcycle-silhouette.png');
+assert.equal(element('#bike-photo-display').classList.contains('bike-photo-placeholder'), true);
 assert.equal(element('#bike-photo-display').alt, 'Motorcycle silhouette. Add a photo in Edit profile.');
 garage.value = secondId;
 await garage.listeners.change({ target: garage });
 hooks.renderGarage();
+assert.equal(element('#bike-photo-display').classList.contains('bike-photo-placeholder'), false);
 assert.equal(hooks.state.profile.nickname, 'Second bike');
 assert.equal(hooks.state.history.length, 0);
 assert.equal(hooks.state.checklist == null, true);
