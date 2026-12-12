@@ -12,7 +12,7 @@ const timeIds = profile => schedule.timeOrDistance.filter(task => taskApplies(ta
 
 assert.equal(selectSchedule(bike('Touring'), baseline, schedule2017, schedule), schedule);
 assert.equal(selectSchedule({ year: 2017 }, baseline, schedule2017, schedule), schedule2017);
-assert.equal(selectSchedule({ year: 2019 }, baseline, schedule2017, schedule), schedule);
+assert.equal(selectSchedule({ year: 2019 }, baseline, schedule2017, schedule), baseline);
 assert.equal(selectSchedule({ year: 2020 }, baseline, schedule2017, schedule), baseline);
 assert.equal(scheduleReady(bike('CVO Touring')), false);
 assert.deepEqual(ids(bike('CVO Touring'), 5000), []);
@@ -22,11 +22,11 @@ assert.equal(scheduleReady(bike('Sportster')), false);
 
 const softail = bike('Softail', { spokedWheels: true });
 const softail2019 = bike('Softail', { year: 2019, spokedWheels: true });
-assert.deepEqual(ids(softail2019, 30000), ids(softail, 30000));
+assert.deepEqual(ids(softail2019, 30000), []);
 assert.equal(scheduleReady(bike('CVO Touring', { year: 2019 })), false);
-assert.equal(scheduleReady(bike('CVO Touring', { year: 2019, scheduleVariant: 'FLTRXSE' })), true);
+assert.equal(scheduleReady(bike('CVO Touring', { year: 2019, scheduleVariant: 'FLTRXSE' })), false);
 assert.equal(scheduleReady(bike('Sportster', { year: 2019 })), false);
-assert.equal(scheduleReady(bike('Police Touring', { year: 2019 })), true);
+assert.equal(scheduleReady(bike('Police Touring', { year: 2019 })), false);
 assert.ok(ids(softail, 1000).includes('softail-steering-adjustment'));
 assert.ok(!ids(softail, 25000).includes('steering'));
 for (const miles of [30000, 60000, 90000]) assert.ok(ids(softail, miles).includes('softail-steering-service'));

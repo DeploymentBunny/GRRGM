@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "2022-softail-fl",
+  "title": "2022 Softail FL",
+  "market": "United States; verify local requirements and fitted equipment",
+  "coverage": {"years":[2022],"families":["Softail"],"variants":["FL"],"throughMiles":50000},
+  "intervalsMiles": [1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],
+  "tasks": [
+    {"id":"electrical","label":"Inspect electrical equipment and switches","action":"Inspection","intervals":"all","risk":"basic"},
+    {"id":"tires","label":"Check front and rear tire pressure and tread","action":"Inspection","intervals":"all","annual":true,"risk":"basic"},
+    {"id":"spokes","label":"Check front and rear wheel spoke tightness if equipped","action":"Inspection","intervals":[1000,5000,20000,35000,50000],"requires":"spokedWheels","risk":"advanced","dealerRecommended":true,"severeUse":true},
+    {"id":"brake-level","label":"Inspect front and rear brake fluid levels","action":"Inspection","intervals":"all","risk":"basic"},
+    {"id":"brake-moisture","label":"Check DOT 4 front and rear brake fluid moisture content","action":"Inspection","intervals":"all","annual":true,"risk":"advanced","dealerRecommended":true},
+    {"id":"steering-adjust","label":"Adjust steering head bearings","action":"Adjustment","intervals":[1000,10000,20000,30000,40000,50000],"risk":"advanced","dealerRecommended":true},
+    {"id":"steering-lubrication","label":"Lubricate steering head bearings","action":"Lubrication","intervals":[30000],"risk":"advanced","dealerRecommended":true},
+    {"id":"windshield","label":"Inspect windshield bushings if equipped","action":"Inspection","intervals":[10000,20000,30000,40000,50000],"risk":"intermediate"},
+    {"id":"fasteners","label":"Tighten upper and lower switch housing screws, clutch lever, master cylinder and front brake handlebar clamps, and front and rear axle nuts","action":"Torque check","intervals":[1000,10000,20000,30000,40000,50000],"annual":true,"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"air-cleaner","label":"Inspect air cleaner filter","action":"Inspection","intervals":[5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"basic","severeUse":true},
+    {"id":"engine-oil","label":"Replace engine oil and filter","action":"Replacement","intervals":"all","annual":true,"risk":"intermediate","severeUse":true},
+    {"id":"oil-cooler","label":"Clean oil cooler","action":"Cleaning","intervals":"all","risk":"basic"},
+    {"id":"primary","label":"Replace primary chaincase lubricant","action":"Replacement","intervals":[1000,10000,20000,30000,40000,50000],"risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"transmission","label":"Replace transmission lubricant","action":"Replacement","intervals":[1000,20000,40000],"risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"lines","label":"Inspect oil, brake and fuel lines and fittings for leaks, contact or abrasion","action":"Inspection","intervals":"all","annual":true,"risk":"advanced","dealerRecommended":true},
+    {"id":"brakes","label":"Inspect brake pads and discs","action":"Inspection","intervals":"all","risk":"advanced"},
+    {"id":"side-stand","label":"Lubricate jiffy stand","action":"Lubrication","intervals":"all","risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"clutch","label":"Adjust clutch system","action":"Adjustment","intervals":"all","risk":"advanced","dealerRecommended":true,"severeUse":true},
+    {"id":"controls","label":"Lubricate brake and clutch controls","action":"Lubrication","intervals":"all","risk":"intermediate","dealerRecommended":true},
+    {"id":"belt","label":"Inspect drive belt and sprockets and adjust drive belt","action":"Inspection/adjustment","intervals":"all","risk":"advanced","dealerRecommended":true},
+    {"id":"exhaust","label":"Inspect exhaust system, fasteners and shields","action":"Inspection","intervals":"all","annual":true,"risk":"intermediate","severeUse":true},
+    {"id":"forks","label":"Rebuild front forks","action":"Overhaul","intervals":[50000],"risk":"advanced","dealerRecommended":true,"severeUse":true,"manualRequired":true},
+    {"id":"road-test","label":"Road test component and system functions","action":"Verification","intervals":"all","risk":"advanced"}
+  ],
+  "timeOrDistance": [
+    {"id":"brake-fluid","label":"Flush brake systems and replace DOT 4 hydraulic brake fluid","months":24,"condition":"Earlier if moisture content is 3% or greater","risk":"advanced","dealerRecommended":true},
+    {"id":"battery","label":"Check battery, terminal torque and clean connections; lubricate terminals with electrical contact lubricant","months":12,"risk":"intermediate"},
+    {"id":"spark-plugs","label":"Replace spark plugs","months":24,"miles":30000,"whicheverFirst":true,"risk":"intermediate"},
+    {"id":"fuel-filter","label":"Replace fuel filter element every 100,000 miles","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true}
+  ],
+  "notes": ["The source checklist covers intervals through 50,000 miles. Consult the correct model-year manual for later intervals."],
+  "sourceIds": ["hd-2022-softail-fl-schedule"]
+}

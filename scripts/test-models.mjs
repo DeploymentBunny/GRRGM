@@ -10,6 +10,12 @@ const catalog = await read('../data/catalog.json');
 const candidates = await read('../data/nhtsa-models.json');
 const baseline = await read('../data/schedules/common-m8.json');
 const schedule = await read('../data/schedules/2017-m8.json');
+const schedule2018 = await read('../data/schedules/2018-m8.json');
+const schedule2020 = await read('../data/schedules/2020-m8.json');
+const schedule2022 = await read('../data/schedules/2022-softail-fl.json');
+const schedule2023 = await read('../data/schedules/2023-m8.json');
+const schedule2024 = await read('../data/schedules/2024-m8.json');
+const schedule2025 = await read('../data/schedules/2025-m8.json');
 const model = findModel(catalog, 2017, 'FLHXS');
 const profile = { ...model, id: 'primary', modelCode: model.code, model: `${model.name} (${model.code})`, engineFamily: 'Milwaukee-Eight', odometer: 0, distanceUnit: 'mi' };
 assert.equal(model.name, 'Street Glide Special');
@@ -22,7 +28,6 @@ assert.equal(roadKing.family, 'Touring');
 assert.equal(scheduleReady(roadKing), true);
 assert.ok(tasksForInterval(schedule, 1000, roadKing).some(task => task.id === 'engine-oil'));
 assert.match(tasksForInterval(schedule, 1000, roadKing).find(task => task.id === 'fuel-door').label, /if fitted/);
-assert.equal(findModel(catalog, 2018, 'FLHR'), null);
 const expected2017 = [
   ['FLHR', 'Touring', '107', 'Oil/air cooled', ''],
   ['FLHRXS', 'Touring', '107', 'Oil/air cooled', ''],
@@ -55,16 +60,175 @@ assert.ok(tasksForInterval(schedule, 1000, findModel(catalog, 2017, 'FLHTKSE')).
 assert.ok(!tasksForInterval(schedule, 1000, findModel(catalog, 2017, 'FLHXSE')).some(task => task.id === 'cvo-fuel-door'));
 assert.ok(tasksForInterval(schedule, 1000, findModel(catalog, 2017, 'FLHP')).some(task => task.id === 'police-oil-cooler'));
 assert.ok(!tasksForInterval(schedule, 1000, findModel(catalog, 2017, 'FLHP')).some(task => task.id === 'coolant-inspection'));
-assert.equal(findModel(catalog, 2018, 'FLHXS'), null);
+const expected2018 = [
+  ['FLHR', 'Touring', '107', 'Oil/air cooled'],
+  ['FLHRXS', 'Touring', '107', 'Oil/air cooled'],
+  ['FLHTCU', 'Touring', '107', 'Oil/air cooled'],
+  ['FLHTK', 'Touring', '107', 'Twin-Cooled / liquid-cooled heads'],
+  ['FLHTKL', 'Touring', '107', 'Twin-Cooled / liquid-cooled heads'],
+  ['FLHX', 'Touring', '107', 'Oil/air cooled'],
+  ['FLHXS', 'Touring', '107', 'Oil/air cooled'],
+  ['FLTRX', 'Touring', '107', 'Oil/air cooled'],
+  ['FLTRXS', 'Touring', '107', 'Oil/air cooled'],
+  ['FLTRU', 'Touring', '107', 'Twin-Cooled / liquid-cooled heads'],
+  ['FLHTCUTG', 'Trike', '107', 'Twin-Cooled / liquid-cooled heads'],
+  ['FLRT', 'Trike', '107', 'Oil/air cooled'],
+  ['FLHC', 'Softail', '107', 'Oil/air cooled'],
+  ['FLHCS', 'Softail', '114', 'Oil/air cooled'],
+  ['FLFB', 'Softail', '107', 'Oil/air cooled'],
+  ['FLFBS', 'Softail', '114', 'Oil/air cooled'],
+  ['FLDE', 'Softail', '107', 'Oil/air cooled'],
+  ['FLSL', 'Softail', '107', 'Oil/air cooled'],
+  ['FXBR', 'Softail', '107', 'Oil/air cooled'],
+  ['FXBRS', 'Softail', '114', 'Oil/air cooled'],
+  ['FXBB', 'Softail', '107', 'Oil/air cooled'],
+  ['FXFB', 'Softail', '107', 'Oil/air cooled'],
+  ['FXFBS', 'Softail', '114', 'Oil/air cooled'],
+  ['FXLR', 'Softail', '107', 'Oil/air cooled'],
+  ['FLSB', 'Softail', '107', 'Oil/air cooled']
+];
+for (const [code, family, engine, cooling] of expected2018) {
+  const entry = findModel(catalog, 2018, code);
+  assert.ok(entry, `Missing 2018 ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch], [family, engine, cooling, family === 'Softail' ? 'Cable' : 'Hydraulic']);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018), schedule2018);
+  assert.ok(tasksForInterval(schedule2018, 1000, entry).some(task => task.id === 'engine-oil'));
+}
+assert.ok(tasksForInterval(schedule2018, 1000, findModel(catalog, 2018, 'FXBR')).some(task => task.id === 'softail-clutch'));
+assert.ok(!tasksForInterval(schedule2018, 1000, findModel(catalog, 2018, 'FLHR')).some(task => task.id === 'softail-clutch'));
+assert.match(tasksForInterval(schedule2018, 1000, findModel(catalog, 2018, 'FLHR')).find(task => task.id === 'fuel-door').label, /if fitted/);
+assert.match(tasksForInterval(schedule2018, 1000, findModel(catalog, 2018, 'FLRT')).find(task => task.id === 'trike-trunk').label, /if fitted/);
+const police2018 = findModel(catalog, 2018, 'FLHP');
+assert.equal(police2018.family, 'Police Touring');
+assert.ok(tasksForInterval(schedule2018, 1000, police2018).some(task => task.id === 'police-oil-cooler'));
+assert.ok(!tasksForInterval(schedule2018, 1000, police2018).some(task => task.id === 'coolant-inspection'));
+const cvo2018 = findModel(catalog, 2018, 'FLHTKSE');
+assert.equal(cvo2018.engine, '117');
+assert.equal(cvo2018.scheduleVariant, 'FLHTKSE');
+assert.ok(tasksForInterval(schedule2018, 1000, cvo2018).some(task => task.id === 'cvo-coolant-inspection'));
+assert.equal(findModel(catalog, 2018, 'FLHXSE'), null);
+assert.equal(findModel(catalog, 2018, 'FLTRXSE'), null);
+for (const [code, family, engine] of [
+  ['FLHCS ANV', 'Softail', '114'], ['FLFBS ANV', 'Softail', '114'], ['FLFBS ANX', 'Softail', '114'],
+  ['FXBRS ANX', 'Softail', '114'], ['FLHTK ANV', 'Touring', '107'], ['FLHTK SHRINE', 'Touring', '107'],
+  ['FLHX ANV', 'Touring', '107'], ['FLHXS ANX', 'Touring', '107'], ['FLHTCUTG ANV', 'Trike', '107'],
+  ['FLHTKSE ANV', 'CVO Touring', '117']
+]) {
+  const entry = findModel(catalog, 2018, code);
+  assert.deepEqual([entry.family, entry.engine], [family, engine]);
+  assert.equal(scheduleReady(entry), true);
+  assert.ok(tasksForInterval(schedule2018, 1000, entry).some(task => task.id === 'engine-oil'));
+}
+assert.ok(tasksForInterval(schedule2018, 1000, findModel(catalog, 2018, 'FLHTKSE ANV')).some(task => task.id === 'cvo-coolant-inspection'));
 assert.equal(findModel(catalog, 2017, 'FLSTC'), null);
-assert.equal(modelsForYear(catalog, 2025).length, 0);
+for (const [year, code, family, engine, liquid, variant] of [
+  [2023, 'FLHCS', 'Softail', '114', false, ''], [2023, 'FLFBS', 'Softail', '114', false, ''],
+  [2023, 'FXST', 'Softail', '107', false, ''], [2023, 'FXBBS', 'Softail', '114', false, ''],
+  [2023, 'FXFBS', 'Softail', '114', false, ''], [2023, 'FXLRS', 'Softail', '117', false, ''],
+  [2023, 'FXLRST', 'Softail', '117', false, ''], [2023, 'FXBR', 'Softail', '117', false, ''],
+  [2023, 'FLHRXS', 'Touring', '114', false, ''], [2023, 'FLHTK', 'Touring', '114', true, ''],
+  [2023, 'FLHX', 'Touring', '107', false, ''], [2023, 'FLHXS', 'Touring', '114', false, ''],
+  [2023, 'FLHXST', 'Touring', '117', false, ''], [2023, 'FLTRX', 'Touring', '107', false, ''],
+  [2023, 'FLTRXS', 'Touring', '114', false, ''], [2023, 'FLTRK', 'Touring', '114', true, ''],
+  [2023, 'FLTRXST', 'Touring', '117', false, ''], [2023, 'FLRT', 'Trike', '114', false, ''],
+  [2023, 'FLHTCUTG', 'Trike', '114', true, ''],
+  [2024, 'FLHCS', 'Softail', '114', false, 'FL'], [2024, 'FLFBS', 'Softail', '114', false, 'FL'],
+  [2024, 'FXST', 'Softail', '107', false, 'FX'], [2024, 'FXBBS', 'Softail', '114', false, 'FX'],
+  [2024, 'FXLRS', 'Softail', '117', false, 'FX'], [2024, 'FXLRST', 'Softail', '117', false, 'FX'],
+  [2024, 'FXBR', 'Softail', '117', false, 'FX'], [2024, 'FLHRXS', 'Touring', '114', false, ''],
+  [2024, 'FLHTK', 'Touring', '114', true, ''], [2024, 'FLTRK', 'Touring', '114', true, ''],
+  [2024, 'FLRT', 'Trike', '114', false, ''], [2024, 'FLHTCUTG', 'Trike', '114', true, '']
+]) {
+  const entry = findModel(catalog, year, code);
+  assert.ok(entry, `Missing ${year} ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch, entry.scheduleVariant],
+    [family, engine, liquid ? 'Twin-Cooled / liquid-cooled heads' : 'Oil/air cooled', 'Cable', variant]);
+  const selected = selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025);
+  assert.equal(selected, year === 2023 ? schedule2023 : schedule2024);
+  assert.ok(tasksForInterval(selected, 1000, entry).some(task => task.id === 'engine-oil'));
+  if (family !== 'Softail') {
+    assert.equal(tasksForInterval(selected, 45000, entry).some(task => task.id === 'coolant-replacement'), liquid);
+  }
+}
+for (const [code, family, variant, cooling] of [
+  ['FLHC', 'Softail', 'FL', 'Oil/air cooled'], ['FLFB', 'Softail', 'FL', 'Oil/air cooled'],
+  ['FXBR', 'Softail', 'FX', 'Oil/air cooled'], ['FXBB', 'Softail', 'FX', 'Oil/air cooled'],
+  ['FXLRS', 'Softail', 'FX', 'Oil/air cooled'], ['FXLRST', 'Softail', 'FX', 'Oil/air cooled'],
+  ['FLHRXS', 'Touring', '', 'Oil/air cooled'], ['FLRT', 'Trike', '', 'Oil/air cooled'],
+  ['FLTRT', 'Trike', '', 'Oil/air cooled'], ['FLHTCUTG', 'Trike', '', 'Twin-Cooled / liquid-cooled heads']
+]) {
+  const entry = findModel(catalog, 2025, code);
+  assert.ok(entry, `Missing 2025 ${code}`);
+  assert.deepEqual([entry.family, entry.scheduleVariant, entry.cooling, entry.clutch],
+    [family, variant, cooling, 'Cable']);
+  assert.equal(entry.engine, family === 'Softail' ? '117' : '114');
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, null, null, schedule2025), schedule2025);
+  assert.ok(tasksForInterval(schedule2025, 1000, entry).some(task => task.id === 'engine-oil'));
+}
+assert.ok(tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLHC')).some(task => task.id === 'softail-clutch'));
+assert.ok(tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLHTCUTG')).some(task => task.id === 'engine-coolant-check'));
+assert.ok(!tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLRT')).some(task => task.id === 'engine-coolant-check'));
+assert.match(tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLRT')).find(task => task.id === 'trike-trunk').label, /if fitted/);
 assert.ok(candidatesForYear(candidates, 2025).length > 0);
+assert.equal(modelsForYear(catalog, 2027).length, 0);
+assert.ok(candidatesForYear(candidates, 2027).length > 0);
 assert.equal(findCandidate(candidates, 2017, 'nhtsa:8516').name, 'Street Glide Special');
 assert.equal(findCandidate(candidates, 1998, 'nhtsa:8516'), null);
-for (const changes of [{ modelCode: '' }, { year: 2018 }, { engineFamily: undefined }, { family: 'Dyna' }, { engine: '114' }, { cooling: 'Not sure' }, { clutch: 'Cable' }, { scheduleVariant: 'OTHER' }]) {
+for (const changes of [{ modelCode: '' }, { year: 2019 }, { engineFamily: undefined }, { family: 'Dyna' }, { engine: '114' }, { cooling: 'Not sure' }, { clutch: 'Cable' }, { scheduleVariant: 'OTHER' }]) {
   assert.equal(profileModel(catalog, { ...profile, ...changes }), null);
 }
-assert.equal(scheduleReady({ year: 2020, family: 'Touring' }), false);
+const expected2020 = [
+  ['FLHR', '107', 'Oil/air cooled'], ['FLHRXS', '114', 'Oil/air cooled'],
+  ['FLHT', '107', 'Oil/air cooled'], ['FLHTK', '114', 'Twin-Cooled / liquid-cooled heads'],
+  ['FLHX', '107', 'Oil/air cooled'], ['FLHXS', '114', 'Oil/air cooled'],
+  ['FLTRX', '107', 'Oil/air cooled'], ['FLTRXS', '114', 'Oil/air cooled'],
+  ['FLTRK', '114', 'Twin-Cooled / liquid-cooled heads']
+];
+for (const [code, engine, cooling] of expected2020) {
+  const entry = findModel(catalog, 2020, code);
+  assert.ok(entry, `Missing 2020 ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch], ['Touring', engine, cooling, 'Hydraulic']);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020), schedule2020);
+  assert.ok(tasksForInterval(schedule2020, 1000, { ...entry, spokedWheels: true }).some(task => task.id === 'spokes'));
+}
+const softail2020 = [
+  ['FLHC', '107'], ['FLHCS', '114'], ['FLFBS', '114'], ['FXST', '107'], ['FLDE', '107'],
+  ['FLSL', '107'], ['FXBRS', '114'], ['FXBB', '107'], ['FXFBS', '114'], ['FXLR', '107'],
+  ['FLSB', '107'], ['FXDRS', '114'], ['FXLRS', '114']
+];
+for (const [code, engine] of softail2020) {
+  const entry = findModel(catalog, 2020, code);
+  assert.ok(entry, `Missing 2020 ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch], ['Softail', engine, 'Oil/air cooled', 'Cable']);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020), schedule2020);
+  const tasks = tasksForInterval(schedule2020, 1000, entry);
+  assert.ok(tasks.some(task => task.id === 'softail-clutch'));
+  assert.ok(!tasks.some(task => ['clutch-moisture', 'coolant-inspection', 'fuel-door'].includes(task.id)));
+}
+const softail = findModel(catalog, 2020, 'FXST');
+assert.ok(!tasksForInterval(schedule2020, 25000, softail).some(task => task.id === 'softail-steering-lube'));
+assert.ok(tasksForInterval(schedule2020, 30000, softail).some(task => task.id === 'softail-steering-lube'));
+assert.ok(tasksForInterval(schedule2020, 60000, softail).some(task => task.id === 'softail-steering-lube'));
+assert.ok(!schedule2020.timeOrDistance.filter(task => taskApplies(task, softail)).some(task => task.id === 'coolant'));
+assert.equal(scheduleReady({ year: 2020, family: 'Trike' }), false);
+assert.equal(selectSchedule({ year: 2020, family: 'Trike' }, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020), baseline);
+assert.ok(tasksForInterval(schedule2020, 50000, findModel(catalog, 2020, 'FLHTK')).some(task => task.id === 'forks'));
+assert.equal(schedule2020.timeOrDistance.find(task => task.id === 'coolant').miles, 30000);
+assert.equal(schedule2020.timeOrDistance.find(task => task.id === 'spark-plugs').months, 24);
+for (const code of ['FLFBS', 'FLHCS']) {
+  const entry = findModel(catalog, 2022, code);
+  assert.ok(entry, `Missing 2022 ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch, entry.scheduleVariant], ['Softail', '114', 'Oil/air cooled', 'Cable', 'FL']);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020, schedule2022), schedule2022);
+  assert.ok(tasksForInterval(schedule2022, 1000, entry).some(task => task.id === 'clutch'));
+  assert.ok(!tasksForInterval(schedule2022, 1000, entry).some(task => task.id === 'air-cleaner'));
+  assert.ok(tasksForInterval(schedule2022, 5000, entry).some(task => task.id === 'air-cleaner'));
+  assert.ok(tasksForInterval(schedule2022, 30000, entry).some(task => task.id === 'steering-lubrication'));
+  assert.ok(tasksForInterval(schedule2022, 50000, entry).some(task => task.id === 'forks'));
+  assert.deepEqual(tasksForInterval(schedule2022, 55000, entry), []);
+}
+assert.equal(scheduleReady({ year: 2022, family: 'Softail', scheduleVariant: 'FX' }), false);
+assert.equal(selectSchedule({ year: 2022, family: 'Touring' }, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020, schedule2022), baseline);
 
 const elements = new Map();
 function element(selector) {
@@ -87,15 +251,18 @@ const saved = [];
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => 'history-id' }, catalog, candidates, baseline, schedule, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, fromKm, toKm, normalizeInterval, serviceIntervals, putRecord: async (...args) => saved.push(args), setTimeout, clearTimeout };
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => 'history-id' }, catalog, candidates, baseline, schedule, schedule2018, schedule2020, schedule2022, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, fromKm, toKm, normalizeInterval, serviceIntervals, putRecord: async (...args) => saved.push(args), setTimeout, clearTimeout };
 runInNewContext(`${app}
 state.catalog = catalog;
 state.candidates = candidates;
 state.baseline = baseline;
 state.schedule2017 = schedule;
+state.schedule2018 = schedule2018;
+state.schedule2020 = schedule2020;
+state.schedule2022 = schedule2022;
 state.schedule = schedule;
 state.profile = profile;
-state.sources = { sources: [{ id: 'hd-2017-schedule', url: 'https://example.test/2017' }] };
+state.sources = { sources: [{ id: 'hd-2017-schedule', url: 'https://example.test/2017' }, { id: 'hd-2018-schedule', url: 'https://example.test/2018' }, { id: 'hd-2020-schedule', title: '2020 provided PDF (no public link)' }, { id: 'hd-2022-softail-fl-schedule', title: '2022 Softail FL', url: 'https://example.test/2022' }] };
 state.procedures = { procedures: [] };
 state.specs = { verified: [], torqueNotice: '' };
 globalThis.hooks = { state, profileReady, renderDashboard, renderSchedule, renderProcedures, renderBikeForm, updateModelPresets, applyModelPreset, bindEvents };
@@ -113,7 +280,7 @@ hooks.renderDashboard();
 assert.doesNotMatch(element('#current-checklist').innerHTML, /spokes/i);
 
 for (const invalid of [
-  null, { ...profile, modelCode: '' }, { ...profile, year: 2018 }, { ...profile, engine: '114' },
+  null, { ...profile, modelCode: '' }, { ...profile, year: 2019 }, { ...profile, engine: '114' },
   { year: 2025, family: 'Touring', engineFamily: 'Milwaukee-Eight', odometer: 0 },
   { year: 1999, family: 'Dyna', engineFamily: 'Twin Cam', odometer: 0 }
 ]) {
@@ -203,6 +370,64 @@ assert.equal(saved.at(-1)[1].engine, '107');
 assert.equal(saved.at(-1)[1].wheelsConfirmed, true);
 assert.equal(saved.at(-1)[1].spokedWheels, false);
 assert.equal(hooks.profileReady(), true);
+
+element('#bike-year').value = '2018';
+element('#bike-year').listeners.change();
+assert.match(element('#bike-model-preset').innerHTML, /Breakout 114 \(FXBRS\)/);
+element('#bike-model-preset').value = 'FXBRS';
+element('#bike-model-preset').listeners.change();
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(saved.at(-1)[1].engine, '114');
+assert.equal(saved.at(-1)[1].clutch, 'Cable');
+assert.equal(hooks.profileReady(), true);
+hooks.state.schedule = schedule2018;
+hooks.renderSchedule();
+assert.match(element('#schedule-list').innerHTML, /clutch adjustment/i);
+assert.match(element('#schedule-notice').innerHTML, /PDF pages 13–14/);
+
+element('#bike-year').value = '2020';
+element('#bike-year').listeners.change();
+element('#bike-model-preset').value = 'FLHTK';
+element('#bike-model-preset').listeners.change();
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(saved.at(-1)[1].engine, '114');
+assert.equal(saved.at(-1)[1].cooling, 'Twin-Cooled / liquid-cooled heads');
+assert.equal(hooks.profileReady(), true);
+hooks.state.schedule = schedule2020;
+hooks.renderSchedule();
+assert.match(element('#schedule-list').innerHTML, /engine oil/i);
+assert.match(element('#schedule-list').innerHTML, /annually or at the specified interval, whichever comes first/);
+assert.match(element('#schedule-notice').innerHTML, /2020 provided PDF.*PDF pages 9–10/);
+assert.doesNotMatch(element('#schedule-notice').innerHTML, /href=/);
+element('#bike-year').value = '2020';
+element('#bike-year').listeners.change();
+element('#bike-model-preset').value = 'FXST';
+element('#bike-model-preset').listeners.change();
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+hooks.state.schedule = schedule2020;
+hooks.renderSchedule();
+assert.equal(saved.at(-1)[1].clutch, 'Cable');
+assert.match(element('#schedule-list').innerHTML, /clutch adjustment/i);
+assert.doesNotMatch(element('#schedule-list').innerHTML, /clutch fluid|coolant/i);
+assert.match(element('#schedule-notice').innerHTML, /PDF pages 19–20/);
+
+element('#bike-year').value = '2022';
+element('#bike-year').listeners.change();
+element('#bike-model-preset').value = 'FLHCS';
+element('#bike-model-preset').listeners.change();
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+hooks.state.schedule = schedule2022;
+hooks.renderSchedule();
+assert.equal(hooks.profileReady(), true);
+assert.match(element('#schedule-list').innerHTML, /clutch system/i);
+assert.match(element('#schedule-notice').innerHTML, /2022 Softail FL.*PDF pages 3–23/);
+hooks.state.profile.odometer = toKm(50000, 'mi');
+hooks.state.checklist = { id: 'current', targetMiles: 50000, checked: ['engine-oil'] };
+hooks.renderDashboard();
+assert.equal(element('#next-service-miles').textContent, 'Unavailable');
+assert.equal(element('#complete-service').disabled, true);
+assert.match(element('#current-checklist').innerHTML, /Later service intervals have not been verified/);
+assert.deepEqual(hooks.state.checklist.checked, ['engine-oil']);
 
 hooks.state.profile = { id: 'primary', year: 2025, model: 'My missing model', modelCode: '', odometer: 0, distanceUnit: 'mi' };
 hooks.state.checklist = { id: 'current', targetMiles: 1000, checked: ['engine-oil'] };

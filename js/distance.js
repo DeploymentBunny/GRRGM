@@ -12,11 +12,13 @@ export function serviceIntervals(odometerKm, schedule) {
   const miles = fromKm(odometerKm, 'mi') + 1e-9;
   const index = schedule.intervalsMiles.findIndex(interval => interval > miles);
   if (index !== -1) return { previous: index ? schedule.intervalsMiles[index - 1] : null, next: schedule.intervalsMiles[index] };
+  if (schedule.coverage?.throughMiles !== undefined) return { previous: schedule.coverage.throughMiles, next: null };
   const previous = schedule.repeatAfterMiles + Math.floor((miles - schedule.repeatAfterMiles) / schedule.repeatEveryMiles) * schedule.repeatEveryMiles;
   return { previous, next: previous + schedule.repeatEveryMiles };
 }
 
 export function normalizeInterval(miles, schedule) {
+  if (schedule.coverage?.throughMiles !== undefined) return miles;
   if (miles <= schedule.repeatAfterMiles) return miles;
   const cycleLength = schedule.repeatAfterMiles - schedule.repeatFromMiles + schedule.repeatEveryMiles;
   return schedule.repeatFromMiles + ((miles - schedule.repeatAfterMiles - schedule.repeatEveryMiles) % cycleLength);

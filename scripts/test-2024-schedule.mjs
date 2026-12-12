@@ -55,7 +55,9 @@ assert.ok(ids(touring, 45000).includes('engine-coolant-check'));
 assert.ok(ids(touring, 30000).includes('touring-windshield'));
 assert.ok(ids(touring, 5000).includes('spokes'));
 assert.ok(!ids(touring, 10000).includes('spokes'));
-assert.ok(!ids(touring, 45000).some(id => id.includes('coolant-replacement')));
+assert.ok(ids(touring, 45000).includes('coolant-replacement'));
+assert.ok(!ids(touring, 40000).includes('coolant-replacement'));
+assert.ok(!ids(bike('Touring', { cooling: 'Oil/air cooled' }), 45000).includes('coolant-replacement'));
 
 const cvoStreet = bike('CVO Touring', { scheduleVariant: 'FLHXSE' });
 const cvoRoad = bike('CVO Touring', { scheduleVariant: 'FLTRXSE', spokedWheels: true });

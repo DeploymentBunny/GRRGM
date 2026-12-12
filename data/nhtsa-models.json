@@ -4647,6 +4647,35 @@
         "id": 36681,
         "name": "Super Glide"
       }
+    ],
+    "2027": [
+      {"id": 8506, "name": "Breakout"},
+      {"id": 11424, "name": "CVO Road Glide"},
+      {"id": 36546, "name": "CVO Road Glide ST"},
+      {"id": 8525, "name": "CVO Street Glide"},
+      {"id": 39116, "name": "CVO Street Glide 3"},
+      {"id": 38168, "name": "Deadwood"},
+      {"id": 8502, "name": "Fat Boy"},
+      {"id": 39141, "name": "Harley-Davidson Sprint 440"},
+      {"id": 31380, "name": "Harley-Davidson X350RA"},
+      {"id": 36551, "name": "Heritage Classic"},
+      {"id": 36548, "name": "Low Rider S"},
+      {"id": 36549, "name": "Low Rider ST"},
+      {"id": 11330, "name": "Nightster"},
+      {"id": 36553, "name": "Nightster Special"},
+      {"id": 28728, "name": "Pan America"},
+      {"id": 36555, "name": "Pan America Special"},
+      {"id": 39114, "name": "Police Pan America"},
+      {"id": 33559, "name": "Police Road Glide"},
+      {"id": 36067, "name": "Road Glide"},
+      {"id": 11352, "name": "Road Glide 3"},
+      {"id": 36558, "name": "Road Glide ST"},
+      {"id": 39142, "name": "Road King ST"},
+      {"id": 36552, "name": "Street Bob"},
+      {"id": 8515, "name": "Street Glide"},
+      {"id": 39115, "name": "Street Glide 3"},
+      {"id": 36557, "name": "Street Glide ST"},
+      {"id": 36681, "name": "Super Glide"}
     ]
   }
 }

@@ -8,6 +8,8 @@ const candidates = await read('data/nhtsa-models.json');
 const schedule = await read('data/schedules/common-m8.json');
 const schedule2017 = await read('data/schedules/2017-m8.json');
 const schedule2018 = await read('data/schedules/2018-m8.json');
+const schedule2020 = await read('data/schedules/2020-m8.json');
+const schedule2022 = await read('data/schedules/2022-softail-fl.json');
 const schedule2023 = await read('data/schedules/2023-m8.json');
 const schedule2024 = await read('data/schedules/2024-m8.json');
 const schedule2025 = await read('data/schedules/2025-m8.json');
@@ -70,7 +72,7 @@ for (const task of schedule2017.tasks) {
   if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
 }
 for (const id of schedule2017.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
-assert(schedule2018.coverage.years.join(',') === '2018,2019', '2018 schedule must cover 2018 and 2019.');
+assert(schedule2018.coverage.years.join(',') === '2018', '2018 schedule must only cover 2018.');
 assert(schedule2018.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2018 interval sequence mismatch.');
 assert(new Set(schedule2018.tasks.map(task => task.id)).size === schedule2018.tasks.length, 'Duplicate 2018 task id.');
 for (const task of schedule2018.tasks) {
@@ -79,6 +81,25 @@ for (const task of schedule2018.tasks) {
   if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
 }
 for (const id of schedule2018.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2020.coverage.years.join(',') === '2020' && schedule2020.coverage.families.join(',') === 'Touring,Softail', 'Unexpected 2020 schedule coverage.');
+assert(schedule2020.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2020 interval sequence mismatch.');
+assert(new Set(schedule2020.tasks.map(task => task.id)).size === schedule2020.tasks.length, 'Duplicate 2020 task id.');
+for (const task of schedule2020.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2020 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2020.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+  if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
+}
+assert(new Set(schedule2020.timeOrDistance.map(task => task.id)).size === schedule2020.timeOrDistance.length, 'Duplicate 2020 time/distance task id.');
+for (const id of schedule2020.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2022.coverage.years.join(',') === '2022' && schedule2022.coverage.families.join(',') === 'Softail' && schedule2022.coverage.variants.join(',') === 'FL' && schedule2022.coverage.throughMiles === 50000, 'Unexpected 2022 schedule coverage.');
+assert(schedule2022.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2022 interval sequence mismatch.');
+assert(new Set(schedule2022.tasks.map(task => task.id)).size === schedule2022.tasks.length, 'Duplicate 2022 task id.');
+for (const task of schedule2022.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2022 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2022.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+}
+assert(new Set(schedule2022.timeOrDistance.map(task => task.id)).size === schedule2022.timeOrDistance.length, 'Duplicate 2022 time/distance task id.');
+for (const id of schedule2022.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2023.coverage.years.join(',') === '2023', '2023 schedule must only cover 2023.');
 assert(schedule2023.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2023 interval sequence mismatch.');
 assert(new Set(schedule2023.tasks.map(task => task.id)).size === schedule2023.tasks.length, 'Duplicate 2023 task id.');

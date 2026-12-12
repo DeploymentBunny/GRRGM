@@ -28,6 +28,11 @@ for (const [km, previous, next] of [
 assert.equal(normalizeInterval(55000, schedule), 5000);
 assert.equal(normalizeInterval(100000, schedule), 50000);
 assert.equal(normalizeInterval(105000, schedule), 5000);
+const boundedSchedule = { intervalsMiles: schedule.intervalsMiles, coverage: { throughMiles: 50000 } };
+assert.deepEqual(serviceIntervals(toKm(49999, 'mi'), boundedSchedule), { previous: 45000, next: 50000 });
+assert.deepEqual(serviceIntervals(toKm(50000, 'mi'), boundedSchedule), { previous: 50000, next: null });
+assert.deepEqual(serviceIntervals(toKm(100000, 'mi'), boundedSchedule), { previous: 50000, next: null });
+assert.equal(normalizeInterval(50000, boundedSchedule), 50000);
 assert.deepEqual(migrateChecklist({ id: 'current', targetKm: 1600, checked: ['tires'] }),
   { id: 'current', targetMiles: 1000, checked: ['tires'] });
 assert.deepEqual(migrateChecklist({ id: 'current', targetKm: 88000, checked: ['tires'] }),

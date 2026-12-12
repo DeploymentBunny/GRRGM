@@ -1,11 +1,13 @@
 import { normalizeInterval } from './distance.js';
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022) {
   if (profile?.engineFamily === 'Twin Cam') {
     if (Number(profile.year) === 2017 && profile.family === 'Dyna' && twinCam2017) return twinCam2017;
     return baseline;
   }
   if (Number(profile?.year) === 2017) return schedule2017;
+  if (Number(profile?.year) === 2020 && schedule2020?.coverage.families.includes(profile.family)) return schedule2020;
+  if (Number(profile?.year) === 2022 && profile.family === 'Softail' && profile.scheduleVariant === 'FL' && schedule2022) return schedule2022;
   if (schedule2025?.coverage.years.includes(Number(profile?.year))) return schedule2025;
   if (schedule2024?.coverage.years.includes(Number(profile?.year))) return schedule2024;
   if (schedule2023?.coverage.years.includes(Number(profile?.year))) return schedule2023;
@@ -19,6 +21,8 @@ export function scheduleReady(profile) {
     return year === 2017 && profile.family === 'Dyna' && ['FXDLS', 'OTHER'].includes(profile.scheduleVariant);
   }
   if (year < 2017) return false;
+  if (year === 2020) return ['Touring', 'Softail'].includes(profile.family);
+  if (year === 2022) return profile.family === 'Softail' && profile.scheduleVariant === 'FL';
   if (year === 2025 || year === 2024) {
     const families = ['Softail', 'Touring', 'Police Touring', 'CVO Touring', 'Trike'];
     if (!families.includes(profile.family)) return false;
@@ -32,7 +36,7 @@ export function scheduleReady(profile) {
     return profile.family !== 'CVO Touring' ||
       ['FLHXSE', 'FLTRKSEANV', 'FLTRXSE'].includes(profile.scheduleVariant);
   }
-  if (![2017, 2018, 2019].includes(year)) return false;
+  if (![2017, 2018].includes(year)) return false;
   const families = ['Touring', 'Police Touring', 'Trike', 'CVO Touring'];
   if (year !== 2017) families.push('Softail');
   if (!families.includes(profile.family)) return false;
@@ -51,6 +55,7 @@ export function taskApplies(task, profile) {
 
 export function tasksForInterval(schedule, targetMiles, profile) {
   if (!scheduleReady(profile)) return [];
+  if (schedule.coverage?.throughMiles !== undefined && targetMiles > schedule.coverage.throughMiles) return [];
   const normalized = normalizeInterval(targetMiles, schedule);
   return schedule.tasks.filter(task => taskApplies(task, profile) &&
     (task.intervals === 'all' || (task.repeatEveryMiles && targetMiles >= task.repeatFromMiles

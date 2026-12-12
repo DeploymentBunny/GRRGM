@@ -6,7 +6,7 @@ import { modelsForYear, findModel, candidatesForYear, findCandidate, profileMode
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2020: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
 
 async function fetchJson(path) {
   const response = await fetch(path);
@@ -121,6 +121,18 @@ function renderDashboard() {
     return;
   }
   const { previous, next: target } = serviceIntervals(state.profile.odometer, state.schedule);
+  if (target === null) {
+    $('#complete-service').disabled = true;
+    $('#reset-checklist').disabled = true;
+    $('#next-service-miles').textContent = 'Unavailable';
+    $('#previous-service').textContent = `Last verified interval: ${formatDistance(previous, 'mi')}`;
+    $('#distance-left').textContent = 'Consult the exact model-year manual for later intervals.';
+    $('#current-interval-title').textContent = 'No verified later interval';
+    $('#current-checklist').innerHTML = '<div class="notice">Later service intervals have not been verified. Consult the official manual.</div>';
+    updateProgress();
+    renderTimeTasks();
+    return;
+  }
   const normalized = normalizeInterval(target, state.schedule);
   const tasks = tasksForInterval(state.schedule, target, scheduleProfile());
   $('#next-service-miles').textContent = formatDistance(target, 'mi');
@@ -162,7 +174,7 @@ function renderSchedule(interval = state.selectedInterval) {
   const ready = profileReady();
   $('#interval-chips').innerHTML = !ready ? '' : state.schedule.intervalsMiles.map(miles => `<button class="interval-chip ${miles === state.selectedInterval ? 'active' : ''}" data-miles="${miles}" role="listitem" type="button">${formatDistance(miles, 'mi')}</button>`).join('');
   const tasks = ready ? tasksForInterval(state.schedule, state.selectedInterval, scheduleProfile()) : [];
-  const year = state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : null;
+  const year = state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2022 ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : null;
   const pages = state.schedule === state.twinCam2017 ? '12–13' : year === 2025
     ? state.schedule2025.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2025.sourcePages[state.profile?.family] || ''
     : year === 2024
@@ -172,23 +184,28 @@ function renderSchedule(interval = state.selectedInterval) {
     : year === 2017 ? state.profile?.family === 'Trike' ? '21–22'
       : state.profile?.family === 'Police Touring' ? '6–7'
       : state.profile?.family === 'CVO Touring' ? state.profile.scheduleVariant === 'FLHTKSE' ? '8–9' : '10–11'
-      : '4–5' : '4–16';
+      : '4–5' : year === 2018
+      ? state.profile?.family === 'Softail' ? '13–14'
+        : state.profile?.family === 'Trike' ? '15–16'
+        : state.profile?.family === 'Police Touring' ? '6–7'
+        : state.profile?.family === 'CVO Touring' ? state.profile.scheduleVariant === 'FLHTKSE' ? '8–9'
+          : state.profile.scheduleVariant === 'FLHXSE' ? '9–10' : '11–12'
+        : '4–5' : year === 2020 ? state.profile?.family === 'Softail' ? '19–20' : '9–10' : year === 2022 ? '3–23' : '';
   let scheduleLabel = state.schedule === state.twinCam2017 ? '2017 Twin Cam Dyna schedule' : `${year} schedule`;
-  if (year === 2018 && Number(state.profile?.year) === 2019) {
-    scheduleLabel = '2019 schedule, using the 2018 schedule based on user-provided information';
-  } else if ((year === 2024 || year === 2025) && state.profile?.family === 'CVO Touring') {
+  if ((year === 2024 || year === 2025) && state.profile?.family === 'CVO Touring') {
     scheduleLabel = `${year} ${state.profile.scheduleVariant} schedule`;
   } else if ((year === 2024 || year === 2025) && state.profile?.family === 'Softail') {
     scheduleLabel = `${year} Softail ${state.profile.scheduleVariant} schedule`;
   } else if (year === 2023 && state.profile?.family === 'CVO Touring') {
     scheduleLabel = `2023 ${state.profile.scheduleVariant} schedule`;
   }
-  const source = year ? state.sources.sources.find(item => item.id === `hd-${year}-schedule`) : null;
-  const sourceTitle = year >= 2023 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
-  $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: <a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>, PDF pages ${pages}. For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
+  const source = year ? state.sources.sources.find(item => item.id === (year === 2022 ? 'hd-2022-softail-fl-schedule' : `hd-${year}-schedule`)) : null;
+  const sourceTitle = year >= 2022 || year === 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
+  const sourceReference = source?.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>` : escapeHtml(sourceTitle);
+  $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
   $('#schedule-interval-title').textContent = !ready ? 'No verified schedule' : formatDistance(state.selectedInterval, 'mi');
   $('#schedule-count').textContent = `${tasks.length} items`;
-  $('#schedule-list').innerHTML = tasks.map(task => `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml([task.action, task.annual ? 'also time-based' : '', task.manualRequired ? 'official manual required' : ''].filter(Boolean).join(' · '))}</p></div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`).join('');
+  $('#schedule-list').innerHTML = tasks.map(task => `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml([task.action, task.annual ? 'annually or at the specified interval, whichever comes first' : '', task.manualRequired ? 'official manual required' : ''].filter(Boolean).join(' · '))}</p></div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`).join('');
   $('#time-distance-list').innerHTML = (ready ? state.schedule.timeOrDistance : []).filter(task => taskApplies(task, scheduleProfile())).map(task => {
     const parts = [task.months ? `${task.months} months` : '', task.miles ? formatDistance(task.miles, 'mi') : '', task.whicheverFirst ? 'whichever comes first' : '', task.condition || ''].filter(Boolean);
     return `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml(parts.join(' · '))}</p></div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
@@ -221,7 +238,10 @@ function renderHistory() {
 }
 
 function renderSources() {
-  $('#source-list').innerHTML = state.sources.sources.map(source => `<a class="source-link" href="${source.url}" target="_blank" rel="noreferrer">${escapeHtml(source.title)}<span>${escapeHtml(source.publisher)} · reviewed ${source.reviewed}</span></a>`).join('');
+  $('#source-list').innerHTML = state.sources.sources.map(source => {
+    const body = `${escapeHtml(source.title)}<span>${escapeHtml(source.publisher)} · reviewed ${source.reviewed}</span>`;
+    return source.url ? `<a class="source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${body}</a>` : `<div class="source-link">${body}</div>`;
+  }).join('');
 }
 
 async function saveChecklist() {
@@ -242,7 +262,7 @@ function openHistoryDialog(prefill = false) {
   const next = serviceIntervals(state.profile.odometer, state.schedule).next;
   $('#history-unit-label').textContent = unit;
   $('#history-odometer').value = inputDistance(state.profile.odometer, unit);
-  $('#history-title-input').value = prefill ? `${formatDistance(next, 'mi')} service` : '';
+  $('#history-title-input').value = prefill && next !== null ? `${formatDistance(next, 'mi')} service` : '';
   $('#history-notes').value = '';
   $('#history-dialog').showModal();
 }
@@ -298,7 +318,7 @@ async function loadLocalData() {
 }
 
 function renderAll() {
-  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017);
+  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022);
   renderDashboard();
   renderSchedule();
   renderProcedures();
@@ -364,7 +384,7 @@ function bindEvents() {
     await putRecord('history', entry);
     state.history.push(entry);
     if (km > state.profile.odometer) { state.profile.odometer = km; await putRecord('profile', state.profile); }
-    if (state.checklist && profileReady()) { state.checklist.checked = []; await putRecord('state', state.checklist); }
+    if (state.checklist && profileReady() && serviceIntervals(state.profile.odometer, state.schedule).next !== null) { state.checklist.checked = []; await putRecord('state', state.checklist); }
     $('#history-dialog').close();
     renderAll();
     toast('Service entry saved locally.');
@@ -399,8 +419,8 @@ function bindEvents() {
 
 async function init() {
   try {
-    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.procedures, state.specs, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
+    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2020, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.procedures, state.specs, state.sources] = await Promise.all([
+      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2022-softail-fl.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();
