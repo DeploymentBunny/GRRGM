@@ -13,7 +13,7 @@ A free, independent, local-first Progressive Web App for Harley-Davidson mainten
 
 ## What works
 
-- Select the model year followed by a model. NHTSA vPIC model-name candidates are available for 1998–2027, but are not individually reviewed for model year, market or engine family. Reviewed US-market entries currently cover 2017 Touring, CVO, Police and Trike; selected 2018 Softail, Touring, Police, CVO and Trike models; selected 2020 and 2022 Softail and Touring models; and selected 2023–2025 Softail, Touring and Trike models. Some equipment details remain unknown and are marked accordingly.
+- Select the model year followed by a verified Twin Cam or Milwaukee-Eight model. Unverified model-name candidates and other engine families are hidden. If your model is missing, enter its name manually; no service schedule appears until the exact model and year are verified. Reviewed US-market entries currently cover 2017 Touring, CVO, Police and Trike; selected 2018 Softail, Touring, Police, CVO and Trike models; selected 2020 and 2022 Softail and Touring models; and selected 2023–2025 Softail, Touring and Trike models. Some equipment details remain unknown and are marked accordingly.
 - If your model is not listed, save its name and odometer without displaying a guessed schedule. Existing profiles and imported backups without a matching verified model need a new model selection; their history is retained.
 - Enter the odometer in miles or kilometers and view the previous and next schedule milestones in miles.
 - View the 1,000-mile break-in service, 5,000-mile recurring schedule through 50,000 miles and longer time/distance items.

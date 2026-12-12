@@ -1,7 +1,7 @@
 import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecord, replaceAll, exportAll } from './db.js';
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from './schedules.js';
-import { modelsForYear, findModel, candidatesForYear, findCandidate, profileModel } from './models.js';
+import { modelsForYear, findModel, findCandidate, profileModel } from './models.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -9,6 +9,11 @@ const DATA_VERSION = 1;
 const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2020: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const SUPPORTED_ENGINE_FAMILIES = new Set(['Twin Cam', 'Milwaukee-Eight']);
+
+function isSupportedModel(model) {
+  return SUPPORTED_ENGINE_FAMILIES.has(model.engineFamily);
+}
 
 function validPhoto(value) {
   if (typeof value !== 'string' || value.length > Math.ceil(MAX_PHOTO_BYTES / 3) * 4 + 30) return false;
@@ -75,10 +80,9 @@ function fillSelect(select, values, selected) {
 function updateModelPresets(selected = '') {
   const select = $('#bike-model-preset');
   const year = $('#bike-year').value;
-  const models = modelsForYear(state.catalog, year);
-  const candidates = candidatesForYear(state.candidates, year).filter(candidate => !models.some(model => model.nhtsaModelId === candidate.id));
-  select.innerHTML = `<option value="">Select your model</option>${models.length ? `<optgroup label="Verified service data">${models.map(model => `<option value="${escapeHtml(model.code)}">${escapeHtml(`${model.name} (${model.code})`)}</option>`).join('')}</optgroup>` : ''}${candidates.length ? `<optgroup label="Model names only — not yet verified">${candidates.map(model => `<option value="nhtsa:${model.id}">${escapeHtml(model.name)}</option>`).join('')}</optgroup>` : ''}<option value="__other__">My model is not listed</option>`;
-  if (selected === '__other__' || models.some(model => model.code === selected) || candidates.some(model => `nhtsa:${model.id}` === selected)) select.value = selected;
+  const models = modelsForYear(state.catalog, year).filter(isSupportedModel);
+  select.innerHTML = `<option value="">Select your model</option>${models.length ? `<optgroup label="Verified Twin Cam and Milwaukee-Eight models">${models.map(model => `<option value="${escapeHtml(model.code)}">${escapeHtml(`${model.name} (${model.code})`)}</option>`).join('')}</optgroup>` : ''}<option value="__other__">My model is not listed</option>`;
+  if (selected === '__other__' || models.some(model => model.code === selected)) select.value = selected;
 }
 
 function applyModelPreset() {
@@ -90,7 +94,7 @@ function applyModelPreset() {
   $('#bike-model-notice').textContent = model
     ? 'Available factory configuration is prefilled; unknown equipment is marked Not sure. Confirm the wheels fitted and check the official manual for modifications and market differences.'
     : !selected
-      ? 'Select your model, or choose “My model is not listed” if it is missing. Model names are not verified for every year or market.'
+      ? 'Only verified Twin Cam and Milwaukee-Eight models are listed. If yours is missing, choose “My model is not listed”; its service data will remain unavailable until verified.'
       : 'Your model is not available yet. We are working on it; consult its official manual in the meantime.';
 }
 
@@ -102,8 +106,8 @@ function renderBikeForm() {
   $('#bike-photo-remove-label').classList.toggle('hidden', !p.photoDataUrl);
   fillSelect($('#bike-year'), state.catalog.years, p.year || state.catalog.years.at(-1));
   const candidate = findCandidate(state.candidates, p.year, p.modelCandidateId);
-  const mapped = candidate && modelsForYear(state.catalog, p.year).find(model => model.nhtsaModelId === candidate.id);
-  updateModelPresets(profileModel(state.catalog, p) ? p.modelCode : mapped ? mapped.code : candidate ? p.modelCandidateId : p.id ? '__other__' : '');
+  const mapped = candidate && modelsForYear(state.catalog, p.year).find(model => model.nhtsaModelId === candidate.id && isSupportedModel(model));
+  updateModelPresets(profileModel(state.catalog, p) ? p.modelCode : mapped ? mapped.code : p.id ? '__other__' : '');
   applyModelPreset();
   $('#bike-model').value = profileModel(state.catalog, p) ? '' : p.model || '';
   const unit = p.distanceUnit === 'km' ? 'km' : 'mi';
