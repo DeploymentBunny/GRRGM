@@ -7,7 +7,7 @@ export function selectSchedule(profile, baseline, schedule2017, schedule2018, sc
   }
   if (Number(profile?.year) === 2017) return schedule2017;
   if (Number(profile?.year) === 2020 && schedule2020?.coverage.families.includes(profile.family)) return schedule2020;
-  if (Number(profile?.year) === 2022 && profile.family === 'Softail' && profile.scheduleVariant === 'FL' && schedule2022) return schedule2022;
+  if (Number(profile?.year) === 2022 && schedule2022?.coverage.families.includes(profile.family) && schedule2022.coverage.variants.includes(profile.scheduleVariant)) return schedule2022;
   if (schedule2025?.coverage.years.includes(Number(profile?.year))) return schedule2025;
   if (schedule2024?.coverage.years.includes(Number(profile?.year))) return schedule2024;
   if (schedule2023?.coverage.years.includes(Number(profile?.year))) return schedule2023;
@@ -22,7 +22,7 @@ export function scheduleReady(profile) {
   }
   if (year < 2017) return false;
   if (year === 2020) return ['Touring', 'Softail'].includes(profile.family);
-  if (year === 2022) return profile.family === 'Softail' && profile.scheduleVariant === 'FL';
+  if (year === 2022) return profile.family === 'Softail' ? ['FL', 'FX'].includes(profile.scheduleVariant) : profile.family === 'Touring' && ['FLHT', 'FLHR', 'FLTR'].includes(profile.scheduleVariant);
   if (year === 2025 || year === 2024) {
     const families = ['Softail', 'Touring', 'Police Touring', 'CVO Touring', 'Trike'];
     if (!families.includes(profile.family)) return false;

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { findModel, modelsForYear, candidatesForYear, findCandidate, profileModel } from '../js/models.js';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from '../js/schedules.js';
-import { fromKm, toKm, normalizeInterval, serviceIntervals } from '../js/distance.js';
+import { fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist } from '../js/distance.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const catalog = await read('../data/catalog.json');
@@ -12,7 +12,7 @@ const baseline = await read('../data/schedules/common-m8.json');
 const schedule = await read('../data/schedules/2017-m8.json');
 const schedule2018 = await read('../data/schedules/2018-m8.json');
 const schedule2020 = await read('../data/schedules/2020-m8.json');
-const schedule2022 = await read('../data/schedules/2022-softail-fl.json');
+const schedule2022 = await read('../data/schedules/2022-m8.json');
 const schedule2023 = await read('../data/schedules/2023-m8.json');
 const schedule2024 = await read('../data/schedules/2024-m8.json');
 const schedule2025 = await read('../data/schedules/2025-m8.json');
@@ -227,7 +227,30 @@ for (const code of ['FLFBS', 'FLHCS']) {
   assert.ok(tasksForInterval(schedule2022, 50000, entry).some(task => task.id === 'forks'));
   assert.deepEqual(tasksForInterval(schedule2022, 55000, entry), []);
 }
-assert.equal(scheduleReady({ year: 2022, family: 'Softail', scheduleVariant: 'FX' }), false);
+for (const [code, engine] of [['FXST', '107'], ['FXBBS', '114'], ['FXFBS', '114'], ['FXLRS', '117'], ['FXLRST', '117']]) {
+  const entry = findModel(catalog, 2022, code);
+  assert.ok(entry, `Missing 2022 ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch, entry.scheduleVariant], ['Softail', engine, 'Oil/air cooled', 'Cable', 'FX']);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020, schedule2022), schedule2022);
+  assert.ok(tasksForInterval(schedule2022, 1000, entry).some(task => task.id === 'clutch'));
+}
+for (const [code, engine, cooling, variant] of [
+  ['FLHR', '107', 'Oil/air cooled', 'FLHR'], ['FLHRXS', '114', 'Oil/air cooled', 'FLHR'],
+  ['FLHT', '107', 'Oil/air cooled', 'FLHT'], ['FLHTK', '114', 'Twin-Cooled / liquid-cooled heads', 'FLHT'],
+  ['FLHX', '107', 'Oil/air cooled', 'FLHT'], ['FLHXS', '114', 'Oil/air cooled', 'FLHT'],
+  ['FLHXST', '117', 'Oil/air cooled', 'FLHT'], ['FLTRX', '107', 'Oil/air cooled', 'FLTR'],
+  ['FLTRK', '114', 'Twin-Cooled / liquid-cooled heads', 'FLTR']
+]) {
+  const entry = findModel(catalog, 2022, code);
+  assert.ok(entry, `Missing 2022 ${code}`);
+  assert.deepEqual([entry.family, entry.engine, entry.cooling, entry.clutch, entry.scheduleVariant], ['Touring', engine, cooling, 'Cable', variant]);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020, schedule2022), schedule2022);
+  const tasks = tasksForInterval(schedule2022, 45000, entry);
+  assert.equal(tasks.some(task => task.id === 'touring-coolant-replacement'), cooling.startsWith('Twin-Cooled'));
+  assert.ok(tasks.some(task => task.id === 'touring-clutch'));
+  assert.ok(!tasks.some(task => task.id === 'clutch'));
+}
+assert.equal(scheduleReady({ year: 2022, family: 'Softail', scheduleVariant: 'UNKNOWN' }), false);
 assert.equal(selectSchedule({ year: 2022, family: 'Touring' }, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025, null, schedule2020, schedule2022), baseline);
 
 const elements = new Map();
@@ -235,9 +258,10 @@ function element(selector) {
   if (!elements.has(selector)) {
     let html = '';
     const node = {
-      value: '', textContent: '', checked: false, disabled: false, dataset: {}, listeners: {},
+      value: '', textContent: '', checked: false, disabled: false, files: [], dataset: {}, listeners: {},
       classList: { toggle() {}, add() {}, remove() {} },
       addEventListener(type, handler) { this.listeners[type] = handler; },
+      removeAttribute(name) { delete this[name]; },
       close() {}, showModal() {},
       set innerHTML(value) { html = value; if (selector === '#bike-model-preset') this.value = ''; },
       get innerHTML() { return html; }
@@ -248,10 +272,29 @@ function element(selector) {
 }
 const document = { querySelector: element, querySelectorAll: () => [] };
 const saved = [];
+const stores = { profile: new Map(), history: new Map(), state: new Map() };
+let nextId = 0;
+let failChecklistRead = false;
+class TestFileReader {
+  readAsDataURL(file) { this.result = `data:${file.type};base64,${file.base64}`; this.onload(); }
+}
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => 'history-id' }, catalog, candidates, baseline, schedule, schedule2018, schedule2020, schedule2022, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, fromKm, toKm, normalizeInterval, serviceIntervals, putRecord: async (...args) => saved.push(args), setTimeout, clearTimeout };
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => true, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2020, schedule2022, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
+  getRecord: async (store, id) => {
+    if (failChecklistRead && store === 'state' && id === 'current') throw new Error('Simulated read failure');
+    return stores[store].get(id);
+  },
+  getAllRecords: async store => [...stores[store].values()],
+  putRecord: async (...args) => { saved.push(args); stores[args[0]].set(args[1].id, structuredClone(args[1])); },
+  putProfileAndActivate: async profile => {
+    saved.push(['profile', profile], ['state', { id: 'active-profile', profileId: profile.id }]);
+    stores.profile.set(profile.id, structuredClone(profile));
+    stores.state.set('active-profile', { id: 'active-profile', profileId: profile.id });
+  },
+  replaceAll: async data => { for (const name of Object.keys(stores)) { stores[name].clear(); for (const record of data[name]) stores[name].set(record.id, structuredClone(record)); } },
+  setTimeout, clearTimeout };
 runInNewContext(`${app}
 state.catalog = catalog;
 state.candidates = candidates;
@@ -262,10 +305,10 @@ state.schedule2020 = schedule2020;
 state.schedule2022 = schedule2022;
 state.schedule = schedule;
 state.profile = profile;
-state.sources = { sources: [{ id: 'hd-2017-schedule', url: 'https://example.test/2017' }, { id: 'hd-2018-schedule', url: 'https://example.test/2018' }, { id: 'hd-2020-schedule', title: '2020 provided PDF (no public link)' }, { id: 'hd-2022-softail-fl-schedule', title: '2022 Softail FL', url: 'https://example.test/2022' }] };
+state.sources = { sources: [{ id: 'hd-2017-schedule', url: 'https://example.test/2017' }, { id: 'hd-2018-schedule', url: 'https://example.test/2018' }, { id: 'hd-2020-schedule', title: '2020 provided PDF (no public link)' }, { id: 'hd-2022-softail-fl-schedule', title: '2022 Softail FL', url: 'https://example.test/2022-fl' }, { id: 'hd-2022-softail-fx-schedule', title: '2022 Softail FX', url: 'https://example.test/2022-fx' }, { id: 'hd-2022-touring-flht-schedule', title: '2022 FLHT Touring', url: 'https://example.test/2022-flht' }] };
 state.procedures = { procedures: [] };
 state.specs = { verified: [], torqueNotice: '' };
-globalThis.hooks = { state, profileReady, renderDashboard, renderSchedule, renderProcedures, renderBikeForm, updateModelPresets, applyModelPreset, bindEvents };
+globalThis.hooks = { state, profileReady, renderDashboard, renderSchedule, renderProcedures, renderBikeForm, renderGarage, updateModelPresets, applyModelPreset, bindEvents, loadLocalData, importBackup };
 `, context);
 const { hooks } = context;
 assert.equal(hooks.profileReady(), true);
@@ -428,6 +471,23 @@ assert.equal(element('#next-service-miles').textContent, 'Unavailable');
 assert.equal(element('#complete-service').disabled, true);
 assert.match(element('#current-checklist').innerHTML, /Later service intervals have not been verified/);
 assert.deepEqual(hooks.state.checklist.checked, ['engine-oil']);
+element('#bike-year').value = '2022';
+element('#bike-year').listeners.change();
+element('#bike-model-preset').value = 'FXLRST';
+element('#bike-model-preset').listeners.change();
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+hooks.state.schedule = schedule2022;
+hooks.renderSchedule();
+assert.equal(saved.at(-1)[1].engine, '117');
+assert.match(element('#schedule-notice').innerHTML, /2022 Softail FX.*PDF pages 3–23/);
+element('#bike-year').value = '2022';
+element('#bike-year').listeners.change();
+element('#bike-model-preset').value = 'FLHTK';
+element('#bike-model-preset').listeners.change();
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+hooks.state.schedule = schedule2022;
+hooks.renderSchedule();
+assert.match(element('#schedule-notice').innerHTML, /2022 FLHT Touring.*PDF pages 3–23/);
 
 hooks.state.profile = { id: 'primary', year: 2025, model: 'My missing model', modelCode: '', odometer: 0, distanceUnit: 'mi' };
 hooks.state.checklist = { id: 'current', targetMiles: 1000, checked: ['engine-oil'] };
@@ -440,5 +500,120 @@ await element('#history-form').listeners.submit({ preventDefault() {}, submitter
 assert.equal(hooks.state.history.length, 1);
 assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
 assert.equal(saved.slice(count).some(([store]) => store === 'state'), false);
+
+for (const store of Object.values(stores)) store.clear();
+stores.profile.set('primary', structuredClone({ ...profile, nickname: 'First bike' }));
+stores.history.set('legacy', { id: 'legacy', date: '2020-01-01', km: 100, title: 'Old service', notes: '' });
+stores.state.set('current', { id: 'current', targetMiles: 1000, checked: ['engine-oil'] });
+await hooks.loadLocalData();
+assert.equal(hooks.state.profile.id, 'primary');
+assert.equal(hooks.state.history[0].id, 'legacy');
+assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
+
+element('#garage-add').listeners.click();
+element('#bike-year').value = '2018';
+element('#bike-year').listeners.change();
+element('#bike-model-preset').value = 'FLHR';
+element('#bike-model-preset').listeners.change();
+element('#bike-nickname').value = 'Second bike';
+element('#bike-photo').files = [{ type: 'image/png', size: 3, base64: 'AQID' }];
+element('#bike-odometer').value = '100';
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+const secondId = hooks.state.profile.id;
+assert.notEqual(secondId, 'primary');
+assert.equal(hooks.state.profile.nickname, 'Second bike');
+assert.equal(hooks.state.profile.photoDataUrl, 'data:image/png;base64,AQID');
+assert.equal(hooks.state.history.length, 0);
+assert.equal(stores.state.get('active-profile').profileId, secondId);
+assert.equal(stores.profile.size, 2);
+hooks.renderGarage();
+assert.match(element('#garage-select').innerHTML, /First bike/);
+assert.match(element('#garage-select').innerHTML, /Second bike/);
+assert.equal(element('#bike-photo-display').src, 'data:image/png;base64,AQID');
+
+const garage = element('#garage-select');
+garage.value = 'primary';
+await garage.listeners.change({ target: garage });
+assert.equal(hooks.state.profile.nickname, 'First bike');
+assert.equal(hooks.state.history[0].id, 'legacy');
+assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
+garage.value = secondId;
+await garage.listeners.change({ target: garage });
+assert.equal(hooks.state.profile.nickname, 'Second bike');
+assert.equal(hooks.state.history.length, 0);
+assert.equal(hooks.state.checklist == null, true);
+hooks.state.schedule = schedule2018;
+hooks.state.checklist = { id: `checklist:${secondId}`, targetMiles: 1000, checked: ['engine-oil'] };
+element('#history-date').value = '2025-01-01';
+element('#history-odometer').value = '200';
+element('#history-title-input').value = 'Second bike service';
+await element('#history-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(hooks.state.history[0].profileId, secondId);
+assert.equal(stores.state.get(`checklist:${secondId}`).checked.length, 0);
+assert.equal(stores.state.get('current').checked[0], 'engine-oil');
+garage.value = 'primary';
+await garage.listeners.change({ target: garage });
+assert.equal(hooks.state.history.length, 1);
+assert.equal(hooks.state.history[0].id, 'legacy');
+garage.value = secondId;
+await garage.listeners.change({ target: garage });
+assert.equal(hooks.state.history.length, 1);
+assert.equal(hooks.state.history[0].title, 'Second bike service');
+await hooks.loadLocalData();
+assert.equal(hooks.state.profile.id, secondId);
+assert.equal(hooks.state.history[0].title, 'Second bike service');
+failChecklistRead = true;
+garage.value = 'primary';
+await garage.listeners.change({ target: garage });
+assert.equal(hooks.state.profile.id, secondId);
+assert.equal(stores.state.get('active-profile').profileId, secondId);
+assert.equal(garage.value, secondId);
+assert.match(element('#toast').textContent, /Could not switch motorcycle/);
+failChecklistRead = false;
+
+element('#edit-bike').listeners.click();
+element('#bike-photo').files = [];
+element('#bike-nickname').value = 'Renamed bike';
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(stores.profile.get(secondId).photoDataUrl, 'data:image/png;base64,AQID');
+assert.equal(stores.profile.get(secondId).nickname, 'Renamed bike');
+element('#edit-bike').listeners.click();
+element('#bike-photo').files = [{ type: 'image/jpeg', size: 3, base64: 'BAUG' }];
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(stores.profile.get(secondId).photoDataUrl, 'data:image/jpeg;base64,BAUG');
+const garageBackup = { application: 'grrgm', schemaVersion: 1, profile: [...stores.profile.values()], history: [...stores.history.values()], state: [...stores.state.values()] };
+element('#edit-bike').listeners.click();
+element('#bike-photo').files = [{ type: 'image/svg+xml', size: 3, base64: 'AQID' }];
+const beforeInvalidPhoto = saved.length;
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(saved.length, beforeInvalidPhoto);
+assert.match(element('#toast').textContent, /Choose a JPEG/);
+element('#bike-photo').files = [{ type: 'image/png', size: 5 * 1024 * 1024 + 1, base64: 'AQID' }];
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(saved.length, beforeInvalidPhoto);
+assert.match(element('#toast').textContent, /at most 5 MB/);
+element('#bike-photo').files = [];
+element('#bike-photo-remove').checked = true;
+await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
+assert.equal(stores.profile.get(secondId).photoDataUrl, undefined);
+
+await hooks.importBackup({ text: async () => JSON.stringify(garageBackup) });
+assert.equal(hooks.state.profiles.length, 2);
+assert.equal(hooks.state.profile.id, secondId);
+assert.equal(hooks.state.profile.photoDataUrl, 'data:image/jpeg;base64,BAUG');
+assert.equal(hooks.state.history[0].profileId, secondId);
+const invalidBackup = structuredClone(garageBackup);
+invalidBackup.profile[1].photoDataUrl = 'data:image/svg+xml;base64,AQID';
+await assert.rejects(hooks.importBackup({ text: async () => JSON.stringify(invalidBackup) }), /profile.*invalid/i);
+assert.equal(stores.profile.size, 2);
+const invalidReference = structuredClone(garageBackup);
+invalidReference.history[0].profileId = 'missing';
+await assert.rejects(hooks.importBackup({ text: async () => JSON.stringify(invalidReference) }), /history.*invalid/i);
+assert.equal(stores.profile.size, 2);
+const legacyBackup = { application: 'grrgm', schemaVersion: 1, profile: [{ ...profile }], history: [{ id: 'old', date: '2020-01-01', km: 1, title: 'Old', notes: '' }], state: [{ id: 'current', targetMiles: 1000, checked: ['engine-oil'] }] };
+await hooks.importBackup({ text: async () => JSON.stringify(legacyBackup) });
+assert.equal(hooks.state.profile.id, 'primary');
+assert.equal(hooks.state.history[0].id, 'old');
+assert.equal(hooks.state.checklist.checked[0], 'engine-oil');
 
 console.log('Verified model selection and unavailable-profile tests passed.');

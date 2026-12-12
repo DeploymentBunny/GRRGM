@@ -25,3 +25,7 @@ body{background:radial-gradient(circle at 50% -20%,#48200a 0,transparent 36rem),
 .unit-options legend{color:#aaa;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;padding:0 4px}
 .form-grid .unit-options label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .form-grid .unit-options input{width:auto;margin:0;accent-color:var(--orange)}
+.garage-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.garage-bar label{color:#aaa;font-size:.75rem;text-transform:uppercase;letter-spacing:.07em}
+.garage-bar select{flex:1;min-width:180px;border:1px solid #3b3b3b;background:#0d0d0d;color:#fff;border-radius:4px;padding:10px}
+.bike-photo{display:block;width:100%;max-height:320px;object-fit:contain;object-position:center;background:#111;border:1px solid var(--line);border-radius:7px;margin-bottom:12px}

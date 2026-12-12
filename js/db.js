@@ -56,6 +56,18 @@ export async function putRecord(storeName, record) {
   return record;
 }
 
+export async function putProfileAndActivate(profile) {
+  const db = await openDatabase();
+  const tx = db.transaction(['profile', 'state'], 'readwrite');
+  tx.objectStore('profile').put(profile);
+  tx.objectStore('state').put({ id: 'active-profile', profileId: profile.id });
+  try {
+    await transactionDone(tx);
+  } finally {
+    db.close();
+  }
+}
+
 export async function deleteRecord(storeName, id) {
   const db = await openDatabase();
   const tx = db.transaction(storeName, 'readwrite');
@@ -67,13 +79,22 @@ export async function deleteRecord(storeName, id) {
 export async function replaceAll(data) {
   const db = await openDatabase();
   const tx = db.transaction(STORES, 'readwrite');
-  for (const storeName of STORES) {
-    const store = tx.objectStore(storeName);
-    store.clear();
-    for (const record of data[storeName] || []) store.put(record);
+  try {
+    for (const storeName of STORES) {
+      const store = tx.objectStore(storeName);
+      store.clear();
+      for (const record of data[storeName] || []) store.put(record);
+    }
+  } catch (error) {
+    tx.abort();
+    db.close();
+    throw error;
   }
-  await transactionDone(tx);
-  db.close();
+  try {
+    await transactionDone(tx);
+  } finally {
+    db.close();
+  }
 }
 
 export async function exportAll() {

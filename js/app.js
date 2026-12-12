@@ -1,4 +1,4 @@
-import { getRecord, getAllRecords, putRecord, deleteRecord, replaceAll, exportAll } from './db.js';
+import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecord, replaceAll, exportAll } from './db.js';
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from './schedules.js';
 import { modelsForYear, findModel, candidatesForYear, findCandidate, profileModel } from './models.js';
@@ -6,7 +6,33 @@ import { modelsForYear, findModel, candidatesForYear, findCandidate, profileMode
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2020: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profile: null, history: [], checklist: null, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2020: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+function validPhoto(value) {
+  if (typeof value !== 'string' || value.length > Math.ceil(MAX_PHOTO_BYTES / 3) * 4 + 30) return false;
+  const match = /^data:image\/(?:jpeg|png|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match || match[1].length % 4 !== 0) return false;
+  const padding = match[1].endsWith('==') ? 2 : match[1].endsWith('=') ? 1 : 0;
+  return match[1].length / 4 * 3 - padding <= MAX_PHOTO_BYTES;
+}
+
+function readPhoto(file) {
+  if (!PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_BYTES || file.size === 0) {
+    throw new Error('Choose a JPEG, PNG, GIF or WebP photo of at most 5 MB.');
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => validPhoto(reader.result) ? resolve(reader.result) : reject(new Error('The photo could not be read as a supported image.'));
+    reader.onerror = () => reject(reader.error || new Error('The photo could not be read.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function checklistId(profile) {
+  return profile?.id === 'primary' ? 'current' : `checklist:${profile.id}`;
+}
 
 async function fetchJson(path) {
   const response = await fetch(path);
@@ -69,14 +95,18 @@ function applyModelPreset() {
 }
 
 function renderBikeForm() {
-  const p = state.profile || {};
+  const p = state.editingNew ? {} : state.profile || {};
+  $('#bike-nickname').value = p.nickname || '';
+  $('#bike-photo').value = '';
+  $('#bike-photo-remove').checked = false;
+  $('#bike-photo-remove-label').classList.toggle('hidden', !p.photoDataUrl);
   fillSelect($('#bike-year'), state.catalog.years, p.year || state.catalog.years.at(-1));
   const candidate = findCandidate(state.candidates, p.year, p.modelCandidateId);
   const mapped = candidate && modelsForYear(state.catalog, p.year).find(model => model.nhtsaModelId === candidate.id);
   updateModelPresets(profileModel(state.catalog, p) ? p.modelCode : mapped ? mapped.code : candidate ? p.modelCandidateId : p.id ? '__other__' : '');
   applyModelPreset();
   $('#bike-model').value = profileModel(state.catalog, p) ? '' : p.model || '';
-  const unit = p.id ? profileUnit() : 'mi';
+  const unit = p.distanceUnit === 'km' ? 'km' : 'mi';
   $(`input[name="distance-unit"][value="${unit}"]`).checked = true;
   $('#bike-unit-label').textContent = unit;
   $('#bike-odometer').dataset.unit = unit;
@@ -89,11 +119,32 @@ function profileReady() {
     state.schedule !== state.baseline && scheduleReady(state.profile);
 }
 
-function profileName(profile) {
+function profileName(profile, includeNickname = true) {
   if (!profile) return 'Twin Cam and Milwaukee-Eight';
   const model = profileModel(state.catalog, profile);
-  return model ? `${model.year} ${model.name} (${model.code}) · ${model.engineFamily} ${model.engine}`
+  const details = model ? `${model.year} ${model.name} (${model.code}) · ${model.engineFamily} ${model.engine}`
     : `${profile.year} ${profile.model || 'Model not selected'}`;
+  return includeNickname && profile.nickname ? `${profile.nickname} · ${details}` : details;
+}
+
+function renderGarage() {
+  const select = $('#garage-select');
+  select.innerHTML = state.profiles.length
+    ? state.profiles.map(profile => `<option value="${escapeHtml(profile.id)}">${escapeHtml(profileName(profile))}</option>`).join('')
+    : '<option value="">No motorcycles yet</option>';
+  select.disabled = !state.profiles.length;
+  select.value = state.profile?.id || '';
+  $('#edit-bike').disabled = !state.profile;
+  const photo = $('#bike-photo-display');
+  const hasPhoto = validPhoto(state.profile?.photoDataUrl);
+  photo.classList.toggle('hidden', !hasPhoto);
+  if (hasPhoto) {
+    photo.src = state.profile.photoDataUrl;
+    photo.alt = `Photo of ${state.profile.nickname || state.profile.model || 'motorcycle'}`;
+  } else {
+    photo.removeAttribute('src');
+    photo.alt = '';
+  }
 }
 
 function renderDashboard() {
@@ -106,7 +157,7 @@ function renderDashboard() {
 
   const ready = profileReady();
   $('#odometer-display').textContent = formatDistance(fromKm(state.profile.odometer, profileUnit()), profileUnit());
-  $('#profile-display').textContent = ready ? profileName(state.profile) : `${state.profile.year} ${state.profile.model || 'Model not selected'}`;
+  $('#profile-display').textContent = profileName(state.profile);
   $('#equipment-display').textContent = ready ? `${state.profile.cooling} · ${state.profile.clutch} clutch` : 'Select a listed model to see verified details.';
   $('#complete-service').disabled = !ready;
   $('#reset-checklist').disabled = !ready;
@@ -142,7 +193,7 @@ function renderDashboard() {
 
   const specific = state.schedule !== state.baseline;
   const scheduleKey = specific ? `${state.schedule.id}:${state.profile.year}:${state.profile.modelCode}:${state.profile.family}:${state.profile.scheduleVariant || ''}` : state.schedule.id;
-  if (!state.checklist || state.checklist.targetMiles !== target || (state.checklist.scheduleKey !== scheduleKey && (state.checklist.scheduleKey || specific))) state.checklist = { id: 'current', targetMiles: target, scheduleKey, checked: [] };
+  if (!state.checklist || state.checklist.targetMiles !== target || (state.checklist.scheduleKey !== scheduleKey && (state.checklist.scheduleKey || specific))) state.checklist = { id: checklistId(state.profile), targetMiles: target, scheduleKey, checked: [] };
   $('#current-checklist').innerHTML = tasks.map(task => {
     const checked = state.checklist.checked.includes(task.id);
     const notes = [task.dealerRecommended ? 'A service shop is recommended if data, tools, or skills are unavailable' : '', task.annual ? 'Also at least annually where specified by the schedule' : '', task.severeUse ? 'More frequently under severe riding conditions' : ''].filter(Boolean).join(' · ');
@@ -199,7 +250,8 @@ function renderSchedule(interval = state.selectedInterval) {
   } else if (year === 2023 && state.profile?.family === 'CVO Touring') {
     scheduleLabel = `2023 ${state.profile.scheduleVariant} schedule`;
   }
-  const source = year ? state.sources.sources.find(item => item.id === (year === 2022 ? 'hd-2022-softail-fl-schedule' : `hd-${year}-schedule`)) : null;
+  const sourceId2022 = state.profile?.family === 'Touring' ? `hd-2022-touring-${state.profile?.scheduleVariant?.toLowerCase()}-schedule` : `hd-2022-softail-${state.profile?.scheduleVariant === 'FX' ? 'fx' : 'fl'}-schedule`;
+  const source = year ? state.sources.sources.find(item => item.id === (year === 2022 ? sourceId2022 : `hd-${year}-schedule`)) : null;
   const sourceTitle = year >= 2022 || year === 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
   const sourceReference = source?.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>` : escapeHtml(sourceTitle);
   $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
@@ -250,7 +302,8 @@ async function saveChecklist() {
   updateProgress();
 }
 
-function openBikeDialog() {
+function openBikeDialog(editingNew = false) {
+  state.editingNew = editingNew;
   renderBikeForm();
   $('#bike-dialog').showModal();
 }
@@ -291,9 +344,32 @@ async function importBackup(file) {
   const backup = JSON.parse(await file.text());
   if (backup.application !== 'grrgm' || backup.schemaVersion !== DATA_VERSION) throw new Error('The file is not a compatible GRRGM backup.');
   for (const key of ['profile','history','state']) if (!Array.isArray(backup[key])) throw new Error(`Backup is missing ${key}.`);
-  const profile = backup.profile[0];
-  if (profile && (!state.catalog.years.includes(Number(profile.year)) || !Number.isFinite(Number(profile.odometer)))) throw new Error('The profile in the backup is invalid.');
-  if (!confirm('Import will replace your current local profile, history, and checklist. Continue?')) return;
+  const ids = new Set();
+  for (const profile of backup.profile) {
+    if (!profile || typeof profile.id !== 'string' || !profile.id || ids.has(profile.id) ||
+        !state.catalog.years.includes(Number(profile.year)) || !Number.isFinite(Number(profile.odometer)) || Number(profile.odometer) < 0 ||
+        (profile.photoDataUrl !== undefined && !validPhoto(profile.photoDataUrl))) throw new Error('A motorcycle profile in the backup is invalid.');
+    ids.add(profile.id);
+  }
+  const historyIds = new Set();
+  for (const entry of backup.history) {
+    if (!entry || typeof entry.id !== 'string' || !entry.id || historyIds.has(entry.id) ||
+        !ids.has(entry.profileId === undefined ? 'primary' : entry.profileId) ||
+        typeof entry.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
+        typeof entry.title !== 'string' || (entry.notes !== undefined && typeof entry.notes !== 'string') ||
+        !Number.isFinite(Number(entry.km)) || Number(entry.km) < 0) throw new Error('A service history entry in the backup is invalid.');
+    historyIds.add(entry.id);
+  }
+  const stateIds = new Set();
+  for (const item of backup.state) {
+    if (!item || typeof item.id !== 'string' || !item.id || stateIds.has(item.id) ||
+        (item.id === 'active-profile' && !ids.has(item.profileId)) ||
+        ((item.id === 'current' || item.id.startsWith('checklist:')) &&
+         (!ids.has(item.id === 'current' ? 'primary' : item.id.slice('checklist:'.length)) ||
+          !Array.isArray(item.checked) || item.checked.some(id => typeof id !== 'string')))) throw new Error('A state record in the backup is invalid.');
+    stateIds.add(item.id);
+  }
+  if (!confirm('Import will replace all local motorcycles, photos, history, and checklists. Continue?')) return;
   await replaceAll({ profile: backup.profile, history: backup.history, state: backup.state });
   await loadLocalData();
   renderAll();
@@ -305,20 +381,32 @@ function reportIssue() {
   const parts = location.pathname.split('/').filter(Boolean);
   let base = 'https://github.com/DeploymentBunny/GRRGM';
   if (host.endsWith('.github.io') && parts[0]) base = `https://github.com/${host.split('.')[0]}/${parts[0]}`;
-  const profile = state.profile ? profileName(state.profile) : 'No local profile';
+  const profile = state.profile ? profileName(state.profile, false) : 'No local profile';
   const title = encodeURIComponent('Data correction: ');
   const body = encodeURIComponent(`## What appears incorrect\n\n\n## Expected information and source\n\n\n## App context\n- Profile: ${profile}\n- Data reviewed: ${state.sources.lastReviewed}\n\nDo not include personal information.`);
   location.href = `${base}/issues/new?title=${title}&body=${body}&labels=data-correction`;
 }
 
 async function loadLocalData() {
-  state.profile = await getRecord('profile', 'primary');
-  state.history = await getAllRecords('history');
-  state.checklist = migrateChecklist(await getRecord('state', 'current'));
+  const profiles = await getAllRecords('profile');
+  const active = await getRecord('state', 'active-profile');
+  const profile = profiles.find(item => item.id === active?.profileId) ||
+    profiles.find(item => item.id === 'primary') || profiles[0] || null;
+  const local = await loadProfileData(profile);
+  Object.assign(state, { profiles, profile, ...local });
+}
+
+async function loadProfileData(profile) {
+  const history = await getAllRecords('history');
+  return {
+    history: profile ? history.filter(entry => (entry.profileId || 'primary') === profile.id) : [],
+    checklist: profile ? migrateChecklist(await getRecord('state', checklistId(profile))) : null
+  };
 }
 
 function renderAll() {
   state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022);
+  renderGarage();
   renderDashboard();
   renderSchedule();
   renderProcedures();
@@ -332,9 +420,30 @@ function bindEvents() {
     $$('.view').forEach(view => view.classList.toggle('active', view.id === `view-${tab.dataset.view}`));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
-  $('#add-bike').addEventListener('click', openBikeDialog);
-  $('#edit-bike').addEventListener('click', openBikeDialog);
-  $('#update-odometer').addEventListener('click', openBikeDialog);
+  $('#add-bike').addEventListener('click', () => openBikeDialog(true));
+  $('#garage-add').addEventListener('click', () => openBikeDialog(true));
+  $('#edit-bike').addEventListener('click', () => openBikeDialog(false));
+  $('#update-odometer').addEventListener('click', () => openBikeDialog(false));
+  $('#garage-select').addEventListener('change', async event => {
+    const select = event.target;
+    const profile = state.profiles.find(item => item.id === select.value);
+    if (!profile) return;
+    select.disabled = true;
+    $('#main').inert = true;
+    try {
+      const local = await loadProfileData(profile);
+      await putRecord('state', { id: 'active-profile', profileId: profile.id });
+      Object.assign(state, { profile, ...local });
+      renderAll();
+    } catch (error) {
+      console.error(error);
+      select.value = state.profile?.id || '';
+      toast(`Could not switch motorcycle: ${error.message}`);
+    } finally {
+      $('#main').inert = false;
+      select.disabled = !state.profiles.length;
+    }
+  });
   $('#bike-year').addEventListener('change', () => {
     updateModelPresets();
     $('#bike-model').value = '';
@@ -353,6 +462,7 @@ function bindEvents() {
   }));
   $('#bike-form').addEventListener('submit', async event => {
     event.preventDefault();
+    if ($('#bike-form').inert) return;
     if (event.submitter?.value === 'cancel') { $('#bike-dialog').close(); return; }
     const year = Number($('#bike-year').value);
     const odometer = Number($('#bike-odometer').value);
@@ -362,10 +472,29 @@ function bindEvents() {
     const model = findModel(state.catalog, year, code);
     const candidate = findCandidate(state.candidates, year, code);
     if (!state.catalog.years.includes(year) || !Number.isFinite(odometerKm) || odometer < 0 || (!model && !candidate && code !== '__other__')) return toast('Check the model year, model, and odometer reading.');
-    state.profile = model
-      ? { id:'primary', year, model:`${model.name} (${model.code})`, modelCode:model.code, family:model.family, scheduleVariant:model.scheduleVariant, engineFamily:model.engineFamily, engine:model.engine, cooling:model.cooling, clutch:model.clutch, spokedWheels:$('#bike-spoked').checked, wheelsConfirmed:true, odometer:odometerKm, distanceUnit, updatedAt:new Date().toISOString() }
-      : { id:'primary', year, model:candidate ? candidate.name : $('#bike-model').value.trim(), modelCode:'', ...(candidate ? { modelCandidateId:code } : {}), odometer:odometerKm, distanceUnit, updatedAt:new Date().toISOString() };
-    await putRecord('profile', state.profile);
+    $('#bike-form').inert = true;
+    try {
+      const creating = state.editingNew || !state.profile;
+      const oldProfile = creating ? null : state.profile;
+      const id = oldProfile?.id || (state.profiles.length ? crypto.randomUUID() : 'primary');
+      const file = $('#bike-photo').files?.[0];
+      const photoDataUrl = file ? await readPhoto(file) : $('#bike-photo-remove').checked ? undefined : oldProfile?.photoDataUrl;
+      const common = { id, year, nickname: $('#bike-nickname').value.trim(), ...(photoDataUrl ? { photoDataUrl } : {}), odometer:odometerKm, distanceUnit, updatedAt:new Date().toISOString() };
+      const profile = model
+        ? { ...common, model:`${model.name} (${model.code})`, modelCode:model.code, family:model.family, scheduleVariant:model.scheduleVariant, engineFamily:model.engineFamily, engine:model.engine, cooling:model.cooling, clutch:model.clutch, spokedWheels:$('#bike-spoked').checked, wheelsConfirmed:true }
+        : { ...common, model:candidate ? candidate.name : $('#bike-model').value.trim(), modelCode:'', ...(candidate ? { modelCandidateId:code } : {}) };
+      if (creating) await putProfileAndActivate(profile);
+      else await putRecord('profile', profile);
+      state.profile = profile;
+      state.profiles = [...state.profiles.filter(item => item.id !== id), profile];
+      if (creating) { state.history = []; state.checklist = null; }
+    } catch (error) {
+      console.error(error);
+      toast(`Could not save motorcycle: ${error.message}`);
+      return;
+    } finally {
+      $('#bike-form').inert = false;
+    }
     $('#bike-dialog').close();
     renderAll();
     toast('Profile saved locally.');
@@ -380,7 +509,7 @@ function bindEvents() {
     const odometer = Number($('#history-odometer').value);
     const km = toKm(odometer, profileUnit());
     if (!Number.isFinite(km) || odometer < 0) return toast('Invalid odometer reading.');
-    const entry = { id:crypto.randomUUID(), date:$('#history-date').value, km, title:$('#history-title-input').value.trim(), notes:$('#history-notes').value.trim(), createdAt:new Date().toISOString() };
+    const entry = { id:crypto.randomUUID(), profileId:state.profile.id, date:$('#history-date').value, km, title:$('#history-title-input').value.trim(), notes:$('#history-notes').value.trim(), createdAt:new Date().toISOString() };
     await putRecord('history', entry);
     state.history.push(entry);
     if (km > state.profile.odometer) { state.profile.odometer = km; await putRecord('profile', state.profile); }
@@ -420,7 +549,7 @@ function bindEvents() {
 async function init() {
   try {
     [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2020, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.procedures, state.specs, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2022-softail-fl.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
+      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();

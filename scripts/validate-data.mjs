@@ -9,7 +9,7 @@ const schedule = await read('data/schedules/common-m8.json');
 const schedule2017 = await read('data/schedules/2017-m8.json');
 const schedule2018 = await read('data/schedules/2018-m8.json');
 const schedule2020 = await read('data/schedules/2020-m8.json');
-const schedule2022 = await read('data/schedules/2022-softail-fl.json');
+const schedule2022 = await read('data/schedules/2022-m8.json');
 const schedule2023 = await read('data/schedules/2023-m8.json');
 const schedule2024 = await read('data/schedules/2024-m8.json');
 const schedule2025 = await read('data/schedules/2025-m8.json');
@@ -91,7 +91,7 @@ for (const task of schedule2020.tasks) {
 }
 assert(new Set(schedule2020.timeOrDistance.map(task => task.id)).size === schedule2020.timeOrDistance.length, 'Duplicate 2020 time/distance task id.');
 for (const id of schedule2020.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
-assert(schedule2022.coverage.years.join(',') === '2022' && schedule2022.coverage.families.join(',') === 'Softail' && schedule2022.coverage.variants.join(',') === 'FL' && schedule2022.coverage.throughMiles === 50000, 'Unexpected 2022 schedule coverage.');
+assert(schedule2022.coverage.years.join(',') === '2022' && schedule2022.coverage.families.join(',') === 'Softail,Touring' && schedule2022.coverage.variants.join(',') === 'FL,FX,FLHT,FLHR,FLTR' && schedule2022.coverage.throughMiles === 50000, 'Unexpected 2022 schedule coverage.');
 assert(schedule2022.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2022 interval sequence mismatch.');
 assert(new Set(schedule2022.tasks.map(task => task.id)).size === schedule2022.tasks.length, 'Duplicate 2022 task id.');
 for (const task of schedule2022.tasks) {

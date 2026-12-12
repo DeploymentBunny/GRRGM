@@ -37,8 +37,13 @@
   <main id="main" class="shell">
     <section id="view-dashboard" class="view active" aria-labelledby="dashboard-title">
       <div class="section-heading">
-        <div><p class="eyebrow">Your motorcycle</p><h2 id="dashboard-title">Service on time</h2></div>
+        <div><p class="eyebrow">Your garage</p><h2 id="dashboard-title">Service on time</h2></div>
         <button id="edit-bike" class="button button-small" type="button">Edit profile</button>
+      </div>
+      <div class="garage-bar">
+        <label for="garage-select">Motorcycle</label>
+        <select id="garage-select" aria-label="Select motorcycle"></select>
+        <button id="garage-add" class="button button-small" type="button">Add motorcycle</button>
       </div>
       <div id="no-bike" class="empty-state">
         <div class="empty-icon">G</div>
@@ -47,6 +52,7 @@
         <button id="add-bike" class="button" type="button">Create profile</button>
       </div>
       <div id="dashboard-content" class="hidden">
+        <img id="bike-photo-display" class="bike-photo hidden" alt="">
         <div class="hero-grid">
           <article class="metric-card accent"><p>Next service interval</p><strong id="next-service-miles">—</strong><span id="previous-service">—</span><span id="distance-left">—</span></article>
           <article class="metric-card"><p>Odometer</p><strong id="odometer-display">—</strong><button id="update-odometer" class="text-button" type="button">Update</button></article>
@@ -87,7 +93,7 @@
     <section id="view-settings" class="view" aria-labelledby="settings-title">
       <div class="section-heading"><div><p class="eyebrow">Data, sources, and safety</p><h2 id="settings-title">More</h2></div></div>
       <div class="settings-grid">
-        <section class="panel"><h3>Backup</h3><p>Export your profile, checklist, and service history to JSON. Import replaces data only after validation.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Export</button><label class="button button-ghost file-label">Import<input id="import-backup" type="file" accept="application/json"></label></div></section>
+        <section class="panel"><h3>Backup</h3><p>Export all motorcycles, photos, checklists, and service history to JSON. Import replaces data only after validation.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Export</button><label class="button button-ghost file-label">Import<input id="import-backup" type="file" accept="application/json"></label></div></section>
         <section class="panel"><h3>Report an error</h3><p>Create a GitHub issue with the selected model year, family, and data version. Never include personal information in the report.</p><button id="report-issue" class="button" type="button">Report incorrect information</button></section>
         <section class="panel"><h3>Sources and data quality</h3><p>Each published item has a source and review date. Numerical torque values are blocked until double-verified for the exact model and joint.</p><div id="source-list" class="source-list"></div></section>
         <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">Data v1 · reviewed 2026-12-09</p></section>
@@ -99,6 +105,9 @@
     <form id="bike-form" method="dialog">
       <div class="modal-heading"><div><p class="eyebrow">Local profile</p><h2>My motorcycle</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="form-grid">
+        <label class="span-2">Motorcycle name (optional)<input id="bike-nickname" maxlength="60" placeholder="e.g., My Road King"></label>
+        <label class="span-2">Photo (optional, JPEG, PNG, GIF or WebP; maximum 5 MB)<input id="bike-photo" type="file" accept="image/jpeg,image/png,image/gif,image/webp"></label>
+        <label id="bike-photo-remove-label" class="check-row hidden"><input id="bike-photo-remove" type="checkbox"> Remove current photo</label>
         <label>Model year<select id="bike-year" required></select></label>
         <label>Model<select id="bike-model-preset" required></select></label>
         <label id="bike-other-model-label" class="hidden">Model name / code (optional)<input id="bike-model" maxlength="60"></label>
@@ -135,7 +144,7 @@
       <p>Information is provided for general informational and educational purposes only and may contain errors, omissions, or outdated specifications. It is not a substitute for the official service manual for the specific motorcycle, model year, market, equipment and configuration.</p>
       <p>Motorcycle maintenance and repair involve inherent risks, including serious injury, death and property damage. You are responsible for deciding whether you have the required knowledge, skills, tools and equipment, and for verifying every procedure and specification against official documentation before work begins.</p>
       <p>To the fullest extent permitted by applicable law, developers and contributors disclaim liability for losses, damage or injuries arising from use of or reliance on the application. A disclaimer cannot exclude liability where exclusion is prohibited by law. If uncertain, consult a qualified motorcycle technician.</p>
-      <p><strong>Privacy:</strong> profile and history are stored locally on this device. Clearing site data can erase them. Use Export Backup.</p>
+      <p><strong>Privacy:</strong> motorcycles, photos and history are stored locally on this device. Clearing site data can erase them. Use Export Backup.</p>
     </div>
     <label class="accept-row"><input id="accept-checkbox" type="checkbox"> I have read and understand the limitations.</label>
     <div class="modal-actions"><button id="accept-disclaimer" class="button" type="button" disabled>I understand</button></div>
