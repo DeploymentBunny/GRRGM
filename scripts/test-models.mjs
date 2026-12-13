@@ -24,6 +24,7 @@ const specs2018 = await read('../data/specifications-2018.json');
 const specs2019 = await read('../data/specifications-2019.json');
 const specs2020 = await read('../data/specifications-2020.json');
 const specs2021 = await read('../data/specifications-2021.json');
+const specs2022 = await read('../data/specifications-2022.json');
 const specs2023 = await read('../data/specifications-2023.json');
 const specs2024 = await read('../data/specifications-2024.json');
 const model = findModel(catalog, 2017, 'FLHXS');
@@ -338,6 +339,29 @@ for (const [code, engine, cooling, variant] of [
 }
 const touring2022 = catalog.models.filter(entry => entry.year === 2022 && entry.family === 'Touring');
 assert.equal(touring2022.length, 12);
+const specifications2022 = (model, task, field) => specificationsForTask(specs2022, model, task).fields.find(item => item.label === field).entries;
+for (const model of touring2022) {
+  for (const [task, value] of [
+    ['engine-oil', '4.5 L (4.75 US qt)'],
+    ['primary', 'Approximately 0.9 L (30 US fl oz)'],
+    ['transmission', 'Initially 0.83 L (28 US fl oz)']
+  ]) {
+    assert.equal(specifications2022(model, task, 'Service fill quantity')[0].value, value, `${model.code}: ${task} quantity`);
+    const [torque] = specifications2022(model, task, 'Drain plug torque');
+    assert.equal(torque.value, '19–28.5 N·m (14–21 ft-lb)', `${model.code}: ${task} drain torque`);
+    assert.equal(torque.sourceId, 'hd-2022-touring-owner');
+  }
+  assert.equal(specifications2022(model, 'transmission', 'Filler plug/dipstick torque')[0].value, '2.8–8.5 N·m (25–75 in-lb)');
+  for (const [field, value] of [['Front tire pressure', '248 kPa (36 psi)'], ['Rear tire pressure', '276 kPa (40 psi)']]) {
+    const entries = specifications2022(model, 'tires', field);
+    assert.equal(entries.length, model.code === 'FLHTK-SHRINE' ? 0 : 1, `${model.code}: ${field}`);
+    if (entries.length) assert.equal(entries[0].value, value);
+  }
+  for (const field of ['Front brake pad wear limit', 'Rear brake pad wear limit']) {
+    assert.equal(specifications2022(model, 'brakes', field)[0].value, '0.4 mm (0.016 in) friction material minimum');
+  }
+  for (const task of ['forks', 'spark-plugs']) assert.equal(specificationsForTask(specs2022, model, task), null);
+}
 for (const [code, name, variant] of [
   ['FLHTK-SHRINE', 'Electra Glide Ultra Limited Shrine', 'FLHT'],
   ['FLTRXS', 'Road Glide Special', 'FLTR'],
@@ -391,7 +415,7 @@ class TestFileReader {
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs2017, specs2018, specs2019, specs2020, specs2021, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs2017, specs2018, specs2019, specs2020, specs2021, specs2022, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
   getRecord: async (store, id) => {
     if (failChecklistRead && store === 'state' && id === 'current') throw new Error('Simulated read failure');
     return stores[store].get(id);
@@ -426,7 +450,7 @@ state.schedule2021 = schedule2021;
 state.schedule2022 = schedule2022;
 state.schedule = schedule;
 state.profile = profile;
-state.sources = { sources: [{ id: 'hd-2017-touring-owner', title: '2017 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2018-touring-owner', title: '2018 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2019-touring-owner', title: '2019 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2017-schedule', url: 'https://example.test/2017' }, { id: 'hd-2018-schedule', url: 'https://example.test/2018' }, { id: 'hd-2020-schedule', title: '2020 provided PDF (no public link)' }, { id: 'hd-2020-touring-owner', title: '2020 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2021-touring-owner', title: '2021 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2022-softail-fl-schedule', title: '2022 Softail FL', url: 'https://example.test/2022-fl' }, { id: 'hd-2022-softail-fx-schedule', title: '2022 Softail FX', url: 'https://example.test/2022-fx' }, { id: 'hd-2022-touring-flht-schedule', title: '2022 FLHT Touring', url: 'https://example.test/2022-flht' }] };
+state.sources = { sources: [{ id: 'hd-2017-touring-owner', title: '2017 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2018-touring-owner', title: '2018 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2019-touring-owner', title: '2019 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2017-schedule', url: 'https://example.test/2017' }, { id: 'hd-2018-schedule', url: 'https://example.test/2018' }, { id: 'hd-2020-schedule', title: '2020 provided PDF (no public link)' }, { id: 'hd-2020-touring-owner', title: '2020 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2021-touring-owner', title: '2021 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2022-softail-fl-schedule', title: '2022 Softail FL', url: 'https://example.test/2022-fl' }, { id: 'hd-2022-softail-fx-schedule', title: '2022 Softail FX', url: 'https://example.test/2022-fx' }, { id: 'hd-2022-touring-flht-schedule', title: '2022 FLHT Touring', url: 'https://example.test/2022-flht' }, { id: 'hd-2022-touring-owner', title: '2022 Touring owner manual', reviewed: '2026-12-13' }] };
 state.procedures = { procedures: [] };
 state.specs = { verified: [], torqueNotice: '' };
 state.specs2017 = specs2017;
@@ -434,11 +458,17 @@ state.specs2018 = specs2018;
 state.specs2019 = specs2019;
 state.specs2020 = specs2020;
 state.specs2021 = specs2021;
+state.specs2022 = specs2022;
 state.specs2023 = specs2023;
 globalThis.hooks = { state, taskDetails, profileReady, renderDashboard, renderSchedule, renderProcedures, renderBikeForm, renderGarage, updateModelPresets, applyModelPreset, bindEvents, loadLocalData, importBackup };
 `, context);
 const { hooks } = context;
 hooks.state.sources.sources.push({ id: 'hd-2023-touring-owner', title: '2023 Touring owner manual', reviewed: '2026-12-13' });
+const roadKing2022 = findModel(catalog, 2022, 'FLHR');
+hooks.state.profile = { ...roadKing2022, id: 'primary', modelCode: roadKing2022.code };
+assert.match(hooks.taskDetails({ id: 'engine-oil' }), /19–28\.5 N·m/);
+assert.match(hooks.taskDetails({ id: 'engine-oil' }), /2022 Touring owner manual/);
+assert.match(hooks.taskDetails({ id: 'tires' }), /248 kPa \(36 psi\)/);
 const street2023 = findModel(catalog, 2023, 'FLHX');
 hooks.state.profile = { ...street2023, id: 'primary', modelCode: street2023.code };
 assert.match(hooks.taskDetails({ id: 'engine-oil' }), /19–28\.5 N·m/);

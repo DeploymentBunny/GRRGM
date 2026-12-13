@@ -41,6 +41,8 @@ The 2017 document applies only to 2017. Its Dyna chart is imported but no indivi
 
 The schedule uses miles as its reference. Displayed kilometer equivalents are rounded to the nearest kilometer; calculations use 1 mile = 1.609344 kilometers without that display rounding. Previous and next milestones indicate scheduled intervals, not proof of completed service. Existing profiles, checklists and backups retain their kilometer-based readings.
 
+The 2022 Touring models use model-scoped quantities, oil plug torques, transmission filler torque and brake pad limits from the supplied owner's manual. Cold tire pressures are recorded only for the models named in its tire table; the Shrine model's tire pressures remain unverified.
+
 The 2024 Touring models FLHTK, FLTRK and FLHRXS and the 2024 maintenance schedule have been cross-referenced to the supplied owner's manual (94001151), including Table 45. The 2024 Street Glide (FLHX) and Road Glide (FLTRX) are cross-referenced to owner's manual 94000986, including its Table 48 maintenance schedule. Verified engine, cooling, drain-plug torque and cold tire-pressure details for FLHX and FLTRX are recorded; clutch and wheel details remain unverified.
 
 The 2023 Touring owner's manual also supplies model-scoped fluid quantities, oil plug torques and brake pad limits. Cold tire pressures are recorded only for models explicitly listed in its tire table; Shrine and Anniversary tire pressures remain unverified.
