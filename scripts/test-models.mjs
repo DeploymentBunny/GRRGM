@@ -24,6 +24,8 @@ const specs2018 = await read('../data/specifications-2018.json');
 const specs2019 = await read('../data/specifications-2019.json');
 const specs2020 = await read('../data/specifications-2020.json');
 const specs2021 = await read('../data/specifications-2021.json');
+const specs2023 = await read('../data/specifications-2023.json');
+const specs2024 = await read('../data/specifications-2024.json');
 const model = findModel(catalog, 2017, 'FLHXS');
 const profile = { ...model, id: 'primary', modelCode: model.code, model: `${model.name} (${model.code})`, engineFamily: 'Milwaukee-Eight', odometer: 0, distanceUnit: 'mi' };
 assert.equal(model.name, 'Street Glide Special');
@@ -166,6 +168,32 @@ for (const [year, code, family, engine, liquid, variant] of [
   assert.ok(tasksForInterval(selected, 1000, entry).some(task => task.id === 'engine-oil'));
   if (family !== 'Softail') {
     assert.equal(tasksForInterval(selected, 45000, entry).some(task => task.id === 'coolant-replacement'), liquid);
+  }
+}
+for (const code of ['FLHTK', 'FLTRK', 'FLHRXS']) {
+  const entry = findModel(catalog, 2024, code);
+  assert.ok(entry.sourceIds.includes('hd-2024-touring-owner'), `2024 Touring ${code} must cite its owner's manual`);
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025), schedule2024);
+}
+for (const code of ['FLHX', 'FLTRX']) {
+  const entry = findModel(catalog, 2024, code);
+  assert.ok(entry, `Missing 2024 ${code}`);
+  assert.deepEqual([entry.name, entry.family, entry.engine, entry.cooling, entry.clutch],
+    [code === 'FLHX' ? 'Street Glide' : 'Road Glide', 'Touring', '117', 'Twin-Cooled / liquid-cooled heads', 'Not sure']);
+  assert.ok(entry.sourceIds.includes('hd-2024-street-road-owner'));
+  assert.equal(selectSchedule(entry, baseline, schedule, schedule2018, schedule2023, schedule2024, schedule2025), schedule2024);
+  assert.ok(tasksForInterval(schedule2024, 1000, entry).some(task => task.id === 'engine-oil'));
+  for (const [task, field] of [
+    ['engine-oil', 'Drain plug torque'],
+    ['primary-lubricant', 'Drain plug torque'],
+    ['transmission-lubricant', 'Drain plug torque'],
+    ['front-tire-pressure', 'Front tire pressure'],
+    ['rear-tire-pressure', 'Rear tire pressure']
+  ]) {
+    const details = specificationsForTask(specs2024, entry, task);
+    const value = details.fields.find(item => item.label === field).entries[0];
+    assert.ok(value, `${code}: ${field}`);
+    assert.equal(value.sourceId, 'hd-2024-street-road-owner');
   }
 }
 const touring2023Codes = [
@@ -363,7 +391,7 @@ class TestFileReader {
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs2017, specs2018, specs2019, specs2020, specs2021, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs2017, specs2018, specs2019, specs2020, specs2021, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist,
   getRecord: async (store, id) => {
     if (failChecklistRead && store === 'state' && id === 'current') throw new Error('Simulated read failure');
     return stores[store].get(id);
@@ -406,9 +434,17 @@ state.specs2018 = specs2018;
 state.specs2019 = specs2019;
 state.specs2020 = specs2020;
 state.specs2021 = specs2021;
-globalThis.hooks = { state, profileReady, renderDashboard, renderSchedule, renderProcedures, renderBikeForm, renderGarage, updateModelPresets, applyModelPreset, bindEvents, loadLocalData, importBackup };
+state.specs2023 = specs2023;
+globalThis.hooks = { state, taskDetails, profileReady, renderDashboard, renderSchedule, renderProcedures, renderBikeForm, renderGarage, updateModelPresets, applyModelPreset, bindEvents, loadLocalData, importBackup };
 `, context);
 const { hooks } = context;
+hooks.state.sources.sources.push({ id: 'hd-2023-touring-owner', title: '2023 Touring owner manual', reviewed: '2026-12-13' });
+const street2023 = findModel(catalog, 2023, 'FLHX');
+hooks.state.profile = { ...street2023, id: 'primary', modelCode: street2023.code };
+assert.match(hooks.taskDetails({ id: 'engine-oil' }), /19–28\.5 N·m/);
+assert.match(hooks.taskDetails({ id: 'engine-oil' }), /2023 Touring owner manual/);
+assert.match(hooks.taskDetails({ id: 'tires' }), /248 kPa \(36 psi\)/);
+hooks.state.profile = profile;
 assert.equal(hooks.profileReady(), true);
 hooks.renderDashboard();
 hooks.renderSchedule();

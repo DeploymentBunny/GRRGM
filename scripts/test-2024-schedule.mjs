@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from '../js/schedules.js';
+import { specificationsForTask } from '../js/specifications.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+const catalog = await read('../data/catalog.json');
 const schedule2017 = await read('../data/schedules/2017-m8.json');
 const schedule2018 = await read('../data/schedules/2018-m8.json');
 const schedule2023 = await read('../data/schedules/2023-m8.json');
 const schedule2024 = await read('../data/schedules/2024-m8.json');
+const specs2024 = await read('../data/specifications-2024.json');
 const baseline = await read('../data/schedules/common-m8.json');
 const bike = (family, extra = {}) => ({ year: 2024, family, cooling: 'Oil/air cooled', ...extra });
 const ids = (profile, miles) => tasksForInterval(schedule2024, miles, profile).map(task => task.id);
@@ -23,6 +26,25 @@ assert.equal(scheduleReady(bike('CVO Touring')), false);
 assert.equal(scheduleReady(bike('CVO Touring', { scheduleVariant: 'FLTRXSTSE' })), true);
 assert.equal(scheduleReady(bike('CVO Trike')), false);
 assert.equal(scheduleReady(bike('Pan America')), false);
+assert.ok(schedule2024.sourceIds.includes('hd-2024-touring-owner'));
+assert.ok(schedule2024.sourceIds.includes('hd-2024-street-road-owner'));
+
+for (const code of ['FLHX', 'FLTRX']) {
+  const model = catalog.models.find(entry => entry.year === 2024 && entry.code === code);
+  assert.ok(model);
+  assert.equal(selectSchedule(model, baseline, schedule2017, schedule2018, schedule2023, schedule2024), schedule2024);
+  assert.ok(tasksForInterval(schedule2024, 1000, model).some(task => task.id === 'engine-oil'));
+  for (const [taskId, label, expected] of [
+    ['engine-oil', 'Drain plug torque', '19–28.5 N·m (14–21 ft-lb)'],
+    ['primary-lubricant', 'Drain plug torque', '19–28.5 N·m (14–21 ft-lb)'],
+    ['transmission-lubricant', 'Drain plug torque', '19–28.5 N·m (14–21 ft-lb)'],
+    ['front-tire-pressure', 'Front tire pressure', '248 kPa (36 psi)'],
+    ['rear-tire-pressure', 'Rear tire pressure', '276 kPa (40 psi)']
+  ]) {
+    const field = specificationsForTask(specs2024, model, taskId).fields.find(item => item.label === label);
+    assert.equal(field.entries[0].value, expected, `${code}: ${label}`);
+  }
+}
 
 const trike = bike('Trike', { cooling: 'Twin-Cooled / liquid-cooled heads' });
 assert.ok(ids(trike, 1000).includes('trike-oil-pan-fastener'));

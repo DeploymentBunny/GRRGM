@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastReviewed": "2026-12-15",
+  "lastReviewed": "2026-12-13",
   "sources": [
     {"id":"nhtsa-model-names","title":"Vehicle model names by make and year","publisher":"NHTSA vPIC","url":"https://vpic.nhtsa.dot.gov/api/","kind":"primary","reviewed":"2026-12-12"},
     {"id":"hd-2017-schedule","title":"2017 Maintenance Service Interval Tables","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/document/original/425664/2017%20Maintenance%20Schedules.pdf","kind":"primary","reviewed":"2026-12-09"},
@@ -122,7 +122,7 @@
     {"id":"motorcycle-2020-fltrxs","title":"2020 Road Glide Special specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/touring/2020/road-glide/special/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"motorcycle-2020-fltrk","title":"2020 Road Glide Limited specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/touring/2020/road-glide/limited/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"hd-2023-schedule","title":"2023 Maintenance Service Interval Tables","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/view?id=1797672643414160751","kind":"primary","reviewed":"2026-12-09"},
-    {"id":"hd-2023-touring-owner","title":"2023 Harley-Davidson Owner's Manual: Touring Models (94001074EN)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"94001074_1709438_en_US.pdf","reviewed":"2026-12-15"},
+    {"id":"hd-2023-touring-owner","title":"2023 Harley-Davidson Owner's Manual: Touring Models (94001074EN)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"94001074_1709438_en_US.pdf","reviewed":"2026-12-13"},
     {"id":"hd-2023-vin","title":"2023 Harley-Davidson Vehicle Attributes","publisher":"Harley-Davidson via NHTSA","url":"https://vpic.nhtsa.dot.gov/mid/home/displayfile/ae95125e-4c66-443e-b032-fc88450b1cc3","kind":"primary","reviewed":"2026-12-12"},
     {"id":"motorcycle-2023-flhcs","title":"2023 Heritage Classic specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/cruiser/2023/softail/heritage-classic/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"motorcycle-2023-flfbs","title":"2023 Fat Boy 114 specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/cruiser/2023/softail/fat-boy-114/detail.html","kind":"secondary","reviewed":"2026-12-12"},
@@ -146,6 +146,8 @@
     {"id":"hd-2024-schedule","title":"2024 Maintenance Schedules & Checklist","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/view?id=1861245071077265791","kind":"primary","reviewed":"2026-12-10"},
     {"id":"hd-2024-vin","title":"2024 Harley-Davidson Vehicle Attributes, November filing","publisher":"Harley-Davidson via NHTSA","url":"https://vpic.nhtsa.dot.gov/mid/home/displayfile/6769e371-d160-4936-b40e-8c3192fbac24","kind":"primary","reviewed":"2026-12-12"},
     {"id":"hd-2024-vin-supplement","title":"2024 Harley-Davidson Vehicle Attributes, December filing","publisher":"Harley-Davidson via NHTSA","url":"https://vpic.nhtsa.dot.gov/mid/home/displayfile/fc57f299-c63a-42e5-9a8a-cbac95d94a88","kind":"primary","reviewed":"2026-12-12"},
+    {"id":"hd-2024-touring-owner","title":"2024 Harley-Davidson Owner's Manual: FLTRK, FLHRXS and FLHTK Models (94001151)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"B-94001151_1835738_en_US.pdf","reviewed":"2026-12-13"},
+    {"id":"hd-2024-street-road-owner","title":"2024 Harley-Davidson Owner's Manual: FLHX and FLTRX Models (94000986)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"A-94000986_1840641_en_US.pdf","reviewed":"2026-12-13"},
     {"id":"motorcycle-2024-flhcs","title":"2024 Heritage Classic 114 specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/cruiser/2024/softail/heritage-classic-114/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"motorcycle-2024-flfbs","title":"2024 Fat Boy 114 specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/cruiser/2024/softail/fat-boy-114/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"motorcycle-2024-fxst","title":"2024 Softail Standard specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/cruiser/2024/softail/standard/detail.html","kind":"secondary","reviewed":"2026-12-12"},

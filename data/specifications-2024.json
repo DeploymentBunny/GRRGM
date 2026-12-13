@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "year": 2024,
+  "excludedTaskIds": ["front-forks", "spark-plugs"],
+  "topics": [
+    {"id":"engine-oil","taskIds":["engine-oil"],"fields":["Drain plug torque"],"notice":"Confirm the exact drain plug and installation procedure in the owner's manual."},
+    {"id":"primary-lube","taskIds":["primary-lubricant"],"fields":["Drain plug torque"],"notice":"Confirm the exact drain plug and installation procedure in the owner's manual."},
+    {"id":"transmission-lube","taskIds":["transmission-lubricant"],"fields":["Drain plug torque"],"notice":"Confirm the exact drain plug and installation procedure in the owner's manual."},
+    {"id":"front-tire-pressure","taskIds":["front-tire-pressure"],"fields":["Front tire pressure"],"notice":"Check pressures when cold. Confirm the fitted tires, loading and applicable motorcycle and tire manufacturer instructions."},
+    {"id":"rear-tire-pressure","taskIds":["rear-tire-pressure"],"fields":["Rear tire pressure"],"notice":"Check pressures when cold. Confirm the fitted tires, loading and applicable motorcycle and tire manufacturer instructions."}
+  ],
+  "entries": [
+    {"topicId":"engine-oil","field":"Drain plug torque","modelCodes":["FLHX","FLTRX"],"value":"19–28.5 N·m (14–21 ft-lb)","condition":"Engine oil drain plug; verify plug identification and sealing procedure in the manual.","sourceId":"hd-2024-street-road-owner","reference":"Engine oil drain plug procedure"},
+    {"topicId":"primary-lube","field":"Drain plug torque","modelCodes":["FLHX","FLTRX"],"value":"19–28.5 N·m (14–21 ft-lb)","condition":"Primary chaincase drain plug; verify plug identification and sealing procedure in the manual.","sourceId":"hd-2024-street-road-owner","reference":"Primary chaincase drain plug procedure"},
+    {"topicId":"transmission-lube","field":"Drain plug torque","modelCodes":["FLHX","FLTRX"],"value":"19–28.5 N·m (14–21 ft-lb)","condition":"Transmission drain plug; verify plug identification and sealing procedure in the manual.","sourceId":"hd-2024-street-road-owner","reference":"Transmission drain plug procedure"},
+    {"topicId":"front-tire-pressure","field":"Front tire pressure","modelCodes":["FLHX","FLTRX"],"value":"248 kPa (36 psi)","condition":"Cold; use the model- and tire-specific factory fitment table and temperature correction in the manual.","sourceId":"hd-2024-street-road-owner","reference":"Cold tire pressure specifications"},
+    {"topicId":"rear-tire-pressure","field":"Rear tire pressure","modelCodes":["FLHX","FLTRX"],"value":"276 kPa (40 psi)","condition":"Cold; use the model- and tire-specific factory fitment table and temperature correction in the manual.","sourceId":"hd-2024-street-road-owner","reference":"Cold tire pressure specifications"}
+  ]
+}
