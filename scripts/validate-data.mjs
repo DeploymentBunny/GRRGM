@@ -26,6 +26,7 @@ const specs2021 = await read('data/specifications-2021.json');
 const specs2022 = await read('data/specifications-2022.json');
 const specs2023 = await read('data/specifications-2023.json');
 const specs2024 = await read('data/specifications-2024.json');
+const specs2025 = await read('data/specifications-2025.json');
 const sources = await read('data/sources.json');
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 assert(catalog.product === 'GRRGM', 'Product name must be GRRGM.');
@@ -174,7 +175,8 @@ for (const [data, year, yearSchedule, ownerSource] of [
   [specs2021, 2021, schedule2021, 'hd-2021-touring-owner'],
   [specs2022, 2022, schedule2022, 'hd-2022-touring-owner'],
   [specs2023, 2023, schedule2023, 'hd-2023-touring-owner'],
-  [specs2024, 2024, schedule2024, 'hd-2024-street-road-owner']
+  [specs2024, 2024, schedule2024, 'hd-2024-street-road-owner'],
+  [specs2025, 2025, schedule2025, 'hd-2025-touring-owner']
 ]) {
 assert(data.year === year, 'Incorrect specification year.');
 assert(new Set(data.topics.map(topic => topic.id)).size === data.topics.length, 'Duplicate specification topic.');

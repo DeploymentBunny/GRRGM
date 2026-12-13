@@ -213,6 +213,9 @@
     {"year":2024,"code":"FLTRX","name":"Road Glide","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2024-schedule","hd-2024-street-road-owner"]},
     {"year":2024,"code":"FLRT","name":"Freewheeler","nhtsaModelId":8521,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2024-vin","hd-2024-schedule","motorcycle-2024-flrt"]},
     {"year":2024,"code":"FLHTCUTG","name":"Tri Glide Ultra","nhtsaModelId":36550,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2024-vin","hd-2024-schedule","motorcycle-2024-flhtcutg"]},
+    {"year":2025,"code":"FLHXU","name":"Street Glide Ultra","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":866,"gvwrLb":1360,"vinModelCode":"AK","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","hd-2025-touring-owner"]},
+    {"year":2025,"code":"FLTRX","name":"Road Glide","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":838,"gvwrLb":1360,"vinModelCode":"KH","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","hd-2025-touring-owner"]},
+    {"year":2025,"code":"FLHX","name":"Street Glide","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":811,"gvwrLb":1360,"vinModelCode":"KB","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","hd-2025-touring-owner"]},
     {"year":2025,"code":"FLHC","name":"Heritage Classic","nhtsaModelId":36551,"family":"Softail","scheduleVariant":"FL","engineFamily":"Milwaukee-Eight","engine":"117","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-flhc"]},
     {"year":2025,"code":"FLFB","name":"Fat Boy","nhtsaModelId":8502,"family":"Softail","scheduleVariant":"FL","engineFamily":"Milwaukee-Eight","engine":"117","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-flfb"]},
     {"year":2025,"code":"FXBR","name":"Breakout","nhtsaModelId":8506,"family":"Softail","scheduleVariant":"FX","engineFamily":"Milwaukee-Eight","engine":"117","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-fxbr"]},
@@ -227,7 +230,7 @@
   "engines": ["107", "114", "117", "121", "121 VVT", "Other M8", "Not sure"],
   "twinCamEngines": ["88", "96", "103", "110", "Other Twin Cam", "Not sure"],
   "equipment": {
-    "cooling": ["Oil/air cooled", "Twin-Cooled / liquid-cooled heads", "Not sure"],
+    "cooling": ["Oil/air cooled", "Twin-Cooled / liquid-cooled heads", "Center-Cooled / liquid-cooled heads", "Not sure"],
     "clutch": ["Cable", "Hydraulic", "Not sure"]
   }
 }

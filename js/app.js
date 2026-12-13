@@ -7,7 +7,7 @@ import { specificationsForTask } from './specifications.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, twinCam2017: null, procedures: null, specs: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MOTORCYCLE_SILHOUETTE = 'assets/motorcycle-silhouette.png';
@@ -57,7 +57,7 @@ function riskLabel(risk) {
 
 function taskDetails(task) {
   const model = profileModel(state.catalog, state.profile);
-  const data = model?.year === 2017 ? state.specs2017 : model?.year === 2018 ? state.specs2018 : model?.year === 2019 ? state.specs2019 : model?.year === 2020 ? state.specs2020 : model?.year === 2021 ? state.specs2021 : model?.year === 2022 ? state.specs2022 : model?.year === 2023 ? state.specs2023 : model?.year === 2024 ? state.specs2024 : null;
+  const data = model?.year === 2017 ? state.specs2017 : model?.year === 2018 ? state.specs2018 : model?.year === 2019 ? state.specs2019 : model?.year === 2020 ? state.specs2020 : model?.year === 2021 ? state.specs2021 : model?.year === 2022 ? state.specs2022 : model?.year === 2023 ? state.specs2023 : model?.year === 2024 ? state.specs2024 : model?.year === 2025 ? state.specs2025 : null;
   const details = data && specificationsForTask(data, model, task.id);
   if (!details) return '';
   const fields = details.fields.map(field => {
@@ -184,7 +184,15 @@ function renderDashboard() {
   const ready = profileReady();
   $('#odometer-display').textContent = formatDistance(fromKm(state.profile.odometer, profileUnit()), profileUnit());
   $('#profile-display').textContent = profileName(state.profile);
-  $('#equipment-display').textContent = ready ? `${state.profile.cooling} · ${state.profile.clutch} clutch` : 'Select a listed model to see verified details.';
+  const model = profileModel(state.catalog, state.profile);
+  $('#equipment-display').textContent = ready ? [
+    state.profile.cooling,
+    `${state.profile.clutch} clutch`,
+    model.engineDisplacementCc ? `${model.engineDisplacementCc.toLocaleString()} cc` : '',
+    model.transmissionSpeeds ? `${model.transmissionSpeeds}-speed` : '',
+    model.runningWeightLb ? `${model.runningWeightLb} lb running weight` : '',
+    model.gvwrLb ? `${model.gvwrLb.toLocaleString()} lb GVWR` : ''
+  ].filter(Boolean).join(' · ') : 'Select a listed model to see verified details.';
   $('#complete-service').disabled = !ready;
   $('#reset-checklist').disabled = !ready;
   if (!ready) {
@@ -606,8 +614,8 @@ function bindEvents() {
 
 async function init() {
   try {
-    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2020, state.schedule2021, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.procedures, state.specs, state.specs2017, state.specs2018, state.specs2019, state.specs2020, state.specs2021, state.specs2022, state.specs2023, state.specs2024, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2019-touring.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2021-touring.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/specifications-2017.json'), fetchJson('data/specifications-2018.json'), fetchJson('data/specifications-2019.json'), fetchJson('data/specifications-2020.json'), fetchJson('data/specifications-2021.json'), fetchJson('data/specifications-2022.json'), fetchJson('data/specifications-2023.json'), fetchJson('data/specifications-2024.json'), fetchJson('data/sources.json')
+    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2020, state.schedule2021, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.procedures, state.specs, state.specs2017, state.specs2018, state.specs2019, state.specs2020, state.specs2021, state.specs2022, state.specs2023, state.specs2024, state.specs2025, state.sources] = await Promise.all([
+      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2019-touring.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2021-touring.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/specifications-2017.json'), fetchJson('data/specifications-2018.json'), fetchJson('data/specifications-2019.json'), fetchJson('data/specifications-2020.json'), fetchJson('data/specifications-2021.json'), fetchJson('data/specifications-2022.json'), fetchJson('data/specifications-2023.json'), fetchJson('data/specifications-2024.json'), fetchJson('data/specifications-2025.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();

@@ -51,7 +51,9 @@ export function scheduleReady(profile) {
 export function taskApplies(task, profile) {
   if (!profile) return !task.requires && !task.families && !task.variants;
   if (task.requires === 'spokedWheels' && !profile.spokedWheels) return false;
-  if (task.requires === 'liquidCooling' && !profile.cooling.startsWith('Twin-Cooled')) return false;
+  if (task.requires === 'liquidCooling' &&
+      !profile.cooling.startsWith('Twin-Cooled') &&
+      !profile.cooling.startsWith('Center-Cooled')) return false;
   if (task.families && !task.families.includes(profile.family)) return false;
   if (task.variants && !task.variants.includes(profile.scheduleVariant)) return false;
   return true;

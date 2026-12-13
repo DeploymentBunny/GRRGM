@@ -27,6 +27,7 @@ const specs2021 = await read('../data/specifications-2021.json');
 const specs2022 = await read('../data/specifications-2022.json');
 const specs2023 = await read('../data/specifications-2023.json');
 const specs2024 = await read('../data/specifications-2024.json');
+const specs2025 = await read('../data/specifications-2025.json');
 const model = findModel(catalog, 2017, 'FLHXS');
 const profile = { ...model, id: 'primary', modelCode: model.code, model: `${model.name} (${model.code})`, engineFamily: 'Milwaukee-Eight', odometer: 0, distanceUnit: 'mi' };
 assert.equal(model.name, 'Street Glide Special');
@@ -233,6 +234,25 @@ for (const [code, family, variant, cooling] of [
 assert.ok(tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLHC')).some(task => task.id === 'softail-clutch'));
 assert.ok(tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLHTCUTG')).some(task => task.id === 'engine-coolant-check'));
 assert.ok(!tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLRT')).some(task => task.id === 'engine-coolant-check'));
+for (const [code, name, vinModelCode, runningWeightLb] of [
+  ['FLHXU', 'Street Glide Ultra', 'AK', 866],
+  ['FLTRX', 'Road Glide', 'KH', 838],
+  ['FLHX', 'Street Glide', 'KB', 811]
+]) {
+  const entry = findModel(catalog, 2025, code);
+  assert.ok(entry, `Missing 2025 ${name} (${code})`);
+  assert.deepEqual([entry.name, entry.family, entry.engine, entry.engineDisplacementCc, entry.transmissionSpeeds,
+    entry.runningWeightLb, entry.gvwrLb, entry.vinModelCode, entry.cooling, entry.clutch],
+  [name, 'Touring', '117', 1923, 6, runningWeightLb, 1360, vinModelCode, 'Center-Cooled / liquid-cooled heads', 'Not sure']);
+  assert.ok(entry.sourceIds.includes('hd-2025-touring-owner'));
+  assert.ok(tasksForInterval(schedule2025, 45000, entry).some(task => task.id === 'coolant-replacement'));
+  const frontPressure = specificationsForTask(specs2025, entry, 'front-tire-pressure').fields[0].entries;
+  const rearPressure = specificationsForTask(specs2025, entry, 'rear-tire-pressure').fields[0].entries;
+  assert.equal(frontPressure.length, 1, `${code} front tire pressure`);
+  assert.equal(frontPressure[0].value, '248 kPa (36 psi)');
+  assert.equal(rearPressure.length, 1, `${code} rear tire pressure`);
+  assert.equal(rearPressure[0].value, '276 kPa (40 psi)');
+}
 assert.match(tasksForInterval(schedule2025, 1000, findModel(catalog, 2025, 'FLRT')).find(task => task.id === 'trike-trunk').label, /if fitted/);
 assert.ok(candidatesForYear(candidates, 2025).length > 0);
 assert.equal(modelsForYear(catalog, 2027).length, 0);

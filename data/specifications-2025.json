@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "year": 2025,
+  "excludedTaskIds": ["front-forks", "spark-plugs"],
+  "topics": [
+    {"id":"front-tire-pressure","taskIds":["front-tire-pressure"],"fields":["Front tire pressure"],"notice":"Check pressures when cold. Confirm the fitted tires, loading and applicable motorcycle and tire manufacturer instructions."},
+    {"id":"rear-tire-pressure","taskIds":["rear-tire-pressure"],"fields":["Rear tire pressure"],"notice":"Check pressures when cold. Confirm the fitted tires, loading and applicable motorcycle and tire manufacturer instructions."}
+  ],
+  "entries": [
+    {"topicId":"front-tire-pressure","field":"Front tire pressure","modelCodes":["FLHXU","FLTRX","FLHX"],"value":"248 kPa (36 psi)","condition":"Cold; follow the tire-specific fitment and temperature guidance in the manual.","sourceId":"hd-2025-touring-owner","reference":"Cold tire pressure specifications"},
+    {"topicId":"rear-tire-pressure","field":"Rear tire pressure","modelCodes":["FLHXU","FLTRX","FLHX"],"value":"276 kPa (40 psi)","condition":"Cold; follow the tire-specific fitment and temperature guidance in the manual.","sourceId":"hd-2025-touring-owner","reference":"Cold tire pressure specifications"}
+  ]
+}
