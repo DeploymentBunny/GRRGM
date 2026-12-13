@@ -10,6 +10,24 @@ const bike = (family, extra = {}) => ({ year: 2018, family, cooling: 'Oil/air co
 const ids = (profile, miles) => tasksForInterval(schedule, miles, profile).map(task => task.id);
 const timeIds = profile => schedule.timeOrDistance.filter(task => taskApplies(task, profile)).map(task => task.id);
 
+const touring = bike('Touring', { spokedWheels: true });
+for (const miles of [1000, 5000, 10000, 20000, 25000, 30000, 50000, 75000]) {
+  const tasks = ids(touring, miles);
+  assert.ok(tasks.includes('engine-oil'));
+  assert.ok(tasks.includes('brakes'));
+  assert.equal(tasks.includes('primary-lube'), miles === 1000 || miles % 10000 === 0);
+  assert.equal(tasks.includes('transmission-lube'), miles === 1000 || miles % 20000 === 0);
+  assert.equal(tasks.includes('steering'), miles % 25000 === 0);
+}
+assert.ok(!ids(touring, 1000).includes('air-cleaner'));
+assert.ok(ids(touring, 5000).includes('air-cleaner'));
+assert.deepEqual([schedule.timeOrDistance.find(task => task.id === 'spark-plugs').months, schedule.timeOrDistance.find(task => task.id === 'spark-plugs').miles], [24, 30000]);
+assert.equal(schedule.timeOrDistance.find(task => task.id === 'spark-plugs').whicheverFirst, true);
+assert.equal(schedule.timeOrDistance.find(task => task.id === 'coolant').miles, 30000);
+assert.equal(schedule.timeOrDistance.find(task => task.id === 'fuel-filter').miles, 100000);
+assert.equal(schedule.timeOrDistance.find(task => task.id === 'brake-fluid').months, 24);
+assert.ok(schedule.tasks.find(task => task.id === 'engine-oil').annual);
+
 assert.equal(selectSchedule(bike('Touring'), baseline, schedule2017, schedule), schedule);
 assert.equal(selectSchedule({ year: 2017 }, baseline, schedule2017, schedule), schedule2017);
 assert.equal(selectSchedule({ year: 2019 }, baseline, schedule2017, schedule), baseline);

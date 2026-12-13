@@ -1,12 +1,14 @@
 import { normalizeInterval } from './distance.js';
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021) {
   if (profile?.engineFamily === 'Twin Cam') {
     if (Number(profile.year) === 2017 && profile.family === 'Dyna' && twinCam2017) return twinCam2017;
     return baseline;
   }
   if (Number(profile?.year) === 2017) return schedule2017;
+  if (Number(profile?.year) === 2019 && profile.family === 'Touring' && schedule2019?.coverage.variants.includes(profile.scheduleVariant)) return schedule2019;
   if (Number(profile?.year) === 2020 && schedule2020?.coverage.families.includes(profile.family)) return schedule2020;
+  if (Number(profile?.year) === 2021 && profile.family === 'Touring' && schedule2021?.coverage.variants.includes(profile.scheduleVariant)) return schedule2021;
   if (Number(profile?.year) === 2022 && schedule2022?.coverage.families.includes(profile.family) && schedule2022.coverage.variants.includes(profile.scheduleVariant)) return schedule2022;
   if (schedule2025?.coverage.years.includes(Number(profile?.year))) return schedule2025;
   if (schedule2024?.coverage.years.includes(Number(profile?.year))) return schedule2024;
@@ -21,7 +23,9 @@ export function scheduleReady(profile) {
     return year === 2017 && profile.family === 'Dyna' && ['FXDLS', 'OTHER'].includes(profile.scheduleVariant);
   }
   if (year < 2017) return false;
+  if (year === 2019) return profile.family === 'Touring' && ['FLHR', 'FLHRC', 'FLHRXS', 'FLHT', 'FLHTCU', 'FLHTK', 'FLHTKL', 'FLHTK SHRINE', 'FLHX', 'FLHXS', 'FLTRU', 'FLTRX', 'FLTRXS'].includes(profile.scheduleVariant);
   if (year === 2020) return ['Touring', 'Softail'].includes(profile.family);
+  if (year === 2021) return profile.family === 'Touring' && ['FLH', 'FLHR', 'FLHTK-SHRINE', 'FLHXS', 'FLHT', 'FLTRXS', 'FLHX', 'FLHRXS', 'FLHTK', 'FLTRK', 'FLTRX'].includes(profile.scheduleVariant);
   if (year === 2022) return profile.family === 'Softail' ? ['FL', 'FX'].includes(profile.scheduleVariant) : profile.family === 'Touring' && ['FLHT', 'FLHR', 'FLTR'].includes(profile.scheduleVariant);
   if (year === 2025 || year === 2024) {
     const families = ['Softail', 'Touring', 'Police Touring', 'CVO Touring', 'Trike'];
@@ -51,6 +55,10 @@ export function taskApplies(task, profile) {
   if (task.families && !task.families.includes(profile.family)) return false;
   if (task.variants && !task.variants.includes(profile.scheduleVariant)) return false;
   return true;
+}
+
+export function annualTasksForProfile(schedule, profile) {
+  return schedule.tasks.filter(task => task.annual && taskApplies(task, profile));
 }
 
 export function tasksForInterval(schedule, targetMiles, profile) {

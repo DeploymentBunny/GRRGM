@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { selectSchedule, scheduleReady, taskApplies, tasksForInterval } from '../js/schedules.js';
+import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, annualTasksForProfile } from '../js/schedules.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const schedule = await read('../data/schedules/2017-m8.json');
@@ -40,4 +40,30 @@ assert.ok(timeIds(trike).includes('trike-brake-fluid'));
 assert.ok(!timeIds(trike).includes('brake-fluid'));
 assert.ok(timeIds(touring).includes('brake-fluid'));
 assert.ok(!timeIds(bike('Police Touring')).includes('coolant'));
+
+for (const miles of [1000, 5000, 10000, 20000, 25000, 30000, 40000, 50000, 60000]) {
+  const tasks = ids(touring, miles);
+  assert.ok(tasks.includes('engine-oil'), `engine oil at ${miles}`);
+  assert.ok(tasks.includes('brakes'), `brakes at ${miles}`);
+  assert.ok(tasks.includes('recalls') && tasks.includes('calibration'), `maintenance visit checks at ${miles}`);
+}
+for (const miles of [1000, 20000, 40000]) assert.ok(ids(touring, miles).includes('transmission-lube'));
+for (const miles of [5000, 10000, 25000, 30000, 50000]) assert.ok(!ids(touring, miles).includes('transmission-lube'));
+for (const miles of [1000, 10000, 20000, 30000, 40000, 50000]) assert.ok(ids(touring, miles).includes('primary-lube'));
+for (const miles of [5000, 15000, 25000, 35000, 45000]) assert.ok(!ids(touring, miles).includes('primary-lube'));
+assert.ok(ids(touring, 25000).includes('steering'));
+assert.ok(!ids(bike('Trike'), 1000).includes('recalls'));
+const annual = annualTasksForProfile(schedule, touring).map(task => task.id);
+for (const id of ['tires', 'engine-oil', 'hand-fasteners', 'axles', 'lines', 'brake-moisture', 'clutch-moisture']) assert.ok(annual.includes(id), `${id} must be visible as annual`);
+assert.ok(!annualTasksForProfile(schedule, trike).some(task => task.id === 'clutch-moisture'));
+assert.deepEqual(
+  schedule.timeOrDistance.filter(task => ['spark-plugs', 'brake-fluid', 'coolant', 'fuel-filter'].includes(task.id))
+    .map(({ id, months, miles, whicheverFirst, condition }) => ({ id, months, miles, whicheverFirst, condition })),
+  [
+    { id: 'brake-fluid', months: 24, miles: undefined, whicheverFirst: undefined, condition: 'Earlier if moisture content is 3% or greater' },
+    { id: 'spark-plugs', months: 24, miles: 30000, whicheverFirst: true, condition: undefined },
+    { id: 'fuel-filter', months: undefined, miles: 100000, whicheverFirst: undefined, condition: undefined },
+    { id: 'coolant', months: undefined, miles: 30000, whicheverFirst: undefined, condition: undefined }
+  ]
+);
 console.log('2017 schedule selection and model-specific tests passed.');

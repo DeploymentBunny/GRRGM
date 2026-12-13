@@ -53,5 +53,5 @@
     {"id":"rear-isolators","label":"Inspect rear sprocket isolators for wear at each rear tire change","condition":"At each rear tire change","families":["Touring"],"risk":"advanced"}
   ],
   "notes": ["After 50,000 miles, repeat the distance schedule from the 5,000-mile interval.", "Confirm fitted equipment and the correct model-specific service manual."],
-  "sourceIds": ["hd-2020-schedule"]
+  "sourceIds": ["hd-2020-schedule", "hd-2020-touring-owner"]
 }

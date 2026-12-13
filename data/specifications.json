@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "Only values traceable to a public primary source and scoped to applicable models are shown as verified.",
+  "policy": "Only values traceable to a reviewed primary source and scoped to applicable models are shown as verified.",
   "verified": [
     {"label":"Baseline interval after break-in service","value":"5,000 mi (approximately 8,047 km)","scope":"Milwaukee-Eight baseline schedule","sourceId":"hd-current-interval-procedure"},
     {"label":"Break-in service","value":"1,000 mi (approximately 1,609 km)","scope":"Milwaukee-Eight baseline schedule","sourceId":"hd-2017-schedule"},
@@ -10,5 +10,5 @@
     {"label":"Front fork service","value":"50,000 mi (approximately 80,467 km)","scope":"Verify exact operation for selected model/year","sourceId":"hd-2017-schedule"}
   ],
   "torqueValues": [],
-  "torqueNotice": "No numerical torque values are published yet. They must be double-checked against the exact model, model year, fastener, material, lubrication, and threadlocker before they can be presented as fact."
+  "torqueNotice": "Selected 2017 and 2018 Touring oil plug torques are shown on their service actions. Other torque values must be checked against the exact model, model year, fastener and official service manual."
 }

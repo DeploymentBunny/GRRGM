@@ -9,6 +9,8 @@
   "repeatFromMiles": 5000,
   "repeatEveryMiles": 5000,
   "tasks": [
+    {"id":"recalls","label":"Check for and complete open recalls and product programs","action":"Verification","intervals":"all","families":["Touring"],"risk":"advanced","dealerRecommended":true},
+    {"id":"calibration","label":"Verify that the latest calibration is installed","action":"Verification","intervals":"all","families":["Touring"],"risk":"advanced","dealerRecommended":true},
     {"id":"electrical","label":"Check electrical equipment and switches","action":"Inspection","intervals":"all","risk":"basic"},
     {"id":"tires","label":"Check front and rear tire pressure and tread","action":"Inspection","intervals":"all","annual":true,"risk":"basic"},
     {"id":"spokes","label":"Check front and rear wheel spokes if fitted","action":"Inspection","intervals":[1000,5000,20000,35000,50000],"repeatFromMiles":20000,"repeatEveryMiles":15000,"families":["Touring"],"requires":"spokedWheels","risk":"advanced","dealerRecommended":true,"severeUse":true},
@@ -25,7 +27,7 @@
     {"id":"air-cleaner","label":"Inspect air cleaner and service as needed","action":"Inspection","intervals":[5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"basic","severeUse":true},
     {"id":"engine-oil","label":"Replace engine oil and filter","action":"Replacement","intervals":"all","annual":true,"risk":"intermediate","severeUse":true},
     {"id":"oil-pan","label":"Check oil pan fastener torque","action":"Torque check","intervals":[1000],"families":["Trike"],"risk":"advanced","manualRequired":true},
-    {"id":"coolant-inspection","label":"Check coolant freeze point and inspect for leaks if equipped","action":"Inspection","intervals":"all","families":["Touring","CVO Touring","Trike"],"risk":"intermediate"},
+    {"id":"coolant-inspection","label":"Check coolant level and freeze point and inspect for leaks if equipped","action":"Inspection","intervals":"all","families":["Touring","CVO Touring","Trike"],"risk":"intermediate"},
     {"id":"cooler","label":"Clean radiators or oil cooler if equipped","action":"Cleaning","intervals":"all","families":["Touring","Trike"],"risk":"basic"},
     {"id":"radiator","label":"Clean radiators if equipped","action":"Cleaning","intervals":"all","families":["CVO Touring"],"risk":"basic"},
     {"id":"police-oil-cooler","label":"Clean oil cooler","action":"Cleaning","intervals":"all","families":["Police Touring"],"risk":"basic"},
@@ -68,5 +70,5 @@
     "Some items are also annual; severe conditions can require more frequent service.",
     "The 2017 schedule refers to Shop Practices for fastener torques and does not specify fluid quantities."
   ],
-  "sourceIds": ["hd-2017-schedule"]
+  "sourceIds": ["hd-2017-schedule", "hd-2017-touring-owner"]
 }
