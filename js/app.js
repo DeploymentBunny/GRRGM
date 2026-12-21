@@ -56,10 +56,13 @@ function riskLabel(risk) {
 }
 
 function taskDetails(task) {
+  if (task.id === 'recalls') {
+    return '<p><a href="https://www.harley-davidson.com/us/en/tools/service-recalls.html" target="_blank" rel="noreferrer">Motorcycle Safety Recall Information | Harley-Davidson USA</a></p>';
+  }
   const model = profileModel(state.catalog, state.profile);
   const data = model?.year === 2017 ? state.specs2017 : model?.year === 2018 ? state.specs2018 : model?.year === 2019 ? state.specs2019 : model?.year === 2020 ? state.specs2020 : model?.year === 2021 ? state.specs2021 : model?.year === 2022 ? state.specs2022 : model?.year === 2023 ? state.specs2023 : model?.year === 2024 ? state.specs2024 : model?.year === 2025 ? state.specs2025 : null;
   const details = data && specificationsForTask(data, model, task.id);
-  if (!details) return '';
+  if (!details || !details.fields.some(field => field.entries.length > 0)) return '';
   const fields = details.fields.map(field => {
     const values = field.entries.length ? field.entries.map(entry => {
       const source = state.sources.sources.find(item => item.id === entry.sourceId);

@@ -10,7 +10,7 @@
   "repeatEveryMiles": 5000,
   "tasks": [
     {"id":"recalls","label":"Check for and complete open recalls and product programs","action":"Verification","intervals":"all","families":["Touring"],"risk":"advanced","dealerRecommended":true},
-    {"id":"calibration","label":"Verify that the latest calibration is installed","action":"Verification","intervals":"all","families":["Touring"],"risk":"advanced","dealerRecommended":true},
+    {"id":"calibration","label":"Ask a Harley-Davidson dealer to check whether the latest engine control module (ECM) calibration is installed","action":"ECM calibration is engine-management software. A dealer can check whether an update applies to this motorcycle and install it if needed.","intervals":"all","risk":"advanced","dealerRecommended":true},
     {"id":"electrical","label":"Check electrical equipment and switches","action":"Inspection","intervals":"all","risk":"basic"},
     {"id":"tires","label":"Check front and rear tire pressure and tread","action":"Inspection","intervals":"all","annual":true,"risk":"basic"},
     {"id":"spokes","label":"Check front and rear wheel spokes if fitted","action":"Inspection","intervals":[1000,5000,20000,35000,50000],"repeatFromMiles":20000,"repeatEveryMiles":15000,"families":["Touring"],"requires":"spokedWheels","risk":"advanced","dealerRecommended":true,"severeUse":true},

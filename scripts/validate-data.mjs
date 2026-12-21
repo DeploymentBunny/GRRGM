@@ -39,6 +39,10 @@ assert(schedule.repeatAfterMiles === 50000 && schedule.repeatFromMiles === 5000 
 assert(schedule.tasks.every(task => task.id && task.label && task.risk), 'Every task needs id, label and risk.');
 assert(new Set(schedule.tasks.map(x => x.id)).size === schedule.tasks.length, 'Duplicate task id.');
 assert(schedule.tasks.every(task => task.intervals === 'all' || task.intervals.every(interval => schedule.intervalsMiles.includes(interval))), 'Task has an unknown interval.');
+for (const verifiedSchedule of [schedule2017, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, schedule2023, schedule2024, schedule2025, twinCam2017]) {
+  const calibration = verifiedSchedule.tasks.find(task => task.id === 'calibration');
+  assert(calibration && !calibration.families && !calibration.variants, `${verifiedSchedule.id} must check ECM calibration for all covered models.`);
+}
 assert(procedures.procedures.every(p => p.steps.length >= 3 && p.warning), 'Procedure summary incomplete.');
 assert(Array.isArray(specs.torqueValues) && specs.torqueValues.length === 0, 'Unverified torque values must not be published.');
 const sourceIds = new Set(sources.sources.map(s => s.id));

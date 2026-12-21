@@ -33,7 +33,7 @@ const profile = { ...model, id: 'primary', modelCode: model.code, model: `${mode
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(index, /id="time-tasks"/);
 assert.doesNotMatch(index, /id="time-distance-list"/);
-assert.match(index, /id="app-version" class="version">App v0\.1\.1</);
+assert.match(index, /id="app-version" class="version">App v0\.1\.5</);
 assert.match(index, /id="install-button" class="button button-ghost"/);
 assert.equal(model.name, 'Street Glide Special');
 assert.equal(profileModel(catalog, profile), model);
@@ -490,6 +490,17 @@ globalThis.hooks = { state, taskDetails, profileReady, renderDashboard, renderSc
 const { hooks } = context;
 hooks.state.sources.sources.push({ id: 'hd-2023-touring-owner', title: '2023 Touring owner manual', reviewed: '2026-12-13' });
 const roadKing2022 = findModel(catalog, 2022, 'FLHR');
+hooks.state.profile = { ...roadKing2022, id: 'primary', modelCode: roadKing2022.code };
+const recallDetails = hooks.taskDetails({ id: 'recalls' });
+assert.match(recallDetails, /href="https:\/\/www\.harley-davidson\.com\/us\/en\/tools\/service-recalls\.html"/);
+assert.match(recallDetails, /Motorcycle Safety Recall Information \| Harley-Davidson USA/);
+assert.doesNotMatch(recallDetails, /Model-specific service information/);
+const street2017 = findModel(catalog, 2017, 'FLHXS');
+hooks.state.profile = { ...street2017, id: 'primary', modelCode: street2017.code };
+const calibrationTask = schedule.tasks.find(task => task.id === 'calibration');
+assert.match(calibrationTask.label, /latest engine control module \(ECM\) calibration/);
+assert.match(calibrationTask.action, /ECM calibration is engine-management software/);
+assert.equal(hooks.taskDetails(calibrationTask), '');
 hooks.state.profile = { ...roadKing2022, id: 'primary', modelCode: roadKing2022.code };
 assert.match(hooks.taskDetails({ id: 'engine-oil' }), /19–28\.5 N·m/);
 assert.match(hooks.taskDetails({ id: 'engine-oil' }), /2022 Touring owner manual/);

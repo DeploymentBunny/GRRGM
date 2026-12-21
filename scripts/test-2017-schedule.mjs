@@ -44,6 +44,12 @@ for (const id of ['battery', 'brake-fluid', 'spark-plugs']) assert.ok(noNextChec
 for (const id of ['fuel-filter', 'forks', 'coolant']) assert.ok(!noNextChecklistIds.has(id), `${id} must not appear without a verified mileage interval`);
 
 const trike = bike('Trike');
+for (const model of [
+  bike('Touring'),
+  bike('Police Touring'),
+  bike('CVO Touring', { scheduleVariant: 'FLHXSE' }),
+  trike
+]) assert.ok(ids(model, 1000).includes('calibration'), `ECM calibration check applies to ${model.family}`);
 assert.ok(ids(trike, 1000).includes('oil-pan'));
 assert.ok(!ids(trike, 10000).includes('oil-pan'));
 assert.ok(ids(trike, 50000).includes('damper-rebuild'));

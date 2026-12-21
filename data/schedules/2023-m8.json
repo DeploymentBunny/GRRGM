@@ -24,6 +24,7 @@
   "repeatFromMiles": 5000,
   "repeatEveryMiles": 5000,
   "tasks": [
+    {"id":"calibration","label":"Ask a Harley-Davidson dealer to check whether the latest engine control module (ECM) calibration is installed","action":"ECM calibration is engine-management software. A dealer can check whether an update applies to this motorcycle and install it if needed.","intervals":"all","risk":"advanced","dealerRecommended":true},
     {"id":"electrical","label":"Inspect electrical equipment and switches","action":"Inspection","intervals":"all","risk":"basic"},
     {"id":"tires","label":"Check front and rear tire pressure and tread","action":"Inspection","intervals":"all","annual":true,"risk":"basic"},
     {"id":"front-brake-level","label":"Inspect front brake fluid level","action":"Inspection","intervals":"all","risk":"basic"},
