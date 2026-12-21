@@ -6,11 +6,12 @@
   "coverage": {
     "fromModelYear": 1998,
     "throughModelYear": 2027,
-    "engineFamily": "Twin Cam and Milwaukee-Eight",
+    "engineFamily": "Selected Evolution, Twin Cam and Milwaukee-Eight models",
     "note": "Model presets contain source-reviewed factory defaults; confirm actual equipment and any modifications."
   },
   "years": [1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027],
   "familiesByYear": {
+    "2001": ["Sportster"],
     "2017": ["Touring", "Police Touring", "Trike", "CVO Touring", "Dyna", "Softail", "CVO Softail"],
     "2018": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
     "2019": ["Softail", "Touring", "Police Touring", "Trike", "CVO Touring"],
@@ -24,6 +25,7 @@
   },
   "legacyFamilies": ["Dyna", "Softail", "Touring", "Police Touring", "Trike", "CVO Touring", "CVO Softail", "Other / unknown"],
   "models": [
+    {"year":2001,"code":"XL1200C","name":"Sportster 1200 Custom","nhtsaModelId":8479,"family":"Sportster","scheduleVariant":"","engineFamily":"Evolution","engine":"1200","engineDisplacementCc":1200,"engineTorqueFtLb":72,"transmissionSpeeds":5,"runningWeightLb":491,"gvwrLb":948,"gawrFrontLb":353,"gawrRearLb":595,"cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"dimensions":{"lengthIn":89,"lengthMm":2260,"widthIn":35,"widthMm":889,"heightIn":49.75,"heightMm":1264,"wheelbaseIn":60,"wheelbaseMm":1524,"groundClearanceIn":4.7,"groundClearanceMm":119,"seatHeightIn":27.56,"seatHeightMm":700},"sourceIds":["hd-2001-sportster-owner"]},
     {
       "year": 2017,
       "code": "FLHXS",
@@ -225,10 +227,15 @@
     {"year":2025,"code":"FLHRXS","name":"Road King Special","nhtsaModelId":36545,"family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-flhrxs"]},
     {"year":2025,"code":"FLRT","name":"Freewheeler","nhtsaModelId":8521,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-flrt"]},
     {"year":2025,"code":"FLTRT","name":"Road Glide 3","nhtsaModelId":11352,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-fltrt"]},
-    {"year":2025,"code":"FLHTCUTG","name":"Tri Glide Ultra","nhtsaModelId":36550,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-flhtcutg"]}
+    {"year":2025,"code":"FLHTCUTG","name":"Tri Glide Ultra","nhtsaModelId":36550,"family":"Trike","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"114","cooling":"Twin-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2025-vin","hd-2025-schedule","motorcycle-2025-flhtcutg"]},
+    {"year":2026,"code":"FLHXL","name":"Street Glide Limited","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117 VVT","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":893,"maxAddedWeightLb":467,"gvwrLb":1360,"gawrFrontLb":500,"gawrRearLb":927,"vinModelCode":"AH","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":false,"dimensions":{"lengthIn":103.3,"lengthMm":2625,"widthIn":38.6,"widthMm":980,"heightIn":56.7,"heightMm":1440,"wheelbaseIn":64,"wheelbaseMm":1625,"groundClearanceIn":5.9,"groundClearanceMm":150,"seatHeightIn":27.5,"seatHeightMm":699},"sourceIds":["hd-2026-touring-owner","hd-2026-schedule","hd-2026-flhxl"]},
+    {"year":2026,"code":"FLHX","name":"Street Glide","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":811,"maxAddedWeightLb":549,"gvwrLb":1360,"gawrFrontLb":500,"gawrRearLb":927,"vinModelCode":"KB","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":false,"dimensions":{"lengthIn":94.9,"lengthMm":2410,"widthIn":38.4,"widthMm":975,"heightIn":53.1,"heightMm":1350,"wheelbaseIn":64,"wheelbaseMm":1625,"groundClearanceIn":5.5,"groundClearanceMm":140,"seatHeightIn":26.4,"seatHeightMm":671},"sourceIds":["hd-2026-touring-owner","hd-2026-schedule","hd-2026-flhx"]},
+    {"year":2026,"code":"FLTRXL","name":"Road Glide Limited","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117 VVT","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":919,"maxAddedWeightLb":441,"gvwrLb":1360,"gawrFrontLb":500,"gawrRearLb":927,"vinModelCode":"AL","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":false,"dimensions":{"lengthIn":103.1,"lengthMm":2620,"widthIn":38,"widthMm":966,"heightIn":57,"heightMm":1448,"wheelbaseIn":64,"wheelbaseMm":1625,"groundClearanceIn":5.2,"groundClearanceMm":132,"seatHeightIn":27.5,"seatHeightMm":699},"sourceIds":["hd-2026-touring-owner","hd-2026-schedule","hd-2026-fltrxl"]},
+    {"year":2026,"code":"FLTRX","name":"Road Glide","family":"Touring","scheduleVariant":"","engineFamily":"Milwaukee-Eight","engine":"117","engineDisplacementCc":1923,"transmissionSpeeds":6,"runningWeightLb":838,"maxAddedWeightLb":522,"gvwrLb":1360,"gawrFrontLb":500,"gawrRearLb":927,"vinModelCode":"KH","cooling":"Center-Cooled / liquid-cooled heads","clutch":"Cable","spokedWheels":false,"dimensions":{"lengthIn":94.9,"lengthMm":2410,"widthIn":37.2,"widthMm":945,"heightIn":51.8,"heightMm":1315,"wheelbaseIn":64,"wheelbaseMm":1625,"groundClearanceIn":5.7,"groundClearanceMm":145,"seatHeightIn":26.6,"seatHeightMm":675},"sourceIds":["hd-2026-touring-owner","hd-2026-schedule","hd-2026-fltrx"]}
   ],
-  "engines": ["107", "114", "117", "121", "121 VVT", "Other M8", "Not sure"],
+  "engines": ["107", "114", "117", "117 VVT", "121", "121 VVT", "Other M8", "Not sure"],
   "twinCamEngines": ["88", "96", "103", "110", "Other Twin Cam", "Not sure"],
+  "evolutionEngines": ["1200"],
   "equipment": {
     "cooling": ["Oil/air cooled", "Twin-Cooled / liquid-cooled heads", "Center-Cooled / liquid-cooled heads", "Not sure"],
     "clutch": ["Cable", "Hydraulic", "Not sure"]

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "2001-sportster-1200c",
+  "title": "2001 Sportster 1200 Custom (XL1200C)",
+  "market": "United States owner manual; verify local requirements and fitted equipment",
+  "coverage": {
+    "years": [2001],
+    "families": ["Sportster"],
+    "models": ["XL1200C"],
+    "throughMiles": 50000
+  },
+  "sourcePages": {
+    "Sportster": "158-159, 161-202"
+  },
+  "sourceIds": ["hd-2001-sportster-owner"],
+  "intervalsMiles": [1000,2500,5000,7500,10000,12500,15000,17500,20000,22500,25000,27500,30000,32500,35000,37500,40000,42500,45000,47500,50000],
+  "tasks": [
+    {"id":"recalls","label":"Check for and complete open recalls and product programs","action":"Check the official Harley-Davidson recall information for this motorcycle.","intervals":"all","risk":"advanced","dealerRecommended":true},
+    {"id":"engine-oil","label":"Replace engine oil and filter","action":"Replacement","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"intermediate","severeUse":true},
+    {"id":"engine-oil-check","label":"Check engine oil level and condition","action":"Inspection","intervals":[2500,7500,12500,17500,22500,27500,32500,37500,42500,47500],"risk":"basic"},
+    {"id":"air-cleaner","label":"Inspect air cleaner filter","action":"Inspection","intervals":"all","risk":"basic","severeUse":true},
+    {"id":"primary-lubricant","label":"Replace primary chaincase lubricant and clean magnetic drain plug","action":"Replacement","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"intermediate","manualRequired":true},
+    {"id":"primary-chain","label":"Inspect and adjust primary chain","action":"Inspection and adjustment","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"advanced","manualRequired":true},
+    {"id":"clutch-adjustment","label":"Inspect and adjust clutch","action":"Inspection and adjustment","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"advanced","manualRequired":true},
+    {"id":"transmission-lubricant","label":"Replace transmission lubricant and clean magnetic drain plug","action":"Replacement","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"intermediate","manualRequired":true},
+    {"id":"transmission-inspection","label":"Inspect transmission lubricant level","action":"Inspection","intervals":[2500,7500,12500,17500,22500,27500,32500,37500,42500,47500],"risk":"basic"},
+    {"id":"drive-belt","label":"Inspect and adjust rear drive belt as needed","action":"Inspection and adjustment","intervals":"all","risk":"intermediate","manualRequired":true},
+    {"id":"brakes","label":"Inspect brake pads, discs and operation","action":"Inspection","intervals":"all","risk":"advanced","dealerRecommended":true},
+    {"id":"brake-fluid","label":"Inspect brake fluid level and condition","action":"Inspection","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"intermediate","dealerRecommended":true},
+    {"id":"oil-brake-lines","label":"Inspect oil and brake lines for leaks, contact or abrasion","action":"Inspection","intervals":"all","risk":"advanced","dealerRecommended":true},
+    {"id":"control-lubrication","label":"Lubricate the specified brake, throttle and clutch controls and jiffy stand","action":"Lubrication","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"intermediate","manualRequired":true},
+    {"id":"fuel-lines","label":"As part of pre-ride checks, inspect fuel valve, lines and fittings for leaks","action":"Inspection","intervals":"all","risk":"advanced","dealerRecommended":true},
+    {"id":"fuel-strainer","label":"Inspect and clean fuel-tank strainer screen","action":"Inspection and cleaning","intervals":[5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"advanced","manualRequired":true},
+    {"id":"enrichener","label":"Check and adjust enrichener operation","action":"Inspection and adjustment","intervals":"all","risk":"intermediate","manualRequired":true},
+    {"id":"electrical","label":"Inspect electrical equipment, switches and wiring","action":"Inspection","intervals":"all","risk":"basic"},
+    {"id":"battery","label":"Inspect battery condition and connections","action":"Inspection","intervals":"all","risk":"intermediate"},
+    {"id":"engine-idle","label":"Check engine idle speed and adjust as needed","action":"Inspection and adjustment","intervals":[1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"spark-plugs-inspect","label":"Inspect spark plugs","action":"Inspection","intervals":[5000,15000,25000,35000,45000],"risk":"intermediate"},
+    {"id":"spark-plugs","label":"Replace spark plugs","action":"Replacement","intervals":[10000,20000,30000,40000,50000],"risk":"intermediate"},
+    {"id":"ignition-timing","label":"Check ignition timing (XL models) and inspect vacuum hose","action":"Inspection and adjustment","intervals":[5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"tires","label":"Check tire pressure, tread and condition","action":"Inspection","intervals":"all","risk":"basic"},
+    {"id":"spokes","label":"Check wheel spoke tightness if equipped","action":"Inspection","intervals":[5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"requires":"spokedWheels","risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"front-fork-bearings","label":"Check front fork bearing adjustment","action":"Inspection and adjustment","intervals":[1000,5000,15000,25000,35000,45000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"front-fork-oil","label":"Replace front fork oil","action":"Replacement","intervals":[20000,40000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"steering-bearings","label":"Lubricate and adjust steering head bearings","action":"Lubrication and adjustment","intervals":[10000,20000,30000,40000,50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"critical-fasteners","label":"Check critical fasteners for tightness","action":"Inspection and torque check","intervals":[1000,10000,20000,30000,40000,50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"stabilizer-links","label":"Check stabilizer links and engine mounts","action":"Inspection","intervals":[1000,10000,20000,30000,40000,50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"rear-fork-pivot","label":"Check rear fork pivot nut tightness","action":"Inspection and torque check","intervals":[1000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
+    {"id":"road-test","label":"Road test motorcycle","action":"Verification","intervals":"all","risk":"intermediate"}
+  ],
+  "timeOrDistance": []
+}

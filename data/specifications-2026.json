@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "excludedTaskIds": [],
+  "topics": [
+    {"id":"front-tire-pressure","taskIds":["front-tire-pressure"],"fields":["Front tire pressure","Specified front tire"],"notice":"Set pressure cold. Adjust for ambient temperature and recent riding using Table 20; confirm fitted tire and load."},
+    {"id":"rear-tire-pressure","taskIds":["rear-tire-pressure"],"fields":["Rear tire pressure","Specified rear tire"],"notice":"Set pressure cold. Adjust for ambient temperature and recent riding using Table 20; confirm fitted tire and load."},
+    {"id":"engine-oil","taskIds":["engine-oil"],"fields":["Engine oil capacity","Service oil-change quantity"],"notice":"Capacities are approximate. Follow the exact fill and level-check procedure in the owner's manual."},
+    {"id":"primary-lubricant","taskIds":["primary-lubricant"],"fields":["Primary chaincase dry-fill capacity"],"notice":"Dry-fill quantity is approximate. Follow the exact service procedure and level specification."},
+    {"id":"transmission-lubricant","taskIds":["transmission-lubricant"],"fields":["Transmission lubricant capacity"],"notice":"Capacity is approximate. Follow the exact fill and level-check procedure."},
+    {"id":"spark-plugs","taskIds":["spark-plugs"],"fields":["Spark plug size","Spark plug gap","Spark plug torque"],"notice":"Confirm the specified plug and installation instructions for the motorcycle before service."}
+  ],
+  "entries": [
+    {"topicId":"front-tire-pressure","field":"Front tire pressure","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"248 kPa (36 psi)","condition":"Cold; use Table 20 adjustments when ambient temperature or recent riding requires them.","sourceId":"hd-2026-touring-owner","reference":"Table 19, Specified Tires"},
+    {"topicId":"front-tire-pressure","field":"Specified front tire","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"Dunlop D408F BW 130/60B19 M/C 61H","condition":"19 in front wheel.","sourceId":"hd-2026-touring-owner","reference":"Table 19, Specified Tires"},
+    {"topicId":"rear-tire-pressure","field":"Rear tire pressure","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"276 kPa (40 psi)","condition":"Cold; use Table 20 adjustments when ambient temperature or recent riding requires them.","sourceId":"hd-2026-touring-owner","reference":"Table 19, Specified Tires"},
+    {"topicId":"rear-tire-pressure","field":"Specified rear tire","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"Dunlop D407T BW 180/55B18 M/C 80H","condition":"18 in rear wheel.","sourceId":"hd-2026-touring-owner","reference":"Table 19, Specified Tires"},
+    {"topicId":"engine-oil","field":"Engine oil capacity","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"5.2 qt (4.9 L)","condition":"Approximate total engine oil capacity.","sourceId":"hd-2026-touring-owner","reference":"Table 13, Capacities"},
+    {"topicId":"engine-oil","field":"Service oil-change quantity","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"4.75 qt (4.5 L)","condition":"Approximate service oil-change quantity.","sourceId":"hd-2026-touring-owner","reference":"Table 13, Capacities"},
+    {"topicId":"primary-lubricant","field":"Primary chaincase dry-fill capacity","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"34 oz (1.0 L)","condition":"Approximate dry-fill capacity.","sourceId":"hd-2026-touring-owner","reference":"Table 13, Capacities"},
+    {"topicId":"transmission-lubricant","field":"Transmission lubricant capacity","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"32 oz (0.95 L)","condition":"Approximate capacity.","sourceId":"hd-2026-touring-owner","reference":"Table 13, Capacities"},
+    {"topicId":"spark-plugs","field":"Spark plug size","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"10 mm","sourceId":"hd-2026-touring-owner","reference":"Table 16, Electrical"},
+    {"topicId":"spark-plugs","field":"Spark plug gap","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"0.031-0.035 in (0.80-0.90 mm)","sourceId":"hd-2026-touring-owner","reference":"Table 16, Electrical"},
+    {"topicId":"spark-plugs","field":"Spark plug torque","modelCodes":["FLHXL","FLHX","FLTRXL","FLTRX"],"value":"89-133 in-lb (10-15 N·m)","condition":"Use the specified plug and confirm its installation procedure in the model-specific service manual.","sourceId":"hd-2026-touring-owner","reference":"Table 16, Electrical"}
+  ]
+}

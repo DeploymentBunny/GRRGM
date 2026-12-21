@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastReviewed": "2026-12-13",
+  "lastReviewed": "2026-12-21",
   "sources": [
     {"id":"nhtsa-model-names","title":"Vehicle model names by make and year","publisher":"NHTSA vPIC","url":"https://vpic.nhtsa.dot.gov/api/","kind":"primary","reviewed":"2026-12-12"},
     {"id":"hd-2017-schedule","title":"2017 Maintenance Service Interval Tables","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/document/original/425664/2017%20Maintenance%20Schedules.pdf","kind":"primary","reviewed":"2026-12-09"},
@@ -174,6 +174,12 @@
     {"id":"motorcycle-2025-fltrt","title":"2025 Road Glide 3 specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/touring/2025/trike/road-glide-3/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"motorcycle-2025-flhtcutg","title":"2025 Tri Glide Ultra specifications","publisher":"Motorcycle.com","url":"https://www.motorcycle.com/specs/harley-davidson/touring/2025/trike/tri-glide-ultra/detail.html","kind":"secondary","reviewed":"2026-12-12"},
     {"id":"hd-2026-schedule","title":"2026 Maintenance Service Interval Checklists","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/content/document/detail?documentId=2193830412767804108","kind":"primary","reviewed":"2026-12-09"},
+    {"id":"hd-2026-touring-owner","title":"2026 Harley-Davidson Owner's Manual: Touring Models (94001383EN)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"94001383_2014289_en_US.pdf","reviewed":"2026-12-21"},
+    {"id":"hd-2026-flhxl","title":"2026 Street Glide Limited","publisher":"Harley-Davidson","url":"https://www.harley-davidson.com/us/en/motorcycles/2026/street-glide-limited.html","kind":"primary","reviewed":"2026-12-21"},
+    {"id":"hd-2026-flhx","title":"2026 Street Glide","publisher":"Harley-Davidson","url":"https://www.harley-davidson.com/us/en/motorcycles/2026/street-glide.html","kind":"primary","reviewed":"2026-12-21"},
+    {"id":"hd-2026-fltrxl","title":"2026 Road Glide Limited","publisher":"Harley-Davidson","url":"https://www.harley-davidson.com/us/en/motorcycles/2026/road-glide-limited.html","kind":"primary","reviewed":"2026-12-21"},
+    {"id":"hd-2026-fltrx","title":"2026 Road Glide","publisher":"Harley-Davidson","url":"https://www.harley-davidson.com/us/en/motorcycles/2026/road-glide.html","kind":"primary","reviewed":"2026-12-21"},
+    {"id":"hd-2001-sportster-owner","title":"2001 XLH Models Owner's Manual: Sportster 1200 Custom (99467-01)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"lib002.pdf","reviewed":"2026-12-21"},
     {"id":"hd-current-interval-procedure","title":"Regular Service Intervals","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/procedure/2209381982604157675/BLAISE/1447036/en_US?nid=6549","kind":"primary","reviewed":"2026-12-09"}
   ]
 }

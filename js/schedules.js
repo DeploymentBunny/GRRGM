@@ -1,8 +1,12 @@
 import { normalizeInterval } from './distance.js';
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021, schedule2026, schedule2001) {
   if (profile?.engineFamily === 'Twin Cam') {
     if (Number(profile.year) === 2017 && profile.family === 'Dyna' && twinCam2017) return twinCam2017;
+    return baseline;
+  }
+  if (profile?.engineFamily === 'Evolution') {
+    if (Number(profile.year) === 2001 && profile.family === 'Sportster' && (profile.modelCode || profile.code) === 'XL1200C' && schedule2001) return schedule2001;
     return baseline;
   }
   if (Number(profile?.year) === 2017) return schedule2017;
@@ -10,6 +14,7 @@ export function selectSchedule(profile, baseline, schedule2017, schedule2018, sc
   if (Number(profile?.year) === 2020 && schedule2020?.coverage.families.includes(profile.family)) return schedule2020;
   if (Number(profile?.year) === 2021 && profile.family === 'Touring' && schedule2021?.coverage.variants.includes(profile.scheduleVariant)) return schedule2021;
   if (Number(profile?.year) === 2022 && schedule2022?.coverage.families.includes(profile.family) && schedule2022.coverage.variants.includes(profile.scheduleVariant)) return schedule2022;
+  if (Number(profile?.year) === 2026 && schedule2026?.coverage.models.includes(profile.modelCode || profile.code)) return schedule2026;
   if (schedule2025?.coverage.years.includes(Number(profile?.year))) return schedule2025;
   if (schedule2024?.coverage.years.includes(Number(profile?.year))) return schedule2024;
   if (schedule2023?.coverage.years.includes(Number(profile?.year))) return schedule2023;
@@ -22,7 +27,11 @@ export function scheduleReady(profile) {
   if (profile?.engineFamily === 'Twin Cam') {
     return year === 2017 && profile.family === 'Dyna' && ['FXDLS', 'OTHER'].includes(profile.scheduleVariant);
   }
+  if (profile?.engineFamily === 'Evolution') {
+    return year === 2001 && profile.family === 'Sportster' && (profile.modelCode || profile.code) === 'XL1200C';
+  }
   if (year < 2017) return false;
+  if (year === 2026) return profile.family === 'Touring' && ['FLHXL', 'FLHX', 'FLTRXL', 'FLTRX'].includes(profile.modelCode || profile.code);
   if (year === 2019) return profile.family === 'Touring' && ['FLHR', 'FLHRC', 'FLHRXS', 'FLHT', 'FLHTCU', 'FLHTK', 'FLHTKL', 'FLHTK SHRINE', 'FLHX', 'FLHXS', 'FLTRU', 'FLTRX', 'FLTRXS'].includes(profile.scheduleVariant);
   if (year === 2020) return ['Touring', 'Softail'].includes(profile.family);
   if (year === 2021) return profile.family === 'Touring' && ['FLH', 'FLHR', 'FLHTK-SHRINE', 'FLHXS', 'FLHT', 'FLTRXS', 'FLHX', 'FLHRXS', 'FLHTK', 'FLTRK', 'FLTRX'].includes(profile.scheduleVariant);
@@ -50,7 +59,7 @@ export function scheduleReady(profile) {
 
 export function taskApplies(task, profile) {
   if (!profile) return !task.requires && !task.families && !task.variants;
-  if (task.requires === 'spokedWheels' && !profile.spokedWheels) return false;
+  if (task.requires === 'spokedWheels' && profile.spokedWheels === false) return false;
   if (task.requires === 'liquidCooling' &&
       !profile.cooling.startsWith('Twin-Cooled') &&
       !profile.cooling.startsWith('Center-Cooled')) return false;

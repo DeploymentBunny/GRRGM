@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.8 - 2026-12-21
+
+### Added
+- Add verified 2001 Sportster 1200 Custom (XL1200C) maintenance and owner-manual specifications from the supplied manual.
+- Add narrowly scoped Evolution-engine support for this single verified model.
+
+## 0.1.7 - 2026-12-21
+
+### Added
+- Add the 2026 Touring service schedule and owner-manual specifications for FLHXL, FLHX, FLTRXL and FLTRX.
+- Verify 2026 Touring engine variants and cast wheels against official Harley-Davidson model pages.
+
+## 0.1.6 - 2026-12-21
+
+### Changed
+- Link maintenance tasks to matching in-app procedures when those procedures are available for the selected motorcycle.
+
 ## 0.1.5 - 2026-12-21
 
 ### Changed

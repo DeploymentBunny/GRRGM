@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "year": 2001,
+  "excludedTaskIds": [],
+  "topics": [
+    {"id":"tires","taskIds":["tires"],"fields":["Front tire pressure","Rear tire pressure"],"notice":"Use the cold pressures listed for the correct rider/load condition."},
+    {"id":"engine-oil","taskIds":["engine-oil"],"fields":["Engine oil capacity"],"notice":"Capacity is from the owner manual; follow the manual's filling and level-check procedure."},
+    {"id":"primary-lube","taskIds":["primary-lubricant"],"fields":["Primary chaincase capacity"],"notice":"The manual identifies this as an approximate capacity."},
+    {"id":"transmission-lube","taskIds":["transmission-lubricant"],"fields":["Transmission lubricant capacity"],"notice":"Follow the manual's lubricant and level-check instructions."},
+    {"id":"spark-plugs","taskIds":["spark-plugs"],"fields":["Spark plug type","Spark plug size","Spark plug gap","Spark plug torque"],"notice":"Use the specified plug and gap. Apply torque only to a clean, correctly seated plug using the manual's installation conditions."}
+  ],
+  "entries": [
+    {"topicId":"tires","field":"Front tire pressure","value":"30 psi (206 kPa), cold","condition":"Solo or rider plus passenger","reference":"Table 8, Tire Pressure Specifications (printed p. 37)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"tires","field":"Rear tire pressure","value":"36 psi (248 kPa), cold","condition":"Solo","reference":"Table 8, Tire Pressure Specifications (printed p. 37)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"tires","field":"Rear tire pressure","value":"40 psi (275 kPa), cold","condition":"Rider plus passenger","reference":"Table 8, Tire Pressure Specifications (printed p. 37)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"engine-oil","field":"Engine oil capacity","value":"3.0 qt (2.84 L), with filter","condition":"Oil tank capacity","reference":"Table 3, Capacities (printed p. 33)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"primary-lube","field":"Primary chaincase capacity","value":"9.0 oz (0.27 L), approximate","condition":"Primary chaincase lubricant","reference":"Table 3, Capacities (printed p. 33)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"transmission-lube","field":"Transmission lubricant capacity","value":"32 oz (0.95 L)","condition":"Transmission lubricant","reference":"Table 3, Capacities (printed p. 33)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug type","value":"HD-6R12","condition":"1200 models","reference":"Table 4, Engine Specifications (printed p. 34)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug size","value":"12 mm","condition":"1200 models","reference":"Table 4, Engine Specifications (printed p. 34)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug gap","value":"0.038-0.043 in (0.97-1.09 mm)","condition":"Check and adjust gap","reference":"Table 4, Engine Specifications (printed p. 34)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug torque","value":"11-18 ft-lb (14.9-24.4 N·m)","condition":"Clean, correctly seated plug; follow the manual's installation procedure.","reference":"Table 4, Engine Specifications (printed p. 34)","modelCodes":["XL1200C"],"sourceId":"hd-2001-sportster-owner"}
+  ]
+}

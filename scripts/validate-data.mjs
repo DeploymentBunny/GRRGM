@@ -15,6 +15,8 @@ const schedule2022 = await read('data/schedules/2022-m8.json');
 const schedule2023 = await read('data/schedules/2023-m8.json');
 const schedule2024 = await read('data/schedules/2024-m8.json');
 const schedule2025 = await read('data/schedules/2025-m8.json');
+const schedule2026 = await read('data/schedules/2026-m8.json');
+const schedule2001 = await read('data/schedules/2001-sportster-1200c.json');
 const twinCam2017 = await read('data/schedules/2017-twincam-dyna.json');
 const procedures = await read('data/procedures.json');
 const specs = await read('data/specifications.json');
@@ -27,6 +29,8 @@ const specs2022 = await read('data/specifications-2022.json');
 const specs2023 = await read('data/specifications-2023.json');
 const specs2024 = await read('data/specifications-2024.json');
 const specs2025 = await read('data/specifications-2025.json');
+const specs2026 = await read('data/specifications-2026.json');
+const specs2001 = await read('data/specifications-2001.json');
 const sources = await read('data/sources.json');
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 assert(catalog.product === 'GRRGM', 'Product name must be GRRGM.');
@@ -39,7 +43,7 @@ assert(schedule.repeatAfterMiles === 50000 && schedule.repeatFromMiles === 5000 
 assert(schedule.tasks.every(task => task.id && task.label && task.risk), 'Every task needs id, label and risk.');
 assert(new Set(schedule.tasks.map(x => x.id)).size === schedule.tasks.length, 'Duplicate task id.');
 assert(schedule.tasks.every(task => task.intervals === 'all' || task.intervals.every(interval => schedule.intervalsMiles.includes(interval))), 'Task has an unknown interval.');
-for (const verifiedSchedule of [schedule2017, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, schedule2023, schedule2024, schedule2025, twinCam2017]) {
+for (const verifiedSchedule of [schedule2017, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, schedule2023, schedule2024, schedule2025, schedule2026, twinCam2017]) {
   const calibration = verifiedSchedule.tasks.find(task => task.id === 'calibration');
   assert(calibration && !calibration.families && !calibration.variants, `${verifiedSchedule.id} must check ECM calibration for all covered models.`);
 }
@@ -61,8 +65,9 @@ for (const model of catalog.models) {
   modelKeys.add(key);
   const families = catalog.familiesByYear[String(model.year)] || catalog.legacyFamilies;
   assert(catalog.years.includes(model.year) && families.includes(model.family), `Invalid year or family for ${key}.`);
-  const engines = model.engineFamily === 'Twin Cam' ? catalog.twinCamEngines : model.engineFamily === 'Milwaukee-Eight' ? catalog.engines : [];
+  const engines = model.engineFamily === 'Twin Cam' ? catalog.twinCamEngines : model.engineFamily === 'Milwaukee-Eight' ? catalog.engines : model.engineFamily === 'Evolution' ? catalog.evolutionEngines : [];
   assert(model.name && model.code && engines.includes(model.engine) && typeof model.scheduleVariant === 'string', `Invalid model or engine for ${key}.`);
+  if (model.engineFamily === 'Evolution') assert(model.year === 2001 && model.code === 'XL1200C', `Unverified Evolution model ${key}.`);
   assert(catalog.equipment.cooling.includes(model.cooling) && catalog.equipment.clutch.includes(model.clutch), `Invalid equipment for ${key}.`);
   assert((model.spokedWheels === null || typeof model.spokedWheels === 'boolean') && Array.isArray(model.sourceIds) && model.sourceIds.length, `Missing wheel or source data for ${key}.`);
   if (model.nhtsaModelId !== undefined) assert(candidates.years[String(model.year)].some(entry => entry.id === model.nhtsaModelId), `Invalid candidate link for ${key}.`);
@@ -170,8 +175,29 @@ assert(new Set(schedule2025.timeOrDistance.map(task => task.id)).size === schedu
 for (const id of schedule2025.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2025.coverage.softailVariants.join(',') === 'FL,FX', 'Unexpected 2025 Softail model coverage.');
 assert(schedule2025.coverage.cvoVariants.join(',') === 'FLHXSE,FLTRXSE,FLTRXSTSE', 'Unexpected 2025 CVO model coverage.');
+assert(schedule2026.coverage.years.join(',') === '2026' && schedule2026.coverage.families.join(',') === 'Touring', 'Unexpected 2026 schedule coverage.');
+assert(schedule2026.coverage.models.join(',') === 'FLHXL,FLHX,FLTRXL,FLTRX', 'Unexpected 2026 model coverage.');
+assert(schedule2026.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2026 interval sequence mismatch.');
+assert(new Set(schedule2026.tasks.map(task => task.id)).size === schedule2026.tasks.length, 'Duplicate 2026 task id.');
+for (const task of schedule2026.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2026 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2026.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+}
+assert(new Set(schedule2026.timeOrDistance.map(task => task.id)).size === schedule2026.timeOrDistance.length, 'Duplicate 2026 time/distance task id.');
+for (const id of schedule2026.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2001.coverage.years.join(',') === '2001' && schedule2001.coverage.families.join(',') === 'Sportster', 'Unexpected 2001 schedule coverage.');
+assert(schedule2001.coverage.models.join(',') === 'XL1200C' && schedule2001.coverage.throughMiles === 50000, 'Unexpected 2001 model or mileage coverage.');
+assert(schedule2001.intervalsMiles.length === 21 && schedule2001.intervalsMiles[0] === 1000 && schedule2001.intervalsMiles.at(-1) === 50000, 'Unexpected 2001 service interval coverage.');
+assert(new Set(schedule2001.tasks.map(task => task.id)).size === schedule2001.tasks.length, 'Duplicate 2001 task id.');
+for (const task of schedule2001.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2001 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2001.intervalsMiles.includes(interval)), `Unknown 2001 interval in ${task.id}.`);
+}
+assert(new Set(schedule2001.timeOrDistance.map(task => task.id)).size === schedule2001.timeOrDistance.length, 'Duplicate 2001 time/distance task id.');
+for (const id of schedule2001.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 for (const spec of specs.verified) assert(sourceIds.has(spec.sourceId), `Specification has unknown source ${spec.sourceId}.`);
 for (const [data, year, yearSchedule, ownerSource] of [
+  [specs2001, 2001, schedule2001, 'hd-2001-sportster-owner'],
   [specs2017, 2017, schedule2017, 'hd-2017-touring-owner'],
   [specs2018, 2018, schedule2018, 'hd-2018-touring-owner'],
   [specs2019, 2019, schedule2019, 'hd-2019-touring-owner'],
@@ -180,7 +206,8 @@ for (const [data, year, yearSchedule, ownerSource] of [
   [specs2022, 2022, schedule2022, 'hd-2022-touring-owner'],
   [specs2023, 2023, schedule2023, 'hd-2023-touring-owner'],
   [specs2024, 2024, schedule2024, 'hd-2024-street-road-owner'],
-  [specs2025, 2025, schedule2025, 'hd-2025-touring-owner']
+  [specs2025, 2025, schedule2025, 'hd-2025-touring-owner'],
+  [specs2026, 2026, schedule2026, 'hd-2026-touring-owner']
 ]) {
 assert(data.year === year, 'Incorrect specification year.');
 assert(new Set(data.topics.map(topic => topic.id)).size === data.topics.length, 'Duplicate specification topic.');
@@ -201,13 +228,14 @@ for (const entry of data.entries) {
   assert(topic && topic.fields.includes(entry.field), 'Unknown specification field.');
   if (entry.field.toLowerCase().includes('torque')) {
     const allowed = (entry.field === 'Drain plug torque' && ['engine-oil', 'primary-lube', 'transmission-lube'].includes(entry.topicId)) ||
-      (entry.field === 'Filler plug/dipstick torque' && entry.topicId === 'transmission-lube');
+      (entry.field === 'Filler plug/dipstick torque' && entry.topicId === 'transmission-lube') ||
+      (entry.field === 'Spark plug torque' && entry.topicId === 'spark-plugs');
     assert(allowed && entry.sourceId === ownerSource && typeof entry.condition === 'string' && entry.condition.trim(), 'Torque requires an approved oil plug, source and installation condition.');
   }
   assert(typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Specification requires a value and source location.');
   assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Specification requires a reviewed primary source with a URL or supplied document filename.');
   assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Specification requires distinct model codes.');
-  for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.engineFamily === 'Milwaukee-Eight' && model.code === code), `Unknown ${year} M8 model ${code}.`);
+  for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code && (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution')), `Unknown ${year} supported model ${code}.`);
 }
 }
 for (const file of await readdir(join(root, 'data'))) assert(!file.endsWith('.tmp'), 'Temporary data file found.');

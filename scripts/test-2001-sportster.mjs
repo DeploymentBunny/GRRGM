@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { selectSchedule, scheduleReady, tasksForInterval } from '../js/schedules.js';
+import { specificationsForTask } from '../js/specifications.js';
+
+const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+const [catalog, schedule, specifications, baseline] = await Promise.all([
+  read('../data/catalog.json'),
+  read('../data/schedules/2001-sportster-1200c.json'),
+  read('../data/specifications-2001.json'),
+  read('../data/schedules/common-m8.json')
+]);
+const model = catalog.models.find(item => item.year === 2001 && item.code === 'XL1200C');
+const profile = { ...model, modelCode: model.code, id: 'primary', odometer: 0 };
+
+assert.ok(model, 'The manual-covered 2001 XL1200C must be selectable.');
+assert.equal(model.engineFamily, 'Evolution');
+assert.equal(scheduleReady(profile), true);
+assert.equal(selectSchedule(profile, baseline, null, null, null, null, null, null, null, null, null, null, null, schedule), schedule);
+assert.equal(scheduleReady({ ...profile, modelCode: 'XL883' }), false);
+assert.equal(scheduleReady({ ...profile, year: 2002 }), false);
+assert.deepEqual(schedule.intervalsMiles.slice(0, 3), [1000, 2500, 5000]);
+assert.equal(schedule.intervalsMiles.at(-1), 50000);
+
+const idsAt = miles => new Set(tasksForInterval(schedule, miles, profile).map(task => task.id));
+assert.ok(idsAt(1000).has('engine-oil'));
+assert.ok(!idsAt(1000).has('engine-oil-check'));
+assert.ok(idsAt(1000).has('fuel-lines'));
+assert.ok(!idsAt(2500).has('fuel-strainer'));
+assert.ok(idsAt(5000).has('fuel-strainer'));
+assert.ok(idsAt(1000).has('control-lubrication'));
+assert.ok(idsAt(2500).has('engine-oil-check'));
+assert.ok(idsAt(10000).has('spark-plugs'));
+assert.ok(!idsAt(15000).has('spark-plugs'));
+assert.ok(idsAt(15000).has('spark-plugs-inspect'));
+assert.ok(idsAt(50000).has('engine-oil'));
+assert.equal(tasksForInterval(schedule, 50001, profile).length, 0);
+assert.ok(idsAt(5000).has('spokes'), 'Unknown wheel fitment keeps the conditional spoke check visible.');
+assert.ok(!tasksForInterval(schedule, 5000, { ...profile, spokedWheels: false }).some(task => task.id === 'spokes'));
+
+const fieldsFor = (taskId, label) => specificationsForTask(specifications, model, taskId).fields
+  .find(field => field.label === label).entries;
+assert.equal(fieldsFor('tires', 'Front tire pressure').length, 1);
+assert.deepEqual(fieldsFor('tires', 'Rear tire pressure').map(entry => entry.value), ['36 psi (248 kPa), cold', '40 psi (275 kPa), cold']);
+assert.equal(fieldsFor('engine-oil', 'Engine oil capacity')[0].value, '3.0 qt (2.84 L), with filter');
+assert.equal(fieldsFor('primary-lubricant', 'Primary chaincase capacity')[0].value, '9.0 oz (0.27 L), approximate');
+assert.equal(fieldsFor('transmission-lubricant', 'Transmission lubricant capacity')[0].value, '32 oz (0.95 L)');
+assert.equal(fieldsFor('spark-plugs', 'Spark plug torque')[0].value, '11-18 ft-lb (14.9-24.4 N·m)');
+assert.equal(specificationsForTask(specifications, { ...model, code: 'XL883' }, 'spark-plugs'), null);
+
+console.log('2001 Sportster coverage checks passed.');
