@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.12 - 2026-12-21
+
+### Added
+- Add the 2012 Ultra Classic CVO (FLHTCUSE7) service profile, manual-derived maintenance intervals and model-scoped checklist specifications.
+
 ## 0.1.11 - 2026-12-21
 
 ### Changed

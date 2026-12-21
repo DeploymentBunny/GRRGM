@@ -39,7 +39,7 @@ const profile = { ...model, id: 'primary', modelCode: model.code, model: `${mode
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(index, /id="time-tasks"/);
 assert.doesNotMatch(index, /id="time-distance-list"/);
-assert.match(index, /id="app-version" class="version">App v0\.1\.11</);
+assert.match(index, /id="app-version" class="version">App v0\.1\.12</);
 assert.doesNotMatch(index, /data-view="procedures"|id="view-procedures"/);
 assert.match(index, /id="install-button" class="button button-ghost"/);
 assert.equal(model.name, 'Street Glide Special');

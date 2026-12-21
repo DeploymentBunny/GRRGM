@@ -7,7 +7,7 @@ import { specificationsForTask } from './specifications.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MOTORCYCLE_SILHOUETTE = 'assets/motorcycle-silhouette.png';
@@ -61,7 +61,7 @@ function taskDetails(task, expanded = false) {
     return '<p><a href="https://www.harley-davidson.com/us/en/tools/service-recalls.html" target="_blank" rel="noreferrer">Motorcycle Safety Recall Information | Harley-Davidson USA</a></p>';
   }
   const model = profileModel(state.catalog, state.profile);
-  const data = model?.year === 2001 ? state.specs2001 : model?.year === 2017 ? state.specs2017 : model?.year === 2018 ? state.specs2018 : model?.year === 2019 ? state.specs2019 : model?.year === 2020 ? state.specs2020 : model?.year === 2021 ? state.specs2021 : model?.year === 2022 ? state.specs2022 : model?.year === 2023 ? state.specs2023 : model?.year === 2024 ? state.specs2024 : model?.year === 2025 ? state.specs2025 : model?.year === 2026 ? state.specs2026 : null;
+  const data = model?.year === 2001 ? state.specs2001 : model?.year === 2012 ? state.specs2012 : model?.year === 2017 ? state.specs2017 : model?.year === 2018 ? state.specs2018 : model?.year === 2019 ? state.specs2019 : model?.year === 2020 ? state.specs2020 : model?.year === 2021 ? state.specs2021 : model?.year === 2022 ? state.specs2022 : model?.year === 2023 ? state.specs2023 : model?.year === 2024 ? state.specs2024 : model?.year === 2025 ? state.specs2025 : model?.year === 2026 ? state.specs2026 : null;
   const details = data && specificationsForTask(data, model, task.id);
   if (!details || !details.fields.some(field => field.entries.length > 0)) return '';
   const fields = details.fields.map(field => {
@@ -98,6 +98,9 @@ function checklistReferenceMarkup() {
   const model = profileModel(state.catalog, state.profile);
   if (model?.year === 2001) {
     return `<details class="task-details checklist-reference"><summary>Manual reference specifications · ${escapeHtml(model.year)} ${escapeHtml(model.name)}</summary><div class="spec-list">${specificationOverviewMarkup(state.specs2001, model)}</div></details>`;
+  }
+  if (model?.year === 2012) {
+    return `<details class="task-details checklist-reference"><summary>Manual reference specifications · ${escapeHtml(model.year)} ${escapeHtml(model.name)}</summary><div class="spec-list">${specificationOverviewMarkup(state.specs2012, model)}</div></details>`;
   }
   if (model?.engineFamily === 'Milwaukee-Eight' && ![2017, 2018, 2019].includes(Number(model.year))) {
     const entries = state.specs.verified.map(spec => `<div class="spec-item"><span>${escapeHtml(spec.label)} · ${escapeHtml(spec.scope)}</span>${specificationEntryMarkup({ ...spec, condition: spec.scope, reference: spec.scope })}</div>`).join('');
@@ -413,9 +416,11 @@ function renderSchedule(interval = state.selectedInterval) {
     fromKm(state.profile?.odometer, 'mi')).map(task => task.id));
   const intervalTasks = ready ? tasksForInterval(state.schedule, state.selectedInterval, scheduleProfile()) : [];
   const tasks = intervalTasks.filter(task => !currentTaskIds.has(task.id));
-  const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule === state.schedule2022 ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : null;
+  const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.schedule2012 ? 2012 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule === state.schedule2022 ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : null;
   const pages = state.schedule === state.twinCam2017 ? '12–13' : year === 2001
     ? state.schedule2001.sourcePages.Sportster
+    : year === 2012
+    ? state.schedule2012.sourcePages['CVO Touring']
     : year === 2026
     ? state.schedule2026.sourcePages.Touring
     : year === 2025
@@ -443,8 +448,8 @@ function renderSchedule(interval = state.selectedInterval) {
     scheduleLabel = `2023 ${state.profile.scheduleVariant} schedule`;
   }
   const sourceId2022 = state.profile?.family === 'Touring' ? `hd-2022-touring-${state.profile?.scheduleVariant?.toLowerCase()}-schedule` : `hd-2022-softail-${state.profile?.scheduleVariant === 'FX' ? 'fx' : 'fl'}-schedule`;
-  const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : year === 2026 ? 'hd-2026-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
-  const sourceTitle = year === 2001 || year === 2019 || year >= 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
+  const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2012 ? 'hd-2012-flhtcuse7-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : year === 2026 ? 'hd-2026-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
+  const sourceTitle = year === 2001 || year === 2012 || year === 2019 || year >= 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
   const sourceReference = source?.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>` : escapeHtml(sourceTitle);
   $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
   $('#schedule-interval-title').textContent = !ready ? 'No verified schedule' : formatServiceDistance(state.selectedInterval);
@@ -587,7 +592,7 @@ async function loadProfileData(profile) {
 }
 
 function renderAll() {
-  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022, state.schedule2019, state.schedule2021, state.schedule2026, state.schedule2001);
+  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022, state.schedule2019, state.schedule2021, state.schedule2026, state.schedule2001, state.schedule2012);
   renderGarage();
   renderDashboard();
   renderSchedule();
@@ -769,8 +774,8 @@ function bindEvents() {
 
 async function init() {
   try {
-    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2020, state.schedule2021, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.schedule2026, state.twinCam2017, state.schedule2001, state.procedures, state.specs, state.specs2001, state.specs2017, state.specs2018, state.specs2019, state.specs2020, state.specs2021, state.specs2022, state.specs2023, state.specs2024, state.specs2025, state.specs2026, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2019-touring.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2021-touring.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2026-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/schedules/2001-sportster-1200c.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/specifications-2001.json'), fetchJson('data/specifications-2017.json'), fetchJson('data/specifications-2018.json'), fetchJson('data/specifications-2019.json'), fetchJson('data/specifications-2020.json'), fetchJson('data/specifications-2021.json'), fetchJson('data/specifications-2022.json'), fetchJson('data/specifications-2023.json'), fetchJson('data/specifications-2024.json'), fetchJson('data/specifications-2025.json'), fetchJson('data/specifications-2026.json'), fetchJson('data/sources.json')
+    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2020, state.schedule2021, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.schedule2026, state.twinCam2017, state.schedule2001, state.schedule2012, state.procedures, state.specs, state.specs2001, state.specs2012, state.specs2017, state.specs2018, state.specs2019, state.specs2020, state.specs2021, state.specs2022, state.specs2023, state.specs2024, state.specs2025, state.specs2026, state.sources] = await Promise.all([
+      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2019-touring.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2021-touring.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2026-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/schedules/2001-sportster-1200c.json'), fetchJson('data/schedules/2012-flhtcuse7.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/specifications-2001.json'), fetchJson('data/specifications-2012.json'), fetchJson('data/specifications-2017.json'), fetchJson('data/specifications-2018.json'), fetchJson('data/specifications-2019.json'), fetchJson('data/specifications-2020.json'), fetchJson('data/specifications-2021.json'), fetchJson('data/specifications-2022.json'), fetchJson('data/specifications-2023.json'), fetchJson('data/specifications-2024.json'), fetchJson('data/specifications-2025.json'), fetchJson('data/specifications-2026.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();

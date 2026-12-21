@@ -17,6 +17,7 @@ const schedule2024 = await read('data/schedules/2024-m8.json');
 const schedule2025 = await read('data/schedules/2025-m8.json');
 const schedule2026 = await read('data/schedules/2026-m8.json');
 const schedule2001 = await read('data/schedules/2001-sportster-1200c.json');
+const schedule2012 = await read('data/schedules/2012-flhtcuse7.json');
 const twinCam2017 = await read('data/schedules/2017-twincam-dyna.json');
 const procedures = await read('data/procedures.json');
 const specs = await read('data/specifications.json');
@@ -31,6 +32,7 @@ const specs2024 = await read('data/specifications-2024.json');
 const specs2025 = await read('data/specifications-2025.json');
 const specs2026 = await read('data/specifications-2026.json');
 const specs2001 = await read('data/specifications-2001.json');
+const specs2012 = await read('data/specifications-2012.json');
 const sources = await read('data/sources.json');
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 assert(catalog.product === 'GRRGM', 'Product name must be GRRGM.');
@@ -202,9 +204,21 @@ for (const task of schedule2001.tasks) {
 }
 assert(new Set(schedule2001.timeOrDistance.map(task => task.id)).size === schedule2001.timeOrDistance.length, 'Duplicate 2001 time/distance task id.');
 for (const id of schedule2001.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2012.coverage.years.join(',') === '2012' && schedule2012.coverage.families.join(',') === 'CVO Touring', 'Unexpected 2012 schedule coverage.');
+assert(schedule2012.coverage.models.join(',') === 'FLHTCUSE7', 'Unexpected 2012 model coverage.');
+assert(schedule2012.intervalsMiles.join(',') === '1000,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000', 'Unexpected 2012 service interval sequence.');
+assert(schedule2012.repeatAfterMiles === 50000 && schedule2012.repeatFromMiles === 5000 && schedule2012.repeatEveryMiles === 5000, '2012 repeat rule mismatch.');
+assert(new Set(schedule2012.tasks.map(task => task.id)).size === schedule2012.tasks.length, 'Duplicate 2012 task id.');
+for (const task of schedule2012.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2012 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2012.intervalsMiles.includes(interval)), `Unknown 2012 interval in ${task.id}.`);
+}
+assert(new Set(schedule2012.timeOrDistance.map(task => task.id)).size === schedule2012.timeOrDistance.length, 'Duplicate 2012 time/distance task id.');
+for (const id of schedule2012.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 for (const spec of specs.verified) assert(sourceIds.has(spec.sourceId), `Specification has unknown source ${spec.sourceId}.`);
 for (const [data, year, yearSchedule, ownerSource] of [
   [specs2001, 2001, schedule2001, 'hd-2001-sportster-owner'],
+  [specs2012, 2012, schedule2012, 'hd-2012-flhtcuse7-owner'],
   [specs2017, 2017, schedule2017, 'hd-2017-touring-owner'],
   [specs2018, 2018, schedule2018, 'hd-2018-touring-owner'],
   [specs2019, 2019, schedule2019, 'hd-2019-touring-owner'],
@@ -242,7 +256,9 @@ for (const entry of data.entries) {
   assert(typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Specification requires a value and source location.');
   assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Specification requires a reviewed primary source with a URL or supplied document filename.');
   assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Specification requires distinct model codes.');
-  for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code && (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution')), `Unknown ${year} supported model ${code}.`);
+  for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code &&
+    (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution' ||
+      year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7')), `Unknown ${year} supported model ${code}.`);
 }
 if (data.overview !== undefined) {
   assert(Array.isArray(data.overview), 'Model specification overview must be an array.');
@@ -251,7 +267,9 @@ if (data.overview !== undefined) {
     assert(typeof entry.label === 'string' && entry.label.trim() && typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Model overview requires a label, value and source location.');
     assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Model overview requires a reviewed primary source.');
     assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Model overview requires distinct model codes.');
-    for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code && (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution')), `Unknown ${year} supported overview model ${code}.`);
+    for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code &&
+      (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution' ||
+        year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7')), `Unknown ${year} supported overview model ${code}.`);
   }
 }
 }

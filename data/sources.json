@@ -180,6 +180,7 @@
     {"id":"hd-2026-fltrxl","title":"2026 Road Glide Limited","publisher":"Harley-Davidson","url":"https://www.harley-davidson.com/us/en/motorcycles/2026/road-glide-limited.html","kind":"primary","reviewed":"2026-12-21"},
     {"id":"hd-2026-fltrx","title":"2026 Road Glide","publisher":"Harley-Davidson","url":"https://www.harley-davidson.com/us/en/motorcycles/2026/road-glide.html","kind":"primary","reviewed":"2026-12-21"},
     {"id":"hd-2001-sportster-owner","title":"2001 XLH Models Owner's Manual: Sportster 1200 Custom (99467-01)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"lib002.pdf","reviewed":"2026-12-21"},
+    {"id":"hd-2012-flhtcuse7-owner","title":"2012 FLHTCUSE7 Models Owner's Manual (99738-12I)","publisher":"Harley-Davidson","kind":"primary","access":"user-supplied","documentFile":"99738_12I_999068_en_US.pdf","reviewed":"2026-12-21"},
     {"id":"hd-current-interval-procedure","title":"Regular Service Intervals","publisher":"Harley-Davidson Service Information Portal","url":"https://serviceinfo.harley-davidson.com/sip/service/procedure/2209381982604157675/BLAISE/1447036/en_US?nid=6549","kind":"primary","reviewed":"2026-12-09"}
   ]
 }

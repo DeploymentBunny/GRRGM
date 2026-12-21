@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "year": 2012,
+  "excludedTaskIds": [],
+  "overview": [
+    {"label":"Engine configuration","value":"Twin Cam 110","reference":"Engine specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"label":"Engine displacement","value":"110 cu in (1802 cc)","reference":"Engine specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"}
+  ],
+  "topics": [
+    {"id":"tires","taskIds":["tires"],"fields":["Front tire pressure","Rear tire pressure","Front tire size","Rear tire size"],"notice":"Check pressures when cold and confirm the fitted tire and load conditions in the manual."},
+    {"id":"engine-oil","taskIds":["engine-oil"],"fields":["Engine oil capacity"],"notice":"The listed capacity is not the refill amount. Begin with the manual's initial fill and check the oil level using its procedure."},
+    {"id":"primary-lube","taskIds":["primary-lube"],"fields":["Primary chaincase capacity"],"notice":"The manual identifies the capacity as approximate and gives different fill amounts when the case or cover is removed."},
+    {"id":"transmission-lube","taskIds":["transmission-lube"],"fields":["Transmission lubricant capacity"],"notice":"The manual identifies the capacity as approximate. Follow its filling and level-check procedure."},
+    {"id":"spark-plugs","taskIds":["spark-plugs"],"fields":["Spark plug type","Spark plug size","Spark plug gap","Spark plug torque"],"notice":"Use the specified plug and gap. Apply torque only under the manual's installation conditions."}
+  ],
+  "entries": [
+    {"topicId":"tires","field":"Front tire pressure","value":"36 psi (248 kPa), cold","reference":"Table 14, Tire Pressure Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"tires","field":"Rear tire pressure","value":"40 psi (276 kPa), cold","reference":"Table 14, Tire Pressure Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"tires","field":"Front tire size","value":"Dunlop D408F 130/80B17","reference":"Table 13, Tire Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"tires","field":"Rear tire size","value":"Dunlop D407 180/65B16","reference":"Table 13, Tire Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"engine-oil","field":"Engine oil capacity","value":"4.00 qt (3.79 L), with filter","condition":"Total listed capacity; initially add 3.0 qt (2.84 L), then add as needed to bring the level within specification.","reference":"Table 10, Capacities; Changing Engine Oil","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"primary-lube","field":"Primary chaincase capacity","value":"1.40 qt (1.32 L), approximate","condition":"Service fill is 38 fl oz (1.12 L); use 45 fl oz (1.33 L) if the primary case or cover was removed.","reference":"Table 10, Capacities; Changing Primary Chaincase Lubricant","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"transmission-lube","field":"Transmission lubricant capacity","value":"1.00 qt (0.95 L), approximate","condition":"Initially add 28 fl oz (0.83 L), then add as needed to bring the level within specification.","reference":"Table 10, Capacities; Changing Transmission Lubricant","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug type","value":"6R12","reference":"Spark Plug Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug size","value":"12 mm","reference":"Spark Plug Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug gap","value":"0.038-0.043 in (0.97-1.09 mm)","reference":"Spark Plug Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"},
+    {"topicId":"spark-plugs","field":"Spark plug torque","value":"12-18 ft-lb (16.3-24.4 N·m)","condition":"Follow the manual's spark-plug installation procedure.","reference":"Spark Plug Specifications","modelCodes":["FLHTCUSE7"],"sourceId":"hd-2012-flhtcuse7-owner"}
+  ]
+}

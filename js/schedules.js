@@ -1,7 +1,9 @@
 import { normalizeInterval } from './distance.js';
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021, schedule2026, schedule2001) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021, schedule2026, schedule2001, schedule2012) {
   if (profile?.engineFamily === 'Twin Cam') {
+    if (Number(profile.year) === 2012 && profile.family === 'CVO Touring' &&
+        profile.scheduleVariant === 'FLHTCUSE7' && (profile.modelCode || profile.code) === 'FLHTCUSE7' && schedule2012) return schedule2012;
     if (Number(profile.year) === 2017 && profile.family === 'Dyna' && twinCam2017) return twinCam2017;
     return baseline;
   }
@@ -25,6 +27,8 @@ export function selectSchedule(profile, baseline, schedule2017, schedule2018, sc
 export function scheduleReady(profile) {
   const year = Number(profile?.year);
   if (profile?.engineFamily === 'Twin Cam') {
+    if (year === 2012) return profile.family === 'CVO Touring' &&
+      profile.scheduleVariant === 'FLHTCUSE7' && (profile.modelCode || profile.code) === 'FLHTCUSE7';
     return year === 2017 && profile.family === 'Dyna' && ['FXDLS', 'OTHER'].includes(profile.scheduleVariant);
   }
   if (profile?.engineFamily === 'Evolution') {
