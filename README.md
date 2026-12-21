@@ -22,7 +22,7 @@ A free, independent, local-first Progressive Web App for Harley-Davidson mainten
 - Open 2017–2021 M8 service actions for model-specific technical details. Selected Touring models include owner-manual fluid, oil plug torque, tire pressure and brake-pad information; the 2025 FLHX, FLHXU and FLTRX include owner-manual tire pressures. Missing details remain marked unverified. Fork and spark plug service intervals remain in the schedule without technical details.
 - For 2017–2019 M8 schedules, annual items are also listed separately from distance milestones; time and distance intervals are recurring, not service-completion reminders.
 - Save multiple motorcycles in a local garage, each with an optional name and photo, its own checklist and service history. A fixed-size image area shows a motorcycle silhouette when no photo is saved; photos remain on the device.
-- Delete the selected motorcycle after confirmation; its photo, checklist and service history are deleted as well. Export a backup first if you may need them later.
+- Delete the selected motorcycle after confirmation; its photo, checklist and service history are deleted as well. Deleting the last motorcycle leaves an empty garage where you can add another, including after reloading the app. Export a backup first if you may need deleted data later.
 - Export/import a JSON backup of the entire garage, including photos. Existing single-motorcycle data and backups remain supported.
 - Install and use offline as a PWA.
 - Report suspected data errors through a GitHub Issue form.

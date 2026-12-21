@@ -269,7 +269,7 @@ function renderDashboard() {
 }
 
 function scheduleProfile() {
-  return { ...state.profile, spokedWheels: state.profile.wheelsConfirmed === true ? state.profile.spokedWheels : true };
+  return { ...state.profile, spokedWheels: state.profile?.wheelsConfirmed === true ? state.profile.spokedWheels : true };
 }
 
 function updateProgress() {
