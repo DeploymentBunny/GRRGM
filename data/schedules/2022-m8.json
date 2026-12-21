@@ -41,7 +41,7 @@
     {"id":"brake-fluid","label":"Flush brake systems and replace DOT 4 hydraulic brake fluid","months":24,"condition":"Earlier if moisture content is 3% or greater","risk":"advanced","dealerRecommended":true},
     {"id":"battery","label":"Check battery, terminal torque and clean connections; lubricate terminals with electrical contact lubricant","months":12,"risk":"intermediate"},
     {"id":"spark-plugs","label":"Replace spark plugs","months":24,"miles":30000,"whicheverFirst":true,"risk":"intermediate"},
-    {"id":"fuel-filter","label":"Replace fuel filter element every 100,000 miles","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true},
+    {"id":"fuel-filter","label":"Replace fuel filter element","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true},
     {"id":"rear-isolators","label":"Inspect rear sprocket isolators for wear at each rear tire change","condition":"At each rear tire change","families":["Touring"],"risk":"advanced"}
   ],
   "notes": ["The source checklist covers intervals through 50,000 miles. Consult the correct model-year manual for later intervals."],

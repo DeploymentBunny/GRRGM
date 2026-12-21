@@ -21,7 +21,10 @@
         <p class="brand-descriptor">Maintenance Made Simple for Harley-Davidson Motorcycles</p>
         <p id="bike-summary">Twin Cam and Milwaukee-Eight</p>
       </div>
-      <button id="install-button" class="button button-ghost hidden" type="button">Install</button>
+      <div class="header-actions">
+        <span id="app-version" class="version">App v0.1.1</span>
+        <button id="install-button" class="button button-ghost" type="button">Install</button>
+      </div>
     </div>
     <div class="safety-strip"><strong>Planning aid — not a service manual.</strong> Always check the correct official manual before working.</div>
   </header>
@@ -64,10 +67,6 @@
           <div id="current-checklist" class="checklist"></div>
           <div class="panel-actions"><button id="complete-service" class="button" type="button">Record completed service</button><button id="reset-checklist" class="button button-ghost" type="button">Clear checklist</button></div>
         </section>
-        <section class="panel warning-panel">
-          <h3>Time-based items</h3>
-          <div id="time-tasks" class="due-list"></div>
-        </section>
       </div>
     </section>
 
@@ -77,7 +76,6 @@
       <div id="schedule-notice" class="notice"></div>
       <div id="interval-chips" class="interval-chips" role="list"></div>
       <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Selected interval</p><h3 id="schedule-interval-title">1,000 mi</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
-      <section class="panel"><h3>Time or distance</h3><div id="time-distance-list" class="schedule-list"></div></section>
     </section>
 
     <section id="view-procedures" class="view" aria-labelledby="procedures-title">
@@ -97,7 +95,7 @@
         <section class="panel"><h3>Backup</h3><p>Export all motorcycles, photos, checklists, and service history to JSON. Import replaces data only after validation.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Export</button><label class="button button-ghost file-label">Import<input id="import-backup" type="file" accept="application/json"></label></div></section>
         <section class="panel"><h3>Report an error</h3><p>Create a GitHub issue with the selected model year, family, and data version. Never include personal information in the report.</p><button id="report-issue" class="button" type="button">Report incorrect information</button></section>
         <section class="panel"><h3>Sources and data quality</h3><p>Each published item has a source and review date. Numerical torque values are blocked until double-verified for the exact model and joint.</p><div id="source-list" class="source-list"></div></section>
-        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">Data v1 · reviewed 2026-12-09</p></section>
+        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">App v0.1.1 · Data v1 · reviewed 2026-12-09</p></section>
       </div>
     </section>
   </main>

@@ -72,3 +72,79 @@ export function tasksForInterval(schedule, targetMiles, profile) {
       ? (targetMiles - task.repeatFromMiles) % task.repeatEveryMiles === 0
       : task.intervals.includes(normalized))));
 }
+
+function serviceIntervalsAround(miles, schedule) {
+  const intervals = schedule.intervalsMiles;
+  const repeatAfterMiles = schedule.repeatAfterMiles ?? schedule.coverage?.throughMiles ?? intervals.at(-1);
+  const repeatEveryMiles = schedule.repeatEveryMiles ?? intervals.at(-1) - intervals.at(-2);
+  let previous;
+  let current;
+
+  if (miles > repeatAfterMiles) {
+    const cycles = Math.floor((miles - repeatAfterMiles) / repeatEveryMiles);
+    current = repeatAfterMiles + cycles * repeatEveryMiles;
+    if (current !== miles) {
+      previous = current;
+      current += repeatEveryMiles;
+    } else {
+      previous = current - repeatEveryMiles;
+    }
+  } else {
+    previous = intervals.filter(interval => interval < miles).at(-1);
+    current = intervals.find(interval => interval >= miles);
+  }
+
+  const result = [previous, current];
+  if (current === miles) {
+    const next = intervals.find(interval => interval > miles) ??
+      (miles > repeatAfterMiles ? miles + repeatEveryMiles
+        : miles >= repeatAfterMiles ? repeatAfterMiles + repeatEveryMiles : undefined);
+    if (next !== undefined) result.push(next);
+  }
+  return result.filter(interval => interval !== undefined);
+}
+
+export function distanceTasksForOdometer(schedule, odometerMiles, profile) {
+  if (!scheduleReady(profile) || !Number.isFinite(odometerMiles)) return [];
+  const intervals = schedule.intervalsMiles;
+  const repeatEveryMiles = schedule.repeatEveryMiles ?? intervals.at(-1) - intervals.at(-2);
+  return schedule.timeOrDistance.filter(task => {
+    if (!task.miles || !taskApplies(task, profile)) return false;
+    const milestones = serviceIntervalsAround(task.miles, schedule);
+    return milestones.length && odometerMiles >= milestones[0] - repeatEveryMiles &&
+      odometerMiles <= milestones.at(-1);
+  });
+}
+
+export function distanceTasksForInterval(schedule, targetMiles, profile) {
+  if (!scheduleReady(profile) ||
+      (schedule.coverage?.throughMiles !== undefined && targetMiles > schedule.coverage.throughMiles)) return [];
+  return schedule.timeOrDistance.filter(task => task.miles && taskApplies(task, profile) &&
+    serviceIntervalsAround(task.miles, schedule).includes(targetMiles));
+}
+
+export function checklistTasksForInterval(schedule, targetMiles, profile, odometerMiles) {
+  const scheduledTasks = targetMiles === null ? [] : tasksForInterval(schedule, targetMiles, profile);
+  if (!scheduleReady(profile)) return [];
+
+  const taskIds = new Set();
+  const checklistTasks = [];
+  const addTask = task => {
+    if (!taskIds.has(task.id)) {
+      taskIds.add(task.id);
+      checklistTasks.push(task);
+    }
+  };
+
+  scheduledTasks.forEach(addTask);
+  schedule.tasks.filter(task => task.annual && taskApplies(task, profile)).forEach(addTask);
+  if (targetMiles === null) {
+    distanceTasksForOdometer(schedule, odometerMiles, profile).forEach(addTask);
+  }
+  schedule.timeOrDistance.filter(task => taskApplies(task, profile) &&
+    (targetMiles === null
+      ? !task.miles || task.whicheverFirst
+      : !task.miles || task.whicheverFirst || serviceIntervalsAround(task.miles, schedule).includes(targetMiles)))
+    .forEach(addTask);
+  return checklistTasks;
+}

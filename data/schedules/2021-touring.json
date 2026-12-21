@@ -42,8 +42,8 @@
     {"id":"brake-fluid","label":"Flush brake and clutch systems and replace DOT 4 fluids where fitted","months":24,"condition":"Earlier if moisture content is 3% or greater","risk":"advanced","dealerRecommended":true},
     {"id":"spark-plugs","label":"Replace spark plugs","months":24,"miles":30000,"whicheverFirst":true,"risk":"intermediate"},
     {"id":"forks","label":"Disassemble, inspect and rebuild front forks; replace fork oil","miles":50000,"risk":"advanced","dealerRecommended":true,"manualRequired":true},
-    {"id":"fuel-filter","label":"Replace fuel filter every 100,000 miles","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true},
-    {"id":"coolant","label":"Replace coolant every 30,000 miles if equipped","miles":30000,"risk":"advanced","dealerRecommended":true},
+    {"id":"fuel-filter","label":"Replace fuel filter","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true},
+    {"id":"coolant","label":"Replace coolant if equipped","miles":30000,"risk":"advanced","dealerRecommended":true},
     {"id":"rear-isolators","label":"Inspect rear sprocket isolators for wear at each rear tire change","condition":"At each rear tire change","risk":"advanced"}
   ],
   "notes": ["After 50,000 miles, repeat the distance schedule from the 5,000-mile interval.", "Confirm fitted equipment and the correct model-specific service manual."],

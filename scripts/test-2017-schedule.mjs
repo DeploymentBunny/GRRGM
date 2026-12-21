@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, annualTasksForProfile } from '../js/schedules.js';
+import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, annualTasksForProfile } from '../js/schedules.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const schedule = await read('../data/schedules/2017-m8.json');
@@ -8,6 +8,7 @@ const schedule2018 = await read('../data/schedules/2018-m8.json');
 const baseline = await read('../data/schedules/common-m8.json');
 const bike = (family, extra = {}) => ({ year: 2017, family, cooling: 'Oil/air cooled', ...extra });
 const ids = (profile, miles) => tasksForInterval(schedule, miles, profile).map(task => task.id);
+const checklistIds = (profile, miles) => checklistTasksForInterval(schedule, miles, profile).map(task => task.id);
 const timeIds = profile => schedule.timeOrDistance.filter(task => taskApplies(task, profile)).map(task => task.id);
 
 assert.equal(selectSchedule(bike('Touring'), baseline, schedule, schedule2018), schedule);
@@ -30,6 +31,17 @@ for (const miles of [10000, 55000, 60000, 70000]) assert.ok(!ids(touring, miles)
 assert.ok(!ids(bike('Touring'), 5000).includes('spokes'));
 assert.ok(ids(touring, 50000).includes('forks'));
 assert.ok(!ids(touring, 5000).includes('forks'));
+assert.equal(new Set(checklistIds(touring, 1000)).size, checklistIds(touring, 1000).length);
+assert.ok(checklistIds(touring, 1000).includes('battery'));
+assert.ok(checklistIds(touring, 1000).includes('brake-fluid'));
+for (const miles of [1000, 25000, 30000, 35000, 40000]) assert.ok(checklistIds(touring, miles).includes('spark-plugs'), `spark plugs in checklist at ${miles}`);
+for (const miles of [1000, 5000, 10000]) assert.ok(checklistIds(touring, miles).includes('axles'), `annual axle check in checklist at ${miles}`);
+for (const miles of [95000, 100000, 105000]) assert.ok(checklistIds(touring, miles).includes('fuel-filter'), `fuel filter in checklist at ${miles}`);
+assert.ok(!checklistIds(touring, 110000).includes('fuel-filter'));
+assert.equal(checklistIds(touring, 50000).filter(id => id === 'forks').length, 1);
+const noNextChecklistIds = new Set(checklistTasksForInterval(schedule, null, touring).map(task => task.id));
+for (const id of ['battery', 'brake-fluid', 'spark-plugs']) assert.ok(noNextChecklistIds.has(id), `${id} must remain checkable without a verified next interval`);
+for (const id of ['fuel-filter', 'forks', 'coolant']) assert.ok(!noNextChecklistIds.has(id), `${id} must not appear without a verified mileage interval`);
 
 const trike = bike('Trike');
 assert.ok(ids(trike, 1000).includes('oil-pan'));
