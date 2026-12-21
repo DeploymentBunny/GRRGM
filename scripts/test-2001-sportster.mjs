@@ -43,9 +43,17 @@ const fieldsFor = (taskId, label) => specificationsForTask(specifications, model
 assert.equal(fieldsFor('tires', 'Front tire pressure').length, 1);
 assert.deepEqual(fieldsFor('tires', 'Rear tire pressure').map(entry => entry.value), ['36 psi (248 kPa), cold', '40 psi (275 kPa), cold']);
 assert.equal(fieldsFor('engine-oil', 'Engine oil capacity')[0].value, '3.0 qt (2.84 L), with filter');
+assert.deepEqual(fieldsFor('engine-oil', 'Recommended engine oil').map(entry => entry.value), [
+  'Harley-Davidson HD 360 SAE 10W-40',
+  'Harley-Davidson HD 360 SAE 20W-50',
+  'Harley-Davidson HD 360 SAE 50',
+  'Harley-Davidson HD 360 SAE 60'
+]);
 assert.equal(fieldsFor('primary-lubricant', 'Primary chaincase capacity')[0].value, '9.0 oz (0.27 L), approximate');
 assert.equal(fieldsFor('transmission-lubricant', 'Transmission lubricant capacity')[0].value, '32 oz (0.95 L)');
 assert.equal(fieldsFor('spark-plugs', 'Spark plug torque')[0].value, '11-18 ft-lb (14.9-24.4 N·m)');
+assert.ok(specifications.overview.some(entry => entry.label === 'Engine configuration'));
+assert.ok(specifications.overview.some(entry => entry.label === 'Maximum engine torque' && entry.value === '72 ft-lb at 4,000 rpm'));
 assert.equal(specificationsForTask(specifications, { ...model, code: 'XL883' }, 'spark-plugs'), null);
 
 console.log('2001 Sportster coverage checks passed.');

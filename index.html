@@ -22,7 +22,7 @@
         <p id="bike-summary">Twin Cam, Milwaukee-Eight and selected Evolution models</p>
       </div>
       <div class="header-actions">
-        <span id="app-version" class="version">App v0.1.8</span>
+        <span id="app-version" class="version">App v0.1.9</span>
         <button id="install-button" class="button button-ghost" type="button">Install</button>
       </div>
     </div>
@@ -30,9 +30,8 @@
   </header>
 
   <nav class="tabbar" aria-label="Main navigation">
-    <button class="tab active" data-view="dashboard" type="button"><span>Overview</span></button>
+    <button class="tab active" data-view="dashboard" type="button"><span>Checklist</span></button>
     <button class="tab" data-view="schedule" type="button"><span>Schedule</span></button>
-    <button class="tab" data-view="procedures" type="button"><span>Procedures</span></button>
     <button class="tab" data-view="history" type="button"><span>History</span></button>
     <button class="tab" data-view="settings" type="button"><span>More</span></button>
   </nav>
@@ -40,7 +39,7 @@
   <main id="main" class="shell">
     <section id="view-dashboard" class="view active" aria-labelledby="dashboard-title">
       <div class="section-heading">
-        <div><p class="eyebrow">Your garage</p><h2 id="dashboard-title">Service on time</h2></div>
+        <div><p class="eyebrow">Your garage</p><h2 id="dashboard-title">Service checklist</h2></div>
         <button id="edit-bike" class="button button-small" type="button">Edit profile</button>
       </div>
       <div class="garage-bar">
@@ -78,12 +77,6 @@
       <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Selected interval</p><h3 id="schedule-interval-title">1,000 mi</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
     </section>
 
-    <section id="view-procedures" class="view" aria-labelledby="procedures-title">
-      <div class="section-heading"><div><p class="eyebrow">Summaries, not complete manuals</p><h2 id="procedures-title">Procedures</h2></div></div>
-      <div id="procedure-list" class="procedure-grid"></div>
-      <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Technical specifications</p><h3>Verified only</h3></div><span class="verified-badge">Source-tracked</span></div><div id="spec-list" class="spec-list"></div><div id="torque-notice" class="notice danger"></div></section>
-    </section>
-
     <section id="view-history" class="view" aria-labelledby="history-title">
       <div class="section-heading"><div><p class="eyebrow">Saved only in your browser</p><h2 id="history-title">Service history</h2></div><button id="add-history" class="button button-small" type="button">New entry</button></div>
       <div id="history-list" class="history-list"></div>
@@ -95,7 +88,7 @@
         <section class="panel"><h3>Backup</h3><p>Export all motorcycles, photos, checklists, and service history to JSON. Import replaces data only after validation.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Export</button><label class="button button-ghost file-label">Import<input id="import-backup" type="file" accept="application/json"></label></div></section>
         <section class="panel"><h3>Report an error</h3><p>Create a GitHub issue with the selected model year, family, and data version. Never include personal information in the report.</p><button id="report-issue" class="button" type="button">Report incorrect information</button></section>
         <section class="panel"><h3>Sources and data quality</h3><p>Each published item has a source and review date. Numerical torque values are blocked until double-verified for the exact model and joint.</p><div id="source-list" class="source-list"></div></section>
-        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">App v0.1.8 · Data v1 · reviewed 2026-12-21</p></section>
+        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">App v0.1.9 · Data v1 · reviewed 2026-12-21</p></section>
       </div>
     </section>
   </main>

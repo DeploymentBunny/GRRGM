@@ -47,7 +47,14 @@ for (const verifiedSchedule of [schedule2017, schedule2018, schedule2019, schedu
   const calibration = verifiedSchedule.tasks.find(task => task.id === 'calibration');
   assert(calibration && !calibration.families && !calibration.variants, `${verifiedSchedule.id} must check ECM calibration for all covered models.`);
 }
-assert(procedures.procedures.every(p => p.steps.length >= 3 && p.warning), 'Procedure summary incomplete.');
+assert(procedures.procedures.every(p => p.steps.length >= 3 && p.warning && Array.isArray(p.taskIds) && p.taskIds.length > 0), 'Procedure summary or checklist task mapping incomplete.');
+const procedureTaskIds = new Set();
+for (const procedure of procedures.procedures) {
+  for (const id of procedure.taskIds) {
+    assert(!procedureTaskIds.has(id), `Duplicate procedure task mapping ${id}.`);
+    procedureTaskIds.add(id);
+  }
+}
 assert(Array.isArray(specs.torqueValues) && specs.torqueValues.length === 0, 'Unverified torque values must not be published.');
 const sourceIds = new Set(sources.sources.map(s => s.id));
 assert(sourceIds.has(candidates.sourceId), 'Missing candidate model source.');
@@ -236,6 +243,16 @@ for (const entry of data.entries) {
   assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Specification requires a reviewed primary source with a URL or supplied document filename.');
   assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Specification requires distinct model codes.');
   for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code && (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution')), `Unknown ${year} supported model ${code}.`);
+}
+if (data.overview !== undefined) {
+  assert(Array.isArray(data.overview), 'Model specification overview must be an array.');
+  for (const entry of data.overview) {
+    const source = sources.sources.find(item => item.id === entry.sourceId);
+    assert(typeof entry.label === 'string' && entry.label.trim() && typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Model overview requires a label, value and source location.');
+    assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Model overview requires a reviewed primary source.');
+    assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Model overview requires distinct model codes.');
+    for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code && (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution')), `Unknown ${year} supported overview model ${code}.`);
+  }
 }
 }
 for (const file of await readdir(join(root, 'data'))) assert(!file.endsWith('.tmp'), 'Temporary data file found.');

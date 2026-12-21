@@ -1,10 +1,16 @@
 # Changelog
 
+## 0.1.9 - 2026-12-21
+
+### Changed
+- Consolidate procedure steps, tools, warnings and technical references into the checklist and matching schedule tasks; remove the separate Procedures view without discarding its data.
+
 ## 0.1.8 - 2026-12-21
 
 ### Added
 - Add verified 2001 Sportster 1200 Custom (XL1200C) maintenance and owner-manual specifications from the supplied manual.
 - Add narrowly scoped Evolution-engine support for this single verified model.
+- Show the 2001 manual-derived technical overview, including engine, fuel, weight, dimension and spark-plug data, and expand verified specifications beside matching checklist tasks.
 
 ## 0.1.7 - 2026-12-21
 

@@ -56,7 +56,7 @@ function riskLabel(risk) {
   return { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced' }[risk] || risk;
 }
 
-function taskDetails(task) {
+function taskDetails(task, expanded = false) {
   if (task.id === 'recalls') {
     return '<p><a href="https://www.harley-davidson.com/us/en/tools/service-recalls.html" target="_blank" rel="noreferrer">Motorcycle Safety Recall Information | Harley-Davidson USA</a></p>';
   }
@@ -65,24 +65,45 @@ function taskDetails(task) {
   const details = data && specificationsForTask(data, model, task.id);
   if (!details || !details.fields.some(field => field.entries.length > 0)) return '';
   const fields = details.fields.map(field => {
-    const values = field.entries.length ? field.entries.map(entry => {
-      const source = state.sources.sources.find(item => item.id === entry.sourceId);
-      const reference = source.url
-        ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(source.title)}</a>`
-        : escapeHtml(source.title);
-      return `<div><strong>${escapeHtml(entry.value)}</strong>${entry.condition ? ` · ${escapeHtml(entry.condition)}` : ''}<small>${reference} · ${escapeHtml(entry.reference)} · reviewed ${escapeHtml(source.reviewed)}</small></div>`;
-    }).join('') : '<span>Not yet verified for this model.</span>';
+    const values = field.entries.length ? field.entries.map(specificationEntryMarkup).join('') : '<span>Not yet verified for this model.</span>';
     return `<li><span>${escapeHtml(field.label)}:</span> ${values}</li>`;
   }).join('');
-  return `<details class="task-details"><summary>Model-specific service information</summary>${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
+  return `<details class="task-details"${expanded ? ' open' : ''}><summary>Model-specific service information</summary>${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
 }
 
-function procedureLinkMarkup(task) {
+function specificationEntryMarkup(entry) {
+  const source = state.sources.sources.find(item => item.id === entry.sourceId);
+  const reference = source.url
+    ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(source.title)}</a>`
+    : escapeHtml(source.title);
+  return `<div><strong>${escapeHtml(entry.value)}</strong>${entry.condition ? ` · ${escapeHtml(entry.condition)}` : ''}<small>${reference} · ${escapeHtml(entry.reference)} · reviewed ${escapeHtml(source.reviewed)}</small></div>`;
+}
+
+function specificationOverviewMarkup(data, model) {
+  const entries = [
+    ...(data.overview || []),
+    ...data.entries.map(entry => ({ ...entry, label: entry.field }))
+  ].filter(entry => entry.modelCodes.includes(model.code));
+  return entries.map(entry => `<div class="spec-item"><span>${escapeHtml(entry.label)}</span>${specificationEntryMarkup(entry)}</div>`).join('');
+}
+
+function procedureDetailsMarkup(task) {
   if (state.profile?.engineFamily !== 'Milwaukee-Eight') return '';
-  const procedure = state.procedures.procedures.find(item => item.id === task.id);
+  const procedure = state.procedures.procedures.find(item => item.taskIds.includes(task.id));
   if (!procedure) return '';
-  const id = escapeHtml(procedure.id);
-  return `<button class="text-button procedure-link" type="button" data-procedure-id="${id}" aria-controls="procedure-${id}">Open procedure: ${escapeHtml(procedure.title)}</button>`;
+  return `<details class="task-details task-procedure"><summary>Procedure steps: ${escapeHtml(procedure.title)}</summary><p>${escapeHtml(procedure.summary)}</p><p><strong>Prepare:</strong> ${procedure.tools.map(escapeHtml).join(' · ')}</p><ol>${procedure.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol><div class="procedure-warning"><strong>Warning:</strong> ${escapeHtml(procedure.warning)}</div></details>`;
+}
+
+function checklistReferenceMarkup() {
+  const model = profileModel(state.catalog, state.profile);
+  if (model?.year === 2001) {
+    return `<details class="task-details checklist-reference"><summary>Manual reference specifications · ${escapeHtml(model.year)} ${escapeHtml(model.name)}</summary><div class="spec-list">${specificationOverviewMarkup(state.specs2001, model)}</div></details>`;
+  }
+  if (model?.engineFamily === 'Milwaukee-Eight' && ![2017, 2018, 2019].includes(Number(model.year))) {
+    const entries = state.specs.verified.map(spec => `<div class="spec-item"><span>${escapeHtml(spec.label)} · ${escapeHtml(spec.scope)}</span>${specificationEntryMarkup({ ...spec, condition: spec.scope, reference: spec.scope })}</div>`).join('');
+    return `<details class="task-details checklist-reference"><summary>General maintenance references · Milwaukee-Eight</summary><div class="spec-list">${entries}</div><p>${escapeHtml(state.specs.torqueNotice)}</p></details>`;
+  }
+  return '';
 }
 
 function formatDistance(value, unit) {
@@ -201,7 +222,7 @@ function checklistItemMarkup(task) {
     task.severeUse ? 'More frequently under severe riding conditions' : '',
     timing ? `${repeat}${timing}` : ''
   ].filter(Boolean).join(' · ');
-  return `<div class="check-item"><input id="check-${escapeHtml(task.id)}" type="checkbox" data-task-id="${escapeHtml(task.id)}" ${checked ? 'checked' : ''}><span><label for="check-${escapeHtml(task.id)}"><strong>${escapeHtml(task.label)}</strong></label><small>${escapeHtml(notes || task.action)}</small>${procedureLinkMarkup(task)}${taskDetails(task)}</span><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
+  return `<div class="check-item"><input id="check-${escapeHtml(task.id)}" type="checkbox" data-task-id="${escapeHtml(task.id)}" ${checked ? 'checked' : ''}><div><label for="check-${escapeHtml(task.id)}"><strong>${escapeHtml(task.label)}</strong></label><small>${escapeHtml(notes || task.action)}</small>${procedureDetailsMarkup(task)}${taskDetails(task, true)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
 }
 
 function renderDashboard() {
@@ -236,6 +257,7 @@ function renderDashboard() {
     return;
   }
   const { previous, next: target } = serviceIntervals(state.profile.odometer, state.schedule);
+  const reference = checklistReferenceMarkup();
   const specific = state.schedule !== state.baseline;
   const scheduleKey = specific ? `${state.schedule.id}:${state.profile.year}:${state.profile.modelCode}:${state.profile.family}:${state.profile.scheduleVariant || ''}` : state.schedule.id;
   const scheduleChanged = state.checklist && state.checklist.scheduleKey !== scheduleKey && (state.checklist.scheduleKey || specific);
@@ -265,7 +287,7 @@ function renderDashboard() {
     $('#current-interval-title').textContent = 'No verified later interval';
     const tasks = checklistTasksForInterval(state.schedule, null, scheduleProfile(), fromKm(state.profile.odometer, 'mi'));
     $('#reset-checklist').disabled = tasks.length === 0;
-    $('#current-checklist').innerHTML = `<div class="notice">Later service intervals have not been verified. Consult the official manual.</div>${tasks.map(checklistItemMarkup).join('')}`;
+    $('#current-checklist').innerHTML = `${reference}<div class="notice">Later service intervals have not been verified. Consult the official manual.</div>${tasks.map(checklistItemMarkup).join('')}`;
     updateProgress();
     return;
   }
@@ -276,7 +298,7 @@ function renderDashboard() {
   $('#distance-left').textContent = `Approximately ${formatServiceDistance(Math.max(0, target - fromKm(state.profile.odometer, 'mi')))} remaining · ${formatServiceDistance(normalized)} checklist`;
   $('#current-interval-title').textContent = `${formatServiceDistance(target)} service`;
 
-  $('#current-checklist').innerHTML = tasks.map(checklistItemMarkup).join('');
+  $('#current-checklist').innerHTML = `${reference}${tasks.map(checklistItemMarkup).join('')}`;
   updateProgress();
 }
 
@@ -335,21 +357,7 @@ function renderSchedule(interval = state.selectedInterval) {
   $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
   $('#schedule-interval-title').textContent = !ready ? 'No verified schedule' : formatServiceDistance(state.selectedInterval);
   $('#schedule-count').textContent = `${intervalTasks.length} items`;
-  $('#schedule-list').innerHTML = `${ready && currentTaskIds.size ? '<div class="notice">Items already on the checkable Current checklist are omitted here so each task appears only once.</div>' : ''}${tasks.map(task => `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml([task.action, task.annual ? 'annually or at the specified interval, whichever comes first' : '', task.manualRequired ? 'official manual required' : ''].filter(Boolean).join(' · '))}</p>${procedureLinkMarkup(task)}${taskDetails(task)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`).join('')}`;
-}
-
-function renderProcedures() {
-  if (!profileReady() || state.profile?.engineFamily !== 'Milwaukee-Eight') {
-    $('#procedure-list').innerHTML = '<div class="notice">Procedures are not available for this model. Consult the exact service manual.</div>';
-    $('#spec-list').innerHTML = '';
-    $('#torque-notice').textContent = 'Specifications must be verified for the exact motorcycle.';
-    return;
-  }
-  $('#procedure-list').innerHTML = state.procedures.procedures.map(proc => `<article id="procedure-${escapeHtml(proc.id)}" class="procedure-card" data-risk="${proc.risk}"><button class="procedure-card-header" type="button" aria-expanded="false"><div><h3>${escapeHtml(proc.title)}</h3><p>${escapeHtml(proc.summary)}</p></div><span>＋</span></button><div class="procedure-card-body">${taskDetails(proc)}<p><strong>Prepare:</strong> ${proc.tools.map(escapeHtml).join(' · ')}</p><ol>${proc.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol><div class="procedure-warning"><strong>Warning:</strong> ${escapeHtml(proc.warning)}</div></div></article>`).join('');
-  $('#spec-list').innerHTML = state.profile.engineFamily !== 'Milwaukee-Eight' || [2017, 2018, 2019].includes(Number(state.profile.year))
-    ? '<div class="notice">Open a service action for model-specific information and missing specifications.</div>'
-    : state.specs.verified.map(spec => `<div class="spec-item"><span>${escapeHtml(spec.label)} · ${escapeHtml(spec.scope)}</span><strong>${escapeHtml(spec.value)}</strong></div>`).join('');
-  $('#torque-notice').textContent = state.specs.torqueNotice;
+  $('#schedule-list').innerHTML = `${ready && currentTaskIds.size ? '<div class="notice">Items already on the checkable Current checklist are omitted here so each task appears only once.</div>' : ''}${tasks.map(task => `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml([task.action, task.annual ? 'annually or at the specified interval, whichever comes first' : '', task.manualRequired ? 'official manual required' : ''].filter(Boolean).join(' · '))}</p>${procedureDetailsMarkup(task)}${taskDetails(task)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`).join('')}`;
 }
 
 function renderHistory() {
@@ -485,7 +493,6 @@ function renderAll() {
   renderGarage();
   renderDashboard();
   renderSchedule();
-  renderProcedures();
   renderHistory();
   renderSources();
 }
@@ -624,23 +631,6 @@ function bindEvents() {
     renderHistory();
   });
   $('#interval-chips').addEventListener('click', event => { if (event.target.dataset.miles) renderSchedule(event.target.dataset.miles); });
-  $('#main').addEventListener('click', event => {
-    const link = event.target.closest('.procedure-link');
-    if (!link) return;
-    const card = $(`#procedure-${link.dataset.procedureId}`, $('#procedure-list'));
-    if (!card) return toast('This procedure is not available for the selected motorcycle.');
-    $('.tab[data-view="procedures"]').click();
-    if (!card.classList.contains('open')) $('.procedure-card-header', card).click();
-    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  $('#procedure-list').addEventListener('click', event => {
-    const button = event.target.closest('.procedure-card-header');
-    if (!button) return;
-    const card = button.closest('.procedure-card');
-    const open = card.classList.toggle('open');
-    button.setAttribute('aria-expanded', String(open));
-    button.lastElementChild.textContent = open ? '−' : '＋';
-  });
   $('#export-backup').addEventListener('click', exportBackup);
   $('#import-backup').addEventListener('change', async event => { try { if (event.target.files[0]) await importBackup(event.target.files[0]); } catch (error) { toast(error.message); } finally { event.target.value = ''; } });
   $('#report-issue').addEventListener('click', reportIssue);
