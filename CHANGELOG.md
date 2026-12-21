@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.11 - 2026-12-21
+
+### Changed
+- Let riders choose the just-passed service interval or the upcoming interval early, and associate recorded service with the selected interval.
+
+## 0.1.10 - 2026-12-21
+
+### Changed
+- Keep each service interval's checklist available within 100 mi (about 161 km) before and after the scheduled mileage, and show that window in the dashboard.
+
 ## 0.1.9 - 2026-12-21
 
 ### Changed

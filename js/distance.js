@@ -1,4 +1,5 @@
 export const KM_PER_MILE = 1.609344;
+export const SERVICE_WINDOW_MILES = 100;
 
 export function toKm(value, unit) {
   return unit === 'mi' ? value * KM_PER_MILE : value;
@@ -9,12 +10,31 @@ export function fromKm(km, unit) {
 }
 
 export function serviceIntervals(odometerKm, schedule) {
-  const miles = fromKm(odometerKm, 'mi') + 1e-9;
+  const miles = fromKm(odometerKm, 'mi');
   const index = schedule.intervalsMiles.findIndex(interval => interval > miles);
-  if (index !== -1) return { previous: index ? schedule.intervalsMiles[index - 1] : null, next: schedule.intervalsMiles[index] };
-  if (schedule.coverage?.throughMiles !== undefined) return { previous: schedule.coverage.throughMiles, next: null };
-  const previous = schedule.repeatAfterMiles + Math.floor((miles - schedule.repeatAfterMiles) / schedule.repeatEveryMiles) * schedule.repeatEveryMiles;
-  return { previous, next: previous + schedule.repeatEveryMiles };
+  let previous;
+  let next;
+  if (index !== -1) {
+    previous = index ? schedule.intervalsMiles[index - 1] : null;
+    next = schedule.intervalsMiles[index];
+  } else if (schedule.coverage?.throughMiles !== undefined) {
+    previous = schedule.coverage.throughMiles;
+    next = null;
+  } else {
+    previous = schedule.repeatAfterMiles + Math.floor((miles - schedule.repeatAfterMiles) / schedule.repeatEveryMiles) * schedule.repeatEveryMiles;
+    next = previous + schedule.repeatEveryMiles;
+  }
+
+  const current = [previous, next].find(interval => interval !== null && Math.abs(miles - interval) <= SERVICE_WINDOW_MILES + 1e-9);
+  if (current === undefined) return { previous, next };
+
+  const currentIndex = schedule.intervalsMiles.indexOf(current);
+  const previousCurrent = currentIndex > 0
+    ? schedule.intervalsMiles[currentIndex - 1]
+    : currentIndex === -1 && schedule.repeatEveryMiles
+      ? current - schedule.repeatEveryMiles
+      : null;
+  return { previous: previousCurrent, next: current };
 }
 
 export function normalizeInterval(miles, schedule) {

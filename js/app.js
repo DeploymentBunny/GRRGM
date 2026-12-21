@@ -1,5 +1,5 @@
 import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecord, deleteMotorcycle, replaceAll, exportAll } from './db.js';
-import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist } from './distance.js';
+import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist, SERVICE_WINDOW_MILES } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile } from './schedules.js';
 import { modelsForYear, findModel, findCandidate, profileModel } from './models.js';
 import { specificationsForTask } from './specifications.js';
@@ -106,12 +106,97 @@ function checklistReferenceMarkup() {
   return '';
 }
 
+function serviceScheduleKey() {
+  const specific = state.schedule !== state.baseline;
+  return specific
+    ? `${state.schedule.id}:${state.profile.year}:${state.profile.modelCode}:${state.profile.family}:${state.profile.scheduleVariant || ''}`
+    : state.schedule.id;
+}
+
+function nextScheduledInterval(miles, schedule) {
+  const index = schedule.intervalsMiles.findIndex(interval => interval > miles);
+  if (index !== -1) return schedule.intervalsMiles[index];
+  if (schedule.coverage?.throughMiles !== undefined) return null;
+  return miles + schedule.repeatEveryMiles;
+}
+
+function latestCompletedServiceMiles(scheduleKey) {
+  const latest = state.history
+    .filter(entry => entry.serviceScheduleKey === scheduleKey && Number.isFinite(entry.serviceIntervalMiles))
+    .reduce((current, entry) => !current || entry.createdAt >= current.createdAt ? entry : current, null);
+  return latest?.serviceIntervalMiles ?? null;
+}
+
+function serviceChecklistOptions() {
+  const intervals = serviceIntervals(state.profile.odometer, state.schedule);
+  const currentMiles = fromKm(state.profile.odometer, 'mi');
+  const scheduleKey = serviceScheduleKey();
+  const completedMiles = latestCompletedServiceMiles(scheduleKey);
+  const target = completedMiles !== null && (intervals.next === null || completedMiles >= intervals.next)
+    ? nextScheduledInterval(completedMiles, state.schedule)
+    : intervals.next;
+  const missed = intervals.previous !== null &&
+    (completedMiles === null || completedMiles < intervals.previous) &&
+    currentMiles > intervals.previous + SERVICE_WINDOW_MILES + 1e-9 &&
+    (intervals.next === null || currentMiles < intervals.next - SERVICE_WINDOW_MILES - 1e-9) &&
+    checklistTasksForInterval(state.schedule, intervals.previous, scheduleProfile()).length
+    ? intervals.previous
+    : null;
+  const choices = missed === null ? [] : [missed, ...(target !== null ? [target] : [])];
+  const savedChoice = state.checklist?.scheduleKey === scheduleKey ? state.checklist.serviceChoiceMiles : null;
+  const selectedTarget = choices.length
+    ? choices.includes(savedChoice) ? savedChoice : missed
+    : target;
+  return { ...intervals, currentMiles, scheduleKey, target: selectedTarget, missed, choices };
+}
+
+function serviceChoiceMarkup(options) {
+  if (options.missed === null) return '';
+  const next = options.choices.find(miles => miles !== options.missed);
+  const missed = formatServiceDistance(options.missed);
+  const nextAction = next === undefined
+    ? '<p>No later service interval has been verified for this model. Consult the official manual.</p>'
+    : `<button class="button button-small ${options.target === next ? '' : 'button-ghost'}" type="button" data-service-target="${next}" aria-pressed="${options.target === next}">Use ${formatServiceDistance(next)} checklist early</button>`;
+  return `<div class="notice service-choice"><p>The ${missed} service window has passed. Choose whether to do that interval now or move to the next service early.</p><div class="panel-actions"><button class="button button-small ${options.target === options.missed ? '' : 'button-ghost'}" type="button" data-service-target="${options.missed}" aria-pressed="${options.target === options.missed}">Use missed ${missed} checklist</button>${nextAction}</div></div>`;
+}
+
+function retainedChecklistTasks(target) {
+  const retained = new Set(state.schedule.timeOrDistance
+    .filter(task => taskApplies(task, scheduleProfile()) && (!task.miles || task.whicheverFirst))
+    .map(task => task.id));
+  for (const task of annualTasksForProfile(state.schedule, scheduleProfile())) retained.add(task.id);
+  if (target !== null) {
+    for (const task of distanceTasksForInterval(state.schedule, target, scheduleProfile())) retained.add(task.id);
+  }
+  return state.checklist.checked.filter(id => retained.has(id));
+}
+
+async function chooseServiceChecklist(miles) {
+  const options = serviceChecklistOptions();
+  if (!options.choices.includes(miles) || !state.checklist) return;
+  state.checklist.targetMiles = miles;
+  state.checklist.serviceChoiceMiles = miles;
+  state.checklist.checked = retainedChecklistTasks(miles);
+  await putRecord('state', state.checklist);
+  renderDashboard();
+}
+
 function formatDistance(value, unit) {
-  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(value)} ${unit}`;
+  return `${formatDistanceValue(value)} ${unit}`;
+}
+
+function formatDistanceValue(value) {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(value);
 }
 
 function formatServiceDistance(miles) {
   return `${formatDistance(miles, 'mi')} (≈ ${formatDistance(Math.round(toKm(miles, 'mi')), 'km')})`;
+}
+
+function formatServiceWindow(miles) {
+  const start = miles - SERVICE_WINDOW_MILES;
+  const end = miles + SERVICE_WINDOW_MILES;
+  return `${formatDistanceValue(start)}–${formatDistanceValue(end)} mi (≈ ${formatDistanceValue(Math.round(toKm(start, 'mi')))}–${formatDistanceValue(Math.round(toKm(end, 'mi')))} km)`;
 }
 
 function inputDistance(km, unit) {
@@ -256,49 +341,56 @@ function renderDashboard() {
     updateProgress();
     return;
   }
-  const { previous, next: target } = serviceIntervals(state.profile.odometer, state.schedule);
+  const options = serviceChecklistOptions();
+  const { target } = options;
+  const serviceChoice = serviceChoiceMarkup(options);
   const reference = checklistReferenceMarkup();
   const specific = state.schedule !== state.baseline;
-  const scheduleKey = specific ? `${state.schedule.id}:${state.profile.year}:${state.profile.modelCode}:${state.profile.family}:${state.profile.scheduleVariant || ''}` : state.schedule.id;
+  const scheduleKey = options.scheduleKey;
   const scheduleChanged = state.checklist && state.checklist.scheduleKey !== scheduleKey && (state.checklist.scheduleKey || specific);
   if (!state.checklist || scheduleChanged) {
     state.checklist = { id: checklistId(state.profile), targetMiles: target, scheduleKey, checked: [] };
-  } else if (target !== null && state.checklist.targetMiles !== target) {
-    const timeTaskIds = new Set(state.schedule.timeOrDistance
-      .filter(task => taskApplies(task, scheduleProfile()) && (!task.miles || task.whicheverFirst))
-      .map(task => task.id));
-    for (const task of annualTasksForProfile(state.schedule, scheduleProfile())) timeTaskIds.add(task.id);
-    for (const task of distanceTasksForInterval(state.schedule, target, scheduleProfile())) timeTaskIds.add(task.id);
-    state.checklist = {
-      id: checklistId(state.profile),
-      targetMiles: target,
-      scheduleKey,
-      checked: state.checklist.checked.filter(id => timeTaskIds.has(id))
-    };
   } else {
-    state.checklist.id = checklistId(state.profile);
-    state.checklist.scheduleKey = scheduleKey;
+    const checked = state.checklist.targetMiles === target
+      ? state.checklist.checked
+      : retainedChecklistTasks(target);
+    state.checklist = { ...state.checklist, id: checklistId(state.profile), targetMiles: target, scheduleKey, checked };
   }
+  if (options.missed !== null) state.checklist.serviceChoiceMiles = target;
+  else delete state.checklist.serviceChoiceMiles;
   if (target === null) {
     $('#complete-service').disabled = true;
     $('#next-service-miles').textContent = 'Unavailable';
-    $('#previous-service').textContent = `Last verified interval: ${formatServiceDistance(previous)}`;
+    $('#previous-service').textContent = `Last verified interval: ${formatServiceDistance(options.previous)}`;
     $('#distance-left').textContent = 'Consult the exact model-year manual for later intervals.';
     $('#current-interval-title').textContent = 'No verified later interval';
     const tasks = checklistTasksForInterval(state.schedule, null, scheduleProfile(), fromKm(state.profile.odometer, 'mi'));
     $('#reset-checklist').disabled = tasks.length === 0;
-    $('#current-checklist').innerHTML = `${reference}<div class="notice">Later service intervals have not been verified. Consult the official manual.</div>${tasks.map(checklistItemMarkup).join('')}`;
+    $('#current-checklist').innerHTML = `${reference}${serviceChoice}<div class="notice">Later service intervals have not been verified. Consult the official manual.</div>${tasks.map(checklistItemMarkup).join('')}`;
     updateProgress();
     return;
   }
   const normalized = normalizeInterval(target, state.schedule);
+  const currentMiles = options.currentMiles;
   const tasks = checklistTasksForInterval(state.schedule, target, scheduleProfile());
+  if (options.next === null && options.missed !== null) {
+    const taskIds = new Set(tasks.map(task => task.id));
+    const laterTasks = checklistTasksForInterval(state.schedule, null, scheduleProfile(), currentMiles);
+    tasks.push(...laterTasks.filter(task => !taskIds.has(task.id)));
+  }
+  const previous = serviceIntervals(toKm(target, 'mi'), state.schedule).previous;
+  const withinServiceWindow = Math.abs(currentMiles - target) <= SERVICE_WINDOW_MILES + 1e-9;
+  const windowStatus = withinServiceWindow
+    ? 'Current mileage is within the window'
+    : currentMiles < target - SERVICE_WINDOW_MILES
+      ? `Opens in approximately ${formatServiceDistance(target - SERVICE_WINDOW_MILES - currentMiles)}`
+      : 'Current mileage is past this window';
   $('#next-service-miles').textContent = formatServiceDistance(target);
   $('#previous-service').textContent = previous === null ? 'Previous interval: none' : `Previous interval: ${formatServiceDistance(previous)}`;
-  $('#distance-left').textContent = `Approximately ${formatServiceDistance(Math.max(0, target - fromKm(state.profile.odometer, 'mi')))} remaining · ${formatServiceDistance(normalized)} checklist`;
+  $('#distance-left').textContent = `Service window: ${formatServiceWindow(target)} · ${windowStatus} · ${formatServiceDistance(normalized)} checklist`;
   $('#current-interval-title').textContent = `${formatServiceDistance(target)} service`;
 
-  $('#current-checklist').innerHTML = `${reference}${tasks.map(checklistItemMarkup).join('')}`;
+  $('#current-checklist').innerHTML = `${reference}${serviceChoice}${tasks.map(checklistItemMarkup).join('')}`;
   updateProgress();
 }
 
@@ -316,7 +408,7 @@ function renderSchedule(interval = state.selectedInterval) {
   state.selectedInterval = Number(interval);
   const ready = profileReady();
   $('#interval-chips').innerHTML = !ready ? '' : state.schedule.intervalsMiles.map(miles => `<button class="interval-chip ${miles === state.selectedInterval ? 'active' : ''}" data-miles="${miles}" role="listitem" type="button">${formatServiceDistance(miles)}</button>`).join('');
-  const currentTarget = ready ? serviceIntervals(state.profile.odometer, state.schedule).next : null;
+  const currentTarget = ready ? state.checklist?.targetMiles ?? serviceIntervals(state.profile.odometer, state.schedule).next : null;
   const currentTaskIds = new Set(checklistTasksForInterval(state.schedule, currentTarget, scheduleProfile(),
     fromKm(state.profile?.odometer, 'mi')).map(task => task.id));
   const intervalTasks = ready ? tasksForInterval(state.schedule, state.selectedInterval, scheduleProfile()) : [];
@@ -396,10 +488,13 @@ function openHistoryDialog(prefill = false) {
   if (!state.profile) return openBikeDialog();
   $('#history-date').value = new Date().toISOString().slice(0,10);
   const unit = profileUnit();
-  const next = serviceIntervals(state.profile.odometer, state.schedule).next;
+  const next = prefill
+    ? state.checklist?.targetMiles ?? serviceChecklistOptions().target
+    : null;
+  state.pendingService = prefill && next !== null ? { miles: next, scheduleKey: state.checklist?.scheduleKey || serviceScheduleKey() } : null;
   $('#history-unit-label').textContent = unit;
   $('#history-odometer').value = inputDistance(state.profile.odometer, unit);
-  $('#history-title-input').value = prefill && next !== null ? `${formatServiceDistance(next)} service` : '';
+  $('#history-title-input').value = next !== null ? `${formatServiceDistance(next)} service` : '';
   $('#history-notes').value = '';
   $('#history-dialog').showModal();
 }
@@ -441,7 +536,9 @@ async function importBackup(file) {
         !ids.has(entry.profileId === undefined ? 'primary' : entry.profileId) ||
         typeof entry.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
         typeof entry.title !== 'string' || (entry.notes !== undefined && typeof entry.notes !== 'string') ||
-        !Number.isFinite(Number(entry.km)) || Number(entry.km) < 0) throw new Error('A service history entry in the backup is invalid.');
+        !Number.isFinite(Number(entry.km)) || Number(entry.km) < 0 ||
+        (entry.serviceIntervalMiles !== undefined && (!Number.isFinite(Number(entry.serviceIntervalMiles)) || Number(entry.serviceIntervalMiles) <= 0)) ||
+        (entry.serviceScheduleKey !== undefined && typeof entry.serviceScheduleKey !== 'string')) throw new Error('A service history entry in the backup is invalid.');
     historyIds.add(entry.id);
   }
   const stateIds = new Set();
@@ -450,7 +547,8 @@ async function importBackup(file) {
         (item.id === 'active-profile' && !ids.has(item.profileId)) ||
         ((item.id === 'current' || item.id.startsWith('checklist:')) &&
          (!ids.has(item.id === 'current' ? 'primary' : item.id.slice('checklist:'.length)) ||
-          !Array.isArray(item.checked) || item.checked.some(id => typeof id !== 'string')))) throw new Error('A state record in the backup is invalid.');
+          !Array.isArray(item.checked) || item.checked.some(id => typeof id !== 'string') ||
+          (item.serviceChoiceMiles !== undefined && (!Number.isFinite(Number(item.serviceChoiceMiles)) || Number(item.serviceChoiceMiles) <= 0))))) throw new Error('A state record in the backup is invalid.');
     stateIds.add(item.id);
   }
   if (!confirm('Import will replace all local motorcycles, photos, history, and checklists. Continue?')) return;
@@ -605,20 +703,37 @@ function bindEvents() {
     toast('Profile saved locally.');
   });
   $('#current-checklist').addEventListener('change', saveChecklist);
+  $('#current-checklist').addEventListener('click', event => {
+    const button = event.target.closest('[data-service-target]');
+    if (button) chooseServiceChecklist(Number(button.dataset.serviceTarget)).catch(error => {
+      console.error(error);
+      toast(`Could not select service interval: ${error.message}`);
+    });
+  });
   $('#reset-checklist').addEventListener('click', async () => { if (!state.checklist || !profileReady()) return; state.checklist.checked = []; await putRecord('state', state.checklist); renderDashboard(); });
   $('#complete-service').addEventListener('click', () => openHistoryDialog(true));
   $('#add-history').addEventListener('click', () => openHistoryDialog(false));
   $('#history-form').addEventListener('submit', async event => {
     event.preventDefault();
-    if (event.submitter?.value === 'cancel') { $('#history-dialog').close(); return; }
+    if (event.submitter?.value === 'cancel') { state.pendingService = null; $('#history-dialog').close(); return; }
     const odometer = Number($('#history-odometer').value);
     const km = toKm(odometer, profileUnit());
     if (!Number.isFinite(km) || odometer < 0) return toast('Invalid odometer reading.');
-    const entry = { id:crypto.randomUUID(), profileId:state.profile.id, date:$('#history-date').value, km, title:$('#history-title-input').value.trim(), notes:$('#history-notes').value.trim(), createdAt:new Date().toISOString() };
+    const completedService = state.pendingService;
+    const entry = { id:crypto.randomUUID(), profileId:state.profile.id, date:$('#history-date').value, km, title:$('#history-title-input').value.trim(), notes:$('#history-notes').value.trim(), createdAt:new Date().toISOString(), ...(completedService ? { serviceIntervalMiles: completedService.miles, serviceScheduleKey: completedService.scheduleKey } : {}) };
     await putRecord('history', entry);
     state.history.push(entry);
+    state.pendingService = null;
     if (km > state.profile.odometer) { state.profile.odometer = km; await putRecord('profile', state.profile); }
-    if (state.checklist && profileReady() && serviceIntervals(state.profile.odometer, state.schedule).next !== null) { state.checklist.checked = []; await putRecord('state', state.checklist); }
+    if (state.checklist && profileReady() && completedService) {
+      state.checklist.checked = [];
+      state.checklist.targetMiles = serviceChecklistOptions().target;
+      delete state.checklist.serviceChoiceMiles;
+      await putRecord('state', state.checklist);
+    } else if (state.checklist && profileReady() && serviceIntervals(state.profile.odometer, state.schedule).next !== null) {
+      state.checklist.checked = [];
+      await putRecord('state', state.checklist);
+    }
     $('#history-dialog').close();
     renderAll();
     toast('Service entry saved locally.');
