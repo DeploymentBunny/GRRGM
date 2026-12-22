@@ -45,7 +45,7 @@ const profile = { ...model, id: 'primary', modelCode: model.code, model: `${mode
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(index, /id="time-tasks"/);
 assert.doesNotMatch(index, /id="time-distance-list"/);
-assert.match(index, /id="app-version" class="version">App v0\.1\.35</);
+assert.match(index, /id="app-version" class="version">App v0\.1\.37</);
 assert.match(index, /data-view="dashboard"[\s\S]*data-view="motorcycle"[\s\S]*data-view="schedule"/);
 assert.match(index, /id="view-motorcycle"[\s\S]*id="motorcycle-info"/);
 assert.doesNotMatch(index, /data-view="procedures"|id="view-procedures"/);
@@ -603,6 +603,15 @@ assert.match(informationCard('fuel'), /Low fuel warning[\s\S]*Approximately 1\.0
 assert.match(informationCard('spark-plugs'), /Spark plug type[\s\S]*Not yet verified for this model/);
 assert.match(informationCard('tires'), /Dunlop D408F 130\/60B19/);
 assert.match(hooks.taskDetails({ id: 'tires' }), /Dunlop D408F 130\/60B19/);
+assert.doesNotMatch(element('#motorcycle-info').innerHTML, /Limited model-specific information/);
+const limitedCvo = findModel(catalog, 2017, 'FLHXSE');
+hooks.state.profile = { ...limitedCvo, id: 'primary', modelCode: limitedCvo.code };
+hooks.renderMotorcycle();
+assert.match(element('#motorcycle-info').innerHTML, /Limited model-specific information/);
+assert.match(informationCard('spark-plugs'), /89–133 in-lb \(10–15 N·m\)/);
+assert.match(hooks.taskDetails({ id: 'tires' }), /Limited model-specific information/);
+hooks.state.profile = profile;
+hooks.renderMotorcycle();
 assert.doesNotMatch(element('#motorcycle-info').innerHTML, /Maximum engine torque/);
 for (const dataset of [specs2001, specs2012, specs2017, specs2018, specs2019, specs2020, specs2021, specs2022, specs2023, specs2024, specs2025, specs2026]) {
   for (const reviewed of catalog.models.filter(item => item.year === dataset.year)) {

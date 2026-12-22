@@ -80,7 +80,8 @@ function taskDetails(task) {
     const values = specificationFieldMarkup(field);
     return `<li><span>${escapeHtml(field.label)}:</span> ${values}</li>`;
   }).join('');
-  return `<details class="task-details"><summary>Model-specific service information</summary>${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
+  const coverageNotice = model.specificationCoverage === 'limited' ? '<p>Limited model-specific information: only selected manual excerpts have been reviewed.</p>' : '';
+  return `<details class="task-details"><summary>Model-specific service information</summary>${coverageNotice}${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
 }
 
 function specificationEntryMarkup(entry) {
@@ -170,7 +171,8 @@ function renderMotorcycle() {
   }
   const model = profileModel(state.catalog, state.profile);
   const data = modelSpecifications(model);
-  container.innerHTML = `<p>${escapeHtml(profileName(state.profile))}</p><p>Factory catalog information and model-specific manual references. Verify against the official manual before work.</p><div class="motorcycle-information-grid">${MOTORCYCLE_INFORMATION_GROUPS.map(group => motorcycleInformationGroupMarkup(group, data, model)).join('')}</div>`;
+  const coverageNotice = model?.specificationCoverage === 'limited' ? '<div class="notice">Limited model-specific information: only selected manual excerpts have been reviewed. Missing details remain unverified.</div>' : '';
+  container.innerHTML = `<p>${escapeHtml(profileName(state.profile))}</p><p>Factory catalog information and model-specific manual references. Verify against the official manual before work.</p>${coverageNotice}<div class="motorcycle-information-grid">${MOTORCYCLE_INFORMATION_GROUPS.map(group => motorcycleInformationGroupMarkup(group, data, model)).join('')}</div>`;
 }
 
 function serviceScheduleKey() {

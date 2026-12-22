@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.37 - 2026-12-22
+
+### Added
+- Add specifications from partial 2017 CVO Street Glide (FLHXSE) owner-manual excerpts and label the model's information as limited.
+
+## 0.1.36 - 2026-12-22
+
+### Added
+- Add model-specific owner-manual specifications for the 2017 CVO Limited (FLHTKSE), including service fluids, tires, brakes and spark plugs.
+- Repeat its coolant replacement every 30,000 miles and fuel-filter replacement every 100,000 miles, as specified by its manual.
+
 ## 0.1.35 - 2026-12-22
 
 ### Added

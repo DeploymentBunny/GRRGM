@@ -13,8 +13,14 @@ modeller, inte alla modeller som kan finnas för ett visst år.
 ## 2017
 
 ### CVO
-- [ ] CVO Limited (FLHTKSE)
-- [ ] CVO Street Glide (FLHXSE)
+- [ ] CVO Street Glide (FLHXSE) — begränsad information från manualutdrag finns; komplett manual saknas.
+  - [ ] Motorolja: avtappningsmoment och service vid kall väderlek.
+  - [ ] Primärhus: oljetyp, servicemängd och avtappningsmoment.
+  - [ ] Växellåda: oljetyp samt avtappnings- och påfyllningspluggens moment.
+  - [ ] Bromsbelägg: slitagegränser fram och bak.
+  - [ ] Tändstift: typ eller artikelnummer.
+  - [ ] Reglage: smörjmedel.
+  - [ ] Komplett manual med detaljerade serviceprocedurer. Serviceschemat finns från en separat Harley-Davidson-källa.
 
 ### Trike
 - [ ] Tri Glide Ultra (FLHTCUTG)

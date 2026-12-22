@@ -63,13 +63,56 @@ assert.match(fieldEntries(street, 'primary-lube', 'Service fill quantity')[0].co
 assert.match(fieldEntries(street, 'brakes', 'Front brake pad wear limit')[0].condition, /before reaching/i);
 assert.match(fieldEntries(models.find(item => item.code === 'FLHRC'), 'tires', 'Front tire pressure')[0].condition, /D402F.*laced/i);
 assert.match(fieldEntries(models.find(item => item.code === 'FLHRXS'), 'tires', 'Rear tire pressure')[0].condition, /180\/55B18/);
-for (const code of ['FLHTCUTG', 'FLHXSE']) {
+for (const code of ['FLHTCUTG']) {
   const other = models.find(item => item.code === code);
   assert.equal(fieldEntries(other, 'engine-oil', 'Service fill quantity').length, 0, `${code} must not inherit Touring data`);
   assert.equal(fieldEntries(other, 'engine-oil', 'Drain plug torque').length, 0, `${code} must not inherit Touring torque`);
   assert.equal(fieldEntries(other, 'transmission-lube', 'Filler plug/dipstick torque').length, 0);
   assert.ok(specificationsForTask(data, other, 'spark-plugs').fields.every(field => field.entries.length === 0));
 }
+const cvo2017 = models.find(model => model.code === 'FLHTKSE');
+const cvoSource = 'hd-2017-flhtkse-owner';
+for (const [task, field] of [
+  ['engine-oil', 'Service fill quantity'], ['engine-oil', 'Drain plug torque'],
+  ['primary-lube', 'Service fill quantity'], ['primary-lube', 'Drain plug torque'],
+  ['transmission-lube', 'Service fill quantity'], ['transmission-lube', 'Drain plug torque'],
+  ['transmission-lube', 'Filler plug/dipstick torque'], ['spark-plugs', 'Spark plug torque'],
+  ['brakes', 'Front brake pad wear limit'], ['brakes', 'Rear brake pad wear limit'],
+  ['coolant', 'Cooling system capacity'], ['cvo-fuel-door', 'Lubricant']
+]) {
+  const entries = fieldEntries(cvo2017, task, field);
+  assert.equal(entries.length, 1, `FLHTKSE: ${task} ${field}`);
+  assert.equal(entries[0].sourceId, cvoSource);
+}
+for (const position of ['Front', 'Rear']) {
+  const [pressure] = fieldEntries(cvo2017, 'tires', `${position} tire pressure`);
+  const [tire] = fieldEntries(cvo2017, 'tires', `${position} tire size`);
+  assert.equal(pressure.sourceId, cvoSource);
+  assert.ok(pressure.condition.includes(tire.value));
+}
+assert.equal(fieldEntries(cvo2017, 'spark-plugs', 'Spark plug type').length, 0);
+assert.ok(data.overview.filter(entry => entry.modelCodes.includes('FLHTKSE')).every(entry => entry.sourceId === cvoSource));
+assert.ok([...data.entries, ...data.overview].filter(entry => entry.sourceId === cvoSource).every(entry => entry.modelCodes.join(',') === 'FLHTKSE'));
+const streetCvo2017 = models.find(model => model.code === 'FLHXSE');
+assert.equal(streetCvo2017.specificationCoverage, 'limited');
+assert.equal(fieldEntries(streetCvo2017, 'spark-plugs', 'Spark plug torque')[0].value, '89–133 in-lb (10–15 N·m)');
+assert.equal(fieldEntries(streetCvo2017, 'spark-plugs', 'Spark plug type').length, 0);
+assert.equal(fieldEntries(streetCvo2017, 'engine-oil', 'Service fill quantity')[0].value, '4.5 L (4.75 US qt), including filter');
+assert.equal(fieldEntries(streetCvo2017, 'engine-oil', 'Oil type and grade').length, 3);
+assert.equal(fieldEntries(streetCvo2017, 'engine-oil', 'Oil type and grade')[0].sourceId, 'hd-2017-flhxse-oil');
+assert.equal(fieldEntries(streetCvo2017, 'engine-oil', 'Drain plug torque').length, 0);
+assert.equal(fieldEntries(streetCvo2017, 'primary-lube', 'Service fill quantity').length, 0);
+assert.match(fieldEntries(streetCvo2017, 'primary-lube', 'Dry fill quantity')[0].condition, /Dry fill only/);
+assert.equal(fieldEntries(streetCvo2017, 'tires', 'Rear tire size')[0].value, 'Dunlop D407 180/55B18 M/C 80H');
+assert.equal(fieldEntries(streetCvo2017, 'brakes', 'Front brake pad wear limit').length, 0);
+assert.equal(fieldEntries(streetCvo2017, 'transmission-lube', 'Filler plug/dipstick torque').length, 0);
+for (const position of ['Front', 'Rear']) {
+  const [pressure] = fieldEntries(streetCvo2017, 'tires', `${position} tire pressure`);
+  const [tire] = fieldEntries(streetCvo2017, 'tires', `${position} tire size`);
+  assert.ok(pressure.condition.includes(tire.value));
+  assert.match(pressure.condition, /Cold at 20 °C/);
+}
+assert.ok([...data.entries, ...data.overview].filter(entry => entry.sourceId.startsWith('hd-2017-flhxse-')).every(entry => entry.modelCodes.join(',') === 'FLHXSE'));
 const covered2018 = ['FLHR', 'FLHXS', 'FLHTCU', 'FLTRXS', 'FLHRC', 'FLHRXS', 'FLHX', 'FLHTK ANV', 'FLHTK', 'FLTRU', 'FLHX ANV', 'FLTRX', 'FLHXS ANX', 'FLHTKL'];
 const fields2018 = (model, task, field) => specificationsForTask(data2018, model, task).fields.find(item => item.label === field).entries;
 for (const code of covered2018) {

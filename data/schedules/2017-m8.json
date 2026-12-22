@@ -58,8 +58,8 @@
     {"id":"trike-brake-fluid","label":"Flush brake and clutch systems and replace DOT 4 fluids","months":24,"families":["Trike"],"risk":"advanced","dealerRecommended":true},
     {"id":"spark-plugs","label":"Replace spark plugs","months":24,"miles":30000,"whicheverFirst":true,"risk":"intermediate"},
     {"id":"forks","label":"Disassemble, inspect and rebuild front forks; replace fork oil","miles":50000,"excludedModelCodes":["FLHXS","FLHR","FLHRXS","FLHRC","FLHTCU","FLHTK","FLHTKL","FLHX","FLTRX","FLTRXS","FLTRU"],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
-    {"id":"fuel-filter","label":"Replace fuel filter","miles":100000,"repeatDistanceModelCodes":["FLHXS","FLHR","FLHRXS","FLHRC","FLHTCU","FLHTK","FLHTKL","FLHX","FLTRX","FLTRXS","FLTRU"],"risk":"advanced","dealerRecommended":true,"severeUse":true},
-    {"id":"coolant","label":"Replace coolant if equipped","miles":30000,"families":["Touring","CVO Touring","Trike"],"excludedModelCodes":["FLHXS","FLHR","FLHRXS","FLHTCU","FLHX","FLTRX","FLTRXS"],"repeatDistanceModelCodes":["FLHRC","FLHTK","FLHTKL","FLTRU"],"risk":"advanced","dealerRecommended":true},
+    {"id":"fuel-filter","label":"Replace fuel filter","miles":100000,"repeatDistanceModelCodes":["FLHXS","FLHR","FLHRXS","FLHRC","FLHTCU","FLHTK","FLHTKL","FLHX","FLTRX","FLTRXS","FLTRU","FLHTKSE"],"risk":"advanced","dealerRecommended":true,"severeUse":true},
+    {"id":"coolant","label":"Replace coolant if equipped","miles":30000,"families":["Touring","CVO Touring","Trike"],"excludedModelCodes":["FLHXS","FLHR","FLHRXS","FLHTCU","FLHX","FLTRX","FLTRXS"],"repeatDistanceModelCodes":["FLHRC","FLHTK","FLHTKL","FLTRU","FLHTKSE"],"risk":"advanced","dealerRecommended":true},
     {"id":"rear-isolators","label":"Inspect rear sprocket isolators for wear at each rear tire change","condition":"At each rear tire change","families":["Touring","CVO Touring"],"risk":"advanced"},
     {"id":"damper-rebuild","label":"Replace or rebuild hydraulic steering damper","miles":50000,"families":["Trike"],"risk":"advanced","dealerRecommended":true}
   ],

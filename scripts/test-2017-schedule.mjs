@@ -53,9 +53,15 @@ for (const code of touringCodes) {
 for (const model of catalog.models.filter(item => item.year === 2017 && ['Trike', 'CVO Touring'].includes(item.family))) {
   for (const miles of [45000, 50000, 55000, 200000]) {
     const tasks = checklistIds(model, miles);
-    if (miles === 200000) assert.ok(!tasks.includes('fuel-filter'));
+    if (miles === 200000) assert.equal(tasks.includes('fuel-filter'), model.code === 'FLHTKSE');
     if ([45000, 50000, 55000].includes(miles)) assert.ok(tasks.includes('forks'));
   }
+  const cvoLimited = catalog.models.find(model => model.year === 2017 && model.code === 'FLHTKSE');
+  for (const miles of [30000, 60000, 90000]) {
+    assert.ok(distanceTasksForInterval(schedule, miles, cvoLimited).some(task => task.id === 'coolant'));
+    assert.ok(checklistIds(cvoLimited, miles).includes('coolant'));
+  }
+  assert.ok(checklistIds(cvoLimited, 200000).includes('fuel-filter'));
 }
 
 assert.equal(selectSchedule(bike('Touring'), baseline, schedule, schedule2018), schedule);
