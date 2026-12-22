@@ -2,7 +2,7 @@ import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecor
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist, SERVICE_WINDOW_MILES } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, taskIsAnnual, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile } from './schedules.js';
 import { modelsForYear, findModel, findCandidate, profileModel } from './models.js';
-import { specificationsForTask } from './specifications.js';
+import { MOTORCYCLE_INFORMATION_GROUPS, specificationsForTask } from './specifications.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -79,12 +79,18 @@ function specificationEntryMarkup(entry) {
   return `<div><strong>${escapeHtml(entry.value)}</strong>${entry.condition ? ` · ${escapeHtml(entry.condition)}` : ''}<small>${reference} · ${escapeHtml(entry.reference)} · reviewed ${escapeHtml(source.reviewed)}</small></div>`;
 }
 
-function specificationOverviewMarkup(data, model) {
-  const entries = [
-    ...(data.overview || []),
-    ...data.entries.map(entry => ({ ...entry, label: entry.field }))
-  ].filter(entry => entry.modelCodes.includes(model.code));
-  return entries.map(entry => `<div class="spec-item"><span>${escapeHtml(entry.label)}</span>${specificationEntryMarkup(entry)}</div>`).join('');
+function motorcycleInformationGroupMarkup(group, data, model) {
+  const entries = data && model ? [
+    ...(data.overview || []).filter(entry => group.overviewLabels.includes(entry.label)),
+    ...data.entries.filter(entry => group.topicIds.includes(entry.topicId)).map(entry => ({ ...entry, label: entry.field }))
+  ].filter(entry => entry.modelCodes.includes(model.code)) : [];
+  const content = entries.length
+    ? `<div class="spec-list">${entries.map(entry => `<div class="spec-item"><span>${escapeHtml(entry.label)}</span>${specificationEntryMarkup(entry)}</div>`).join('')}</div>`
+    : '<p>Not available in this overview yet. Check the checklist and the official manual.</p>';
+  const notices = entries.length
+    ? data.topics.filter(topic => group.topicIds.includes(topic.id) && entries.some(entry => entry.topicId === topic.id)).map(topic => `<p>${escapeHtml(topic.notice)}</p>`).join('')
+    : '';
+  return `<section class="panel motorcycle-topic" data-information-group="${group.id}"><h3>${escapeHtml(group.label)}</h3>${content}${notices}</section>`;
 }
 
 function procedureDetailsMarkup(task) {
@@ -111,11 +117,7 @@ function renderMotorcycle() {
   }
   const model = profileModel(state.catalog, state.profile);
   const data = model?.year === 2001 ? state.specs2001 : model?.year === 2012 ? state.specs2012 : null;
-  if (!data) {
-    container.innerHTML = '<div class="notice">A motorcycle overview has not yet been verified for this model. Available service specifications remain in the checklist.</div>';
-    return;
-  }
-  container.innerHTML = `<section class="panel"><h3>${escapeHtml(model.year)} ${escapeHtml(model.name)} (${escapeHtml(model.code)})</h3><p>Manual reference specifications. Verify against the official manual before work.</p><div class="spec-list">${specificationOverviewMarkup(data, model)}</div></section>`;
+  container.innerHTML = `<p>${escapeHtml(profileName(state.profile))}</p><p>Manual reference specifications. Verify against the official manual before work.</p><div class="motorcycle-information-grid">${MOTORCYCLE_INFORMATION_GROUPS.map(group => motorcycleInformationGroupMarkup(group, data, model)).join('')}</div>`;
 }
 
 function serviceScheduleKey() {

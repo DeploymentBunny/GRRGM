@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.29 - 2026-12-22
+
+### Changed
+- Give every selected motorcycle the same subject cards in Motorcycle Information, grouping the existing 2001 and 2012 overview data by topic.
+
 ## 0.1.28 - 2026-12-22
 
 ### Changed

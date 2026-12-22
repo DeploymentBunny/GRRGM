@@ -1,3 +1,17 @@
+export const MOTORCYCLE_INFORMATION_GROUPS = [
+  { id: 'engine', label: 'Engine', overviewLabels: ['Engine configuration', 'Engine displacement', 'Bore × stroke', 'Compression ratio', 'Maximum engine torque'], topicIds: [] },
+  { id: 'fuel', label: 'Fuel', overviewLabels: ['Fuel tank capacity', 'Fuel reserve'], topicIds: [] },
+  { id: 'dimensions-weight', label: 'Dimensions and Weight', overviewLabels: ['Dry weight', 'GVWR', 'Front GAWR', 'Rear GAWR', 'Wheelbase', 'Overall length', 'Overall width', 'Overall height', 'Ground clearance', 'Seat height'], topicIds: [] },
+  { id: 'tires', label: 'Tires', overviewLabels: [], topicIds: ['tires', 'front-tire-pressure', 'rear-tire-pressure'] },
+  { id: 'engine-oil', label: 'Engine Oil', overviewLabels: [], topicIds: ['engine-oil'] },
+  { id: 'primary', label: 'Primary Chaincase', overviewLabels: [], topicIds: ['primary-lube', 'primary-lubricant'] },
+  { id: 'transmission', label: 'Transmission', overviewLabels: [], topicIds: ['transmission-lube', 'transmission-lubricant'] },
+  { id: 'spark-plugs', label: 'Spark Plugs', overviewLabels: [], topicIds: ['spark-plugs'] },
+  { id: 'brakes', label: 'Brakes', overviewLabels: [], topicIds: ['brakes'] },
+  { id: 'coolant', label: 'Coolant', overviewLabels: [], topicIds: ['engine-coolant'] },
+  { id: 'controls', label: 'Controls', overviewLabels: [], topicIds: ['controls'] }
+];
+
 export function specificationsForTask(data, model, taskId) {
   const isReviewed2012Model = model?.year === 2012 &&
     model.engineFamily === 'Twin Cam' && model.code === 'FLHTCUSE7';

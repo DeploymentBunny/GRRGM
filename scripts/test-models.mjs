@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, isExcludedSpecialModel } from '../js/models.js';
 import { selectSchedule, scheduleReady, taskApplies, taskIsAnnual, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, distanceTasksForOdometer, annualTasksForProfile } from '../js/schedules.js';
-import { specificationsForTask } from '../js/specifications.js';
+import { MOTORCYCLE_INFORMATION_GROUPS, specificationsForTask } from '../js/specifications.js';
 import { fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist, SERVICE_WINDOW_MILES } from '../js/distance.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
@@ -42,7 +42,7 @@ const profile = { ...model, id: 'primary', modelCode: model.code, model: `${mode
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(index, /id="time-tasks"/);
 assert.doesNotMatch(index, /id="time-distance-list"/);
-assert.match(index, /id="app-version" class="version">App v0\.1\.28</);
+assert.match(index, /id="app-version" class="version">App v0\.1\.29</);
 assert.match(index, /data-view="dashboard"[\s\S]*data-view="motorcycle"[\s\S]*data-view="schedule"/);
 assert.match(index, /id="view-motorcycle"[\s\S]*id="motorcycle-info"/);
 assert.doesNotMatch(index, /data-view="procedures"|id="view-procedures"/);
@@ -521,7 +521,7 @@ class TestFileReader {
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, sourceData, baseline, schedule, schedule2001, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs, specs2001, specs2017, specs2018, specs2019, specs2020, specs2021, specs2022, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, taskIsAnnual, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist, SERVICE_WINDOW_MILES,
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, sourceData, baseline, schedule, schedule2001, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs, specs2001, specs2017, specs2018, specs2019, specs2020, specs2021, specs2022, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, taskIsAnnual, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile, MOTORCYCLE_INFORMATION_GROUPS, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist, SERVICE_WINDOW_MILES,
   getRecord: async (store, id) => {
     if (failChecklistRead && store === 'state' && id === 'current') throw new Error('Simulated read failure');
     return stores[store].get(id);
@@ -585,8 +585,17 @@ hooks.renderMotorcycle();
 assert.match(element('#motorcycle-info').innerHTML, /Add a motorcycle/);
 hooks.state.profile = profile;
 hooks.renderMotorcycle();
-assert.match(element('#motorcycle-info').innerHTML, /overview has not yet been verified/);
+const informationCard = id => element('#motorcycle-info').innerHTML.match(new RegExp(`<section class="panel motorcycle-topic" data-information-group="${id}">[\\s\\S]*?</section>`))?.[0] || '';
+const informationCardIds = () => [...element('#motorcycle-info').innerHTML.matchAll(/data-information-group="([^"]+)"/g)].map(match => match[1]);
+const expectedInformationCardIds = ['engine', 'fuel', 'dimensions-weight', 'tires', 'engine-oil', 'primary', 'transmission', 'spark-plugs', 'brakes', 'coolant', 'controls'];
+assert.deepEqual(informationCardIds(), expectedInformationCardIds);
+assert.ok(informationCard('engine').includes('Not available in this overview yet'));
+assert.ok(informationCard('spark-plugs').includes('Not available in this overview yet'));
 assert.doesNotMatch(element('#motorcycle-info').innerHTML, /Maximum engine torque/);
+hooks.state.profile = { ...profile, year: 2016, modelCode: '', model: 'Unlisted' };
+hooks.renderMotorcycle();
+assert.deepEqual(informationCardIds(), expectedInformationCardIds);
+assert.match(informationCard('engine'), /Not available in this overview yet/);
 Object.assign(hooks.state.sources.sources.find(item => item.id === 'hd-2001-sportster-owner'), { title: '2001 XLH Models Owner manual', reviewed: '2026-12-21' });
 Object.assign(hooks.state.sources.sources.find(item => item.id === 'hd-2023-touring-owner'), { title: '2023 Touring owner manual', reviewed: '2026-12-13' });
 const roadKing2022 = findModel(catalog, 2022, 'FLHR');
@@ -1077,9 +1086,13 @@ hooks.state.history = [];
 hooks.state.checklist = null;
 hooks.renderDashboard();
 hooks.renderMotorcycle();
+assert.deepEqual(informationCardIds(), expectedInformationCardIds);
 assert.match(element('#motorcycle-info').innerHTML, /2012 Ultra Classic CVO/);
-assert.match(element('#motorcycle-info').innerHTML, /Twin Cam 110/);
-assert.match(element('#motorcycle-info').innerHTML, /Dunlop D408F 130\/80B17/);
+assert.match(informationCard('engine'), /Twin Cam 110/);
+assert.match(informationCard('tires'), /Dunlop D408F 130\/80B17/);
+assert.match(informationCard('spark-plugs'), /12-18 ft-lb \(16\.3-24\.4 N·m\)/);
+assert.doesNotMatch(informationCard('tires'), /Spark plug torque/);
+assert.equal((element('#motorcycle-info').innerHTML.match(/class="spec-item"/g) || []).length, specs2012.overview.length + specs2012.entries.length);
 assert.match(element('#motorcycle-info').innerHTML, /2012.*Owner/i);
 assert.doesNotMatch(element('#current-checklist').innerHTML, /Manual reference specifications · 2012/);
 hooks.renderSchedule();
@@ -1095,6 +1108,15 @@ assert.equal(hooks.profileReady(), true);
 assert.match(hooks.taskDetails({ id: 'engine-oil' }), /3\.0 qt \(2\.84 L\), with filter/);
 hooks.renderDashboard();
 hooks.renderMotorcycle();
+assert.deepEqual(informationCardIds(), expectedInformationCardIds);
+assert.match(informationCard('engine'), /Maximum engine torque/);
+assert.match(informationCard('fuel'), /Fuel tank capacity/);
+assert.match(informationCard('dimensions-weight'), /Wheelbase/);
+assert.match(informationCard('engine-oil'), /Recommended engine oil/);
+assert.match(informationCard('spark-plugs'), /HD-6R12/);
+assert.match(informationCard('spark-plugs'), /Spark plug gap/);
+assert.doesNotMatch(informationCard('spark-plugs'), /Recommended engine oil/);
+assert.equal((element('#motorcycle-info').innerHTML.match(/class="spec-item"/g) || []).length, specs2001.overview.length + specs2001.entries.length);
 assert.match(element('#current-checklist').innerHTML, /<details class="task-details"><summary>Model-specific service information/);
 assert.doesNotMatch(element('#current-checklist').innerHTML, /<details class="task-details" open>/);
 assert.match(element('#current-checklist').innerHTML, /3\.0 qt \(2\.84 L\), with filter/);

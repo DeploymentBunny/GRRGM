@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isExcludedSpecialModel } from '../js/models.js';
+import { MOTORCYCLE_INFORMATION_GROUPS } from '../js/specifications.js';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
 const catalog = await read('data/catalog.json');
@@ -266,6 +267,7 @@ for (const entry of data.entries) {
   const topic = data.topics.find(item => item.id === entry.topicId);
   const source = sources.sources.find(item => item.id === entry.sourceId);
   assert(topic && topic.fields.includes(entry.field), 'Unknown specification field.');
+  assert(MOTORCYCLE_INFORMATION_GROUPS.filter(group => group.topicIds.includes(entry.topicId)).length === 1, 'Specification topic must map to exactly one motorcycle information group.');
   if (entry.field.toLowerCase().includes('torque')) {
     const allowed = (entry.field === 'Drain plug torque' && ['engine-oil', 'primary-lube', 'transmission-lube'].includes(entry.topicId)) ||
       (entry.field === 'Filler plug/dipstick torque' && entry.topicId === 'transmission-lube') ||
@@ -291,6 +293,7 @@ if (data.overview !== undefined) {
   for (const entry of data.overview) {
     const source = sources.sources.find(item => item.id === entry.sourceId);
     assert(typeof entry.label === 'string' && entry.label.trim() && typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Model overview requires a label, value and source location.');
+    assert(MOTORCYCLE_INFORMATION_GROUPS.filter(group => group.overviewLabels.includes(entry.label)).length === 1, 'Overview field must map to exactly one motorcycle information group.');
     assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Model overview requires a reviewed primary source.');
     assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Model overview requires distinct model codes.');
     for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code &&
