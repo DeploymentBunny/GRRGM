@@ -2,6 +2,19 @@
   "schemaVersion": 1,
   "year": 2025,
   "excludedTaskIds": ["front-forks"],
+  "overview": [
+    {"label":"Fuel tank capacity","value":"6.0 US gal (22.7 L)","modelCodes":["FLHX","FLHXU","FLTRX"],"sourceId":"hd-2025-touring-owner","reference":"Table 13, Capacities"},
+    {"label":"Low fuel warning","value":"Approximately 1.0 US gal (3.8 L) remaining","modelCodes":["FLHX","FLHXU","FLTRX"],"sourceId":"hd-2025-touring-owner","reference":"Table 13, Capacities"},
+    {"label":"Running weight","value":"811 lb (368 kg)","condition":"As delivered with fluids and approximately 90% fuel.","modelCodes":["FLHX"],"sourceId":"hd-2025-touring-owner","reference":"Table 11, Weights"},
+    {"label":"Running weight","value":"866 lb (393 kg)","condition":"As delivered with fluids and approximately 90% fuel.","modelCodes":["FLHXU"],"sourceId":"hd-2025-touring-owner","reference":"Table 11, Weights"},
+    {"label":"Running weight","value":"838 lb (380 kg)","condition":"As delivered with fluids and approximately 90% fuel.","modelCodes":["FLTRX"],"sourceId":"hd-2025-touring-owner","reference":"Table 11, Weights"},
+    {"label":"Maximum additional weight","value":"549 lb (249 kg)","condition":"Total rider, passenger, cargo, riding gear and accessories.","modelCodes":["FLHX"],"sourceId":"hd-2025-touring-owner","reference":"Table 11, Weights"},
+    {"label":"Maximum additional weight","value":"494 lb (224 kg)","condition":"Total rider, passenger, cargo, riding gear and accessories.","modelCodes":["FLHXU"],"sourceId":"hd-2025-touring-owner","reference":"Table 11, Weights"},
+    {"label":"Maximum additional weight","value":"522 lb (237 kg)","condition":"Total rider, passenger, cargo, riding gear and accessories.","modelCodes":["FLTRX"],"sourceId":"hd-2025-touring-owner","reference":"Table 11, Weights"},
+    {"label":"Seat height","value":"26.1 in (664 mm)","condition":"With an 81.6 kg (180 lb) rider.","modelCodes":["FLHX"],"sourceId":"hd-2025-touring-owner","reference":"Table 12, Dimensions"},
+    {"label":"Seat height","value":"26.9 in (683 mm)","condition":"With an 81.6 kg (180 lb) rider.","modelCodes":["FLHXU"],"sourceId":"hd-2025-touring-owner","reference":"Table 12, Dimensions"},
+    {"label":"Seat height","value":"25.9 in (658 mm)","condition":"With an 81.6 kg (180 lb) rider.","modelCodes":["FLTRX"],"sourceId":"hd-2025-touring-owner","reference":"Table 12, Dimensions"}
+  ],
   "topics": [
     {"id":"front-tire-pressure","taskIds":["front-tire-pressure"],"fields":["Front tire pressure","Specified front tire"],"notice":"Check pressures when cold. Use the manual's temperature adjustments and confirm the fitted tire and load."},
     {"id":"rear-tire-pressure","taskIds":["rear-tire-pressure"],"fields":["Rear tire pressure","Specified rear tire"],"notice":"Check pressures when cold. Use the manual's temperature adjustments and confirm the fitted tire and load."},

@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "year": 2019,
   "excludedTaskIds": ["forks"],
+  "overview": [
+    {"label":"Fuel tank capacity","value":"6.0 US gal (22.7 L)","modelCodes":["FLHR","FLHRC","FLHRXS","FLHT","FLHTCU","FLHTK","FLHTKL","FLHX","FLHXS","FLTRU","FLTRX","FLTRXS"],"sourceId":"hd-2019-touring-owner","reference":"Table 11, Capacities"},
+    {"label":"Low fuel warning","value":"Approximately 1.0 US gal (3.8 L) remaining","modelCodes":["FLHR","FLHRC","FLHRXS","FLHT","FLHTCU","FLHTK","FLHTKL","FLHX","FLHXS","FLTRU","FLTRX","FLTRXS"],"sourceId":"hd-2019-touring-owner","reference":"Table 11, Capacities"}
+  ],
   "topics": [
     {"id":"engine-oil","taskIds":["engine-oil"],"fields":["Oil type and grade","Cold-weather service","Service fill quantity","Drain plug torque"],"notice":"Confirm the filling and level-check procedure for the exact motorcycle."},
     {"id":"primary-lube","taskIds":["primary-lube"],"fields":["Lubricant type","Service fill quantity","Drain plug torque"],"notice":"Confirm the motorcycle position and level-check procedure in the manual."},

@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.1.35 - 2026-12-22
+
+### Added
+- Add four 2027 CVO model presets, initial model-specific specifications and separate model-scoped maintenance checklists from their owner's manuals.
+- Distinguish rotating drain plugs and model-specific brake wear limits; show torque only where each CVO manual specifies it.
+
+## 0.1.34 - 2026-12-22
+
+### Added
+- Add all seven 2027 Touring models from the supplied owner's manual, with model-specific information and service values in the relevant checklist tasks.
+- Use the manual's Touring service schedule and repeat it after 50,000 miles; preserve the separate 15,000-mile spoke-check cadence.
+
+## 0.1.33 - 2026-12-22
+
+### Added
+- Add the 2027 Road Glide (FLTRX) service checklist from the supplied PDF through 50,000 miles, with annual and conditional services and source references.
+- Show unverified model-specific fields without copying specifications or equipment from other years.
+
+## 0.1.32 - 2026-12-22
+
+### Fixed
+- Clarify that the 2001 XL1200C owner's manual tire pressures apply only to Dunlop Harley-Davidson tires.
+
+## 0.1.31 - 2026-12-22
+
+### Changed
+- Add manual-scoped fuel information for reviewed Touring models, additional 2012 and 2026 service specifications, and source-cited weight and seat-height conditions for 2025 and 2026 Touring models.
+- Show the 2001 Sportster's primary and transmission lubricant change as one shared task, with seasonal and monthly guidance and an explicit warning about conflicting manual capacities. Earlier separate checklist marks do not complete the new combined task.
+
+### Fixed
+- Correct the 2001 XL1200C's dry-weight label and 2012 CVO tire table references.
+- Validate 2024 overview entries against the correct manual's models and prevent duplicate overview fields.
+
+## 0.1.30 - 2026-12-22
+
+### Changed
+- Connect existing model-scoped manual specifications and factory catalog information to the Motorcycle topic cards, retaining conditions and source references.
+- Show declared but unverified service fields in both the topic cards and their matching checklist actions, including topics without any verified values.
+
 ## 0.1.29 - 2026-12-22
 
 ### Changed

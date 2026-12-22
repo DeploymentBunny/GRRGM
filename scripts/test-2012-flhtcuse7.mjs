@@ -61,10 +61,20 @@ assert.ok(checklistTasksForInterval(schedule, 5000, profile, 5000).some(task => 
 const fieldsFor = (taskId, label) => specificationsForTask(specifications, model, taskId).fields
   .find(field => field.label === label).entries;
 assert.equal(fieldsFor('engine-oil', 'Engine oil capacity')[0].value, '4.00 qt (3.79 L), with filter');
+assert.match(fieldsFor('engine-oil', 'Recommended engine oil')[0].value, /SYN3 Full Synthetic SAE 20W-50/);
+for (const task of ['engine-oil', 'primary-lube', 'transmission-lube']) {
+  const [torque] = fieldsFor(task, 'Drain plug torque');
+  assert.equal(torque.value, '19–28.5 N·m (14–21 ft-lb)');
+  assert.match(torque.condition, /O-ring/);
+}
+assert.equal(fieldsFor('transmission-lube', 'Filler plug/dipstick torque')[0].value, '2.8–8.5 N·m (25–75 in-lb)');
+assert.match(fieldsFor('primary-lube', 'Recommended lubricant')[0].condition, /topping up/);
 assert.equal(fieldsFor('primary-lube', 'Primary chaincase capacity')[0].value, '1.40 qt (1.32 L), approximate');
 assert.equal(fieldsFor('transmission-lube', 'Transmission lubricant capacity')[0].value, '1.00 qt (0.95 L), approximate');
 assert.equal(fieldsFor('tires', 'Front tire pressure')[0].value, '36 psi (248 kPa), cold');
 assert.equal(fieldsFor('tires', 'Rear tire pressure')[0].value, '40 psi (276 kPa), cold');
+assert.match(fieldsFor('tires', 'Front tire size')[0].reference, /Table 14/);
+assert.match(fieldsFor('tires', 'Rear tire size')[0].reference, /Table 14/);
 assert.equal(fieldsFor('spark-plugs', 'Spark plug type')[0].value, '6R12');
 assert.equal(fieldsFor('spark-plugs', 'Spark plug gap')[0].value, '0.038-0.043 in (0.97-1.09 mm)');
 assert.equal(fieldsFor('spark-plugs', 'Spark plug torque')[0].value, '12-18 ft-lb (16.3-24.4 N·m)');

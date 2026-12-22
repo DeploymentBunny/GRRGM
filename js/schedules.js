@@ -8,7 +8,13 @@ function scheduleForProfile(schedule, profile) {
   return { ...schedule, coverage };
 }
 
-export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021, schedule2026, schedule2001, schedule2012) {
+export function selectSchedule(profile, baseline, schedule2017, schedule2018, schedule2023, schedule2024, schedule2025, twinCam2017, schedule2020, schedule2022, schedule2019, schedule2021, schedule2026, schedule2001, schedule2012, schedule2027, schedule2027Cvo) {
+  if (Number(profile?.year) === 2027 && scheduleReady(profile) &&
+      schedule2027Cvo?.coverage.models.includes(profile.modelCode || profile.code) &&
+      schedule2027Cvo.coverage.families.includes(profile.family)) return schedule2027Cvo;
+  if (Number(profile?.year) === 2027 && profile.family === 'Touring' &&
+      profile.engineFamily === 'Not sure' &&
+      schedule2027?.coverage.models.includes(profile.modelCode || profile.code)) return schedule2027;
   if (profile?.engineFamily === 'Twin Cam') {
     if (Number(profile.year) === 2012 && profile.family === 'CVO Touring' &&
         profile.scheduleVariant === 'FLHTCUSE7' && (profile.modelCode || profile.code) === 'FLHTCUSE7' && schedule2012) return schedule2012;
@@ -34,6 +40,14 @@ export function selectSchedule(profile, baseline, schedule2017, schedule2018, sc
 
 export function scheduleReady(profile) {
   const year = Number(profile?.year);
+  if (year === 2027) {
+    const code = profile.modelCode || profile.code;
+    return profile.family === 'Touring' && profile.engineFamily === 'Not sure' &&
+      ['FLTRX', 'FLHXL', 'FLHRXST', 'FLTRXL', 'FLHX', 'FLHXST', 'FLTRXST'].includes(code) ||
+      profile.engineFamily === 'Milwaukee-Eight' && profile.scheduleVariant === code &&
+      (profile.family === 'CVO Touring' && ['FLHXLSE', 'FLTRXSE', 'FLTRXSTSE'].includes(code) ||
+       profile.family === 'CVO Trike' && code === 'FLHLTSE');
+  }
   if (profile?.engineFamily === 'Twin Cam') {
     if (year === 2012) return profile.family === 'CVO Touring' &&
       profile.scheduleVariant === 'FLHTCUSE7' && (profile.modelCode || profile.code) === 'FLHTCUSE7';

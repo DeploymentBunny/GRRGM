@@ -21,11 +21,23 @@
     "2023": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
     "2024": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
     "2025": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
-    "2026": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"]
+    "2026": ["Softail", "Touring", "Trike", "CVO Touring", "CVO Trike"],
+    "2027": ["Touring", "CVO Touring", "CVO Trike"]
   },
   "legacyFamilies": ["Dyna", "Softail", "Touring", "Trike", "CVO Touring", "CVO Softail", "Other / unknown"],
   "models": [
-    {"year":2001,"code":"XL1200C","name":"Sportster 1200 Custom","nhtsaModelId":8479,"family":"Sportster","scheduleVariant":"","engineFamily":"Evolution","engine":"1200","engineDisplacementCc":1200,"engineTorqueFtLb":72,"transmissionSpeeds":5,"runningWeightLb":491,"gvwrLb":948,"gawrFrontLb":353,"gawrRearLb":595,"cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"dimensions":{"lengthIn":89,"lengthMm":2260,"widthIn":35,"widthMm":889,"heightIn":49.75,"heightMm":1264,"wheelbaseIn":60,"wheelbaseMm":1524,"groundClearanceIn":4.7,"groundClearanceMm":119,"seatHeightIn":27.56,"seatHeightMm":700},"sourceIds":["hd-2001-sportster-owner"]},
+    {"year":2027,"code":"FLHLTSE","name":"CVO Street Glide 3 Limited","family":"CVO Trike","scheduleVariant":"FLHLTSE","engineFamily":"Milwaukee-Eight","engine":"121 VVT","cooling":"Not sure","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2027-flhltse-owner"]},
+    {"year":2027,"code":"FLHXLSE","name":"CVO Street Glide Limited","family":"CVO Touring","scheduleVariant":"FLHXLSE","engineFamily":"Milwaukee-Eight","engine":"121 VVT","cooling":"Not sure","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2027-flhxlse-owner"]},
+    {"year":2027,"code":"FLTRXSE","name":"CVO Road Glide","family":"CVO Touring","scheduleVariant":"FLTRXSE","engineFamily":"Milwaukee-Eight","engine":"121","cooling":"Not sure","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2027-fltrxse-owner"]},
+    {"year":2027,"code":"FLTRXSTSE","name":"CVO Road Glide ST","family":"CVO Touring","scheduleVariant":"FLTRXSTSE","engineFamily":"Milwaukee-Eight","engine":"121","cooling":"Not sure","clutch":"Cable","spokedWheels":null,"sourceIds":["hd-2027-fltrxstse-owner"]},
+    {"year":2027,"code":"FLTRX","name":"Road Glide","family":"Touring","scheduleVariant":"FLTRX","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-schedule","hd-2027-touring-owner"]},
+    {"year":2027,"code":"FLHXL","name":"Street Glide Limited","family":"Touring","scheduleVariant":"FLHXL","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-touring-owner"]},
+    {"year":2027,"code":"FLHRXST","name":"Road King ST","family":"Touring","scheduleVariant":"FLHRXST","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-touring-owner"]},
+    {"year":2027,"code":"FLTRXL","name":"Road Glide Limited","family":"Touring","scheduleVariant":"FLTRXL","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-touring-owner"]},
+    {"year":2027,"code":"FLHX","name":"Street Glide","family":"Touring","scheduleVariant":"FLHX","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-touring-owner"]},
+    {"year":2027,"code":"FLHXST","name":"Street Glide ST","family":"Touring","scheduleVariant":"FLHXST","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-touring-owner"]},
+    {"year":2027,"code":"FLTRXST","name":"Road Glide ST","family":"Touring","scheduleVariant":"FLTRXST","engineFamily":"Not sure","engine":"Not sure","cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2027-touring-owner"]},
+    {"year":2001,"code":"XL1200C","name":"Sportster 1200 Custom","nhtsaModelId":8479,"family":"Sportster","scheduleVariant":"","engineFamily":"Evolution","engine":"1200","engineDisplacementCc":1200,"engineTorqueFtLb":72,"transmissionSpeeds":5,"dryWeightLb":491,"gvwrLb":948,"gawrFrontLb":353,"gawrRearLb":595,"cooling":"Oil/air cooled","clutch":"Cable","spokedWheels":null,"dimensions":{"lengthIn":89,"lengthMm":2260,"widthIn":35,"widthMm":889,"heightIn":49.75,"heightMm":1264,"wheelbaseIn":60,"wheelbaseMm":1524,"groundClearanceIn":4.7,"groundClearanceMm":119,"seatHeightIn":27.56,"seatHeightMm":700},"sourceIds":["hd-2001-sportster-owner"]},
     {"year":2012,"code":"FLHTCUSE7","name":"Ultra Classic CVO","family":"CVO Touring","scheduleVariant":"FLHTCUSE7","engineFamily":"Twin Cam","engine":"110","engineDisplacementCc":1802,"cooling":"Not sure","clutch":"Not sure","spokedWheels":null,"sourceIds":["hd-2012-flhtcuse7-owner"]},
     {
       "year": 2017,

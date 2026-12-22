@@ -2,18 +2,23 @@ import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecor
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist, SERVICE_WINDOW_MILES } from './distance.js';
 import { selectSchedule, scheduleReady, taskApplies, taskIsAnnual, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile } from './schedules.js';
 import { modelsForYear, findModel, findCandidate, profileModel } from './models.js';
-import { MOTORCYCLE_INFORMATION_GROUPS, specificationsForTask } from './specifications.js';
+import { MOTORCYCLE_INFORMATION_GROUPS, specificationsForGroup, specificationsForTask } from './specifications.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, previewInterval: null, previewScheduleKey: null, editingNew: false, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, schedule2027: null, schedule2027Cvo: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, specs2027: null, sources: null, profiles: [], profile: null, history: [], checklist: null, previewInterval: null, previewScheduleKey: null, editingNew: false, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MOTORCYCLE_SILHOUETTE = 'assets/motorcycle-silhouette.png';
 const SUPPORTED_ENGINE_FAMILIES = new Set(['Twin Cam', 'Milwaukee-Eight', 'Evolution']);
 
 function isSupportedModel(model) {
+  if (model.year === 2027) return model.family === 'Touring' && model.engineFamily === 'Not sure' &&
+    ['FLTRX', 'FLHXL', 'FLHRXST', 'FLTRXL', 'FLHX', 'FLHXST', 'FLTRXST'].includes(model.code) ||
+    model.engineFamily === 'Milwaukee-Eight' && (
+      model.family === 'CVO Touring' && ['FLHXLSE', 'FLTRXSE', 'FLTRXSTSE'].includes(model.code) ||
+      model.family === 'CVO Trike' && model.code === 'FLHLTSE');
   return SUPPORTED_ENGINE_FAMILIES.has(model.engineFamily) &&
     (model.engineFamily !== 'Evolution' || model.year === 2001 && model.code === 'XL1200C');
 }
@@ -56,16 +61,23 @@ function riskLabel(risk) {
   return { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced' }[risk] || risk;
 }
 
+function modelSpecifications(model) {
+  if (!model) return null;
+  const data = state[`specs${model.year}`];
+  if (!data || data.year !== model.year) throw new Error(`Missing specification data for ${model.year}.`);
+  return data;
+}
+
 function taskDetails(task) {
   if (task.id === 'recalls') {
     return '<p><a href="https://www.harley-davidson.com/us/en/tools/service-recalls.html" target="_blank" rel="noreferrer">Motorcycle Safety Recall Information | Harley-Davidson USA</a></p>';
   }
   const model = profileModel(state.catalog, state.profile);
-  const data = model?.year === 2001 ? state.specs2001 : model?.year === 2012 ? state.specs2012 : model?.year === 2017 ? state.specs2017 : model?.year === 2018 ? state.specs2018 : model?.year === 2019 ? state.specs2019 : model?.year === 2020 ? state.specs2020 : model?.year === 2021 ? state.specs2021 : model?.year === 2022 ? state.specs2022 : model?.year === 2023 ? state.specs2023 : model?.year === 2024 ? state.specs2024 : model?.year === 2025 ? state.specs2025 : model?.year === 2026 ? state.specs2026 : null;
+  const data = modelSpecifications(model);
   const details = data && specificationsForTask(data, model, task.id);
-  if (!details || !details.fields.some(field => field.entries.length > 0)) return '';
+  if (!details || !details.fields.length) return '';
   const fields = details.fields.map(field => {
-    const values = field.entries.length ? field.entries.map(specificationEntryMarkup).join('') : '<span>Not yet verified for this model.</span>';
+    const values = specificationFieldMarkup(field);
     return `<li><span>${escapeHtml(field.label)}:</span> ${values}</li>`;
   }).join('');
   return `<details class="task-details"><summary>Model-specific service information</summary>${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
@@ -79,18 +91,59 @@ function specificationEntryMarkup(entry) {
   return `<div><strong>${escapeHtml(entry.value)}</strong>${entry.condition ? ` · ${escapeHtml(entry.condition)}` : ''}<small>${reference} · ${escapeHtml(entry.reference)} · reviewed ${escapeHtml(source.reviewed)}</small></div>`;
 }
 
+function specificationFieldMarkup(field) {
+  return field.entries.length ? field.entries.map(specificationEntryMarkup).join('') : '<span>Not yet verified for this model.</span>';
+}
+
+function catalogInformation(group, model, overview) {
+  if (!model) return [];
+  const fields = [];
+  const add = (label, value) => {
+    if (value !== undefined && value !== null && value !== 'Not sure' && !overview.some(entry => entry.label === label)) fields.push({ label, value });
+  };
+  if (group.id === 'engine') {
+    add('Engine family', model.engineFamily);
+    add('Engine designation', model.engine);
+    if (model.engineDisplacementCc != null) add('Engine displacement', `${model.engineDisplacementCc} cc`);
+    add('Factory cooling', model.cooling);
+  } else if (group.id === 'transmission') {
+    if (model.transmissionSpeeds != null) add('Transmission speeds', String(model.transmissionSpeeds));
+    add('Factory clutch', model.clutch);
+  } else if (group.id === 'dimensions-weight') {
+    if (model.dryWeightLb != null) add('Dry weight', `${model.dryWeightLb} lb`);
+    if (model.runningWeightLb != null) add('Running weight', `${model.runningWeightLb} lb`);
+    for (const [label, key] of [['GVWR', 'gvwrLb'], ['Front GAWR', 'gawrFrontLb'], ['Rear GAWR', 'gawrRearLb'], ['Maximum added weight', 'maxAddedWeightLb']]) {
+      if (model[key] != null) add(label, `${model[key]} lb`);
+    }
+    for (const [label, key] of [['Wheelbase', 'wheelbase'], ['Overall length', 'length'], ['Overall width', 'width'], ['Overall height', 'height'], ['Ground clearance', 'groundClearance'], ['Seat height', 'seatHeight']]) {
+      const dimensions = model.dimensions;
+      if (dimensions && dimensions[`${key}In`] != null && dimensions[`${key}Mm`] != null) add(label, `${dimensions[`${key}In`]} in (${dimensions[`${key}Mm`]} mm)`);
+    }
+  }
+  return fields;
+}
+
 function motorcycleInformationGroupMarkup(group, data, model) {
-  const entries = data && model ? [
-    ...(data.overview || []).filter(entry => group.overviewLabels.includes(entry.label)),
-    ...data.entries.filter(entry => group.topicIds.includes(entry.topicId)).map(entry => ({ ...entry, label: entry.field }))
-  ].filter(entry => entry.modelCodes.includes(model.code)) : [];
-  const content = entries.length
-    ? `<div class="spec-list">${entries.map(entry => `<div class="spec-item"><span>${escapeHtml(entry.label)}</span>${specificationEntryMarkup(entry)}</div>`).join('')}</div>`
+  const information = specificationsForGroup(data, model, group);
+  const overview = information?.overview || [];
+  const catalogFields = catalogInformation(group, model, overview);
+  const fields = [
+    ...overview.map(entry => ({ label: entry.label, entries: [entry] })),
+    ...(information?.topics || []).flatMap(topic => topic.fields)
+  ];
+  const items = [
+    ...catalogFields.map(field => `<div class="spec-item"><span>${escapeHtml(field.label)}</span><strong>${escapeHtml(field.value)}</strong></div>`),
+    ...fields.map(field => `<div class="spec-item"><span>${escapeHtml(field.label)}</span><div>${specificationFieldMarkup(field)}</div></div>`)
+  ];
+  const content = items.length
+    ? `<div class="spec-list">${items.join('')}</div>`
     : '<p>Not available in this overview yet. Check the checklist and the official manual.</p>';
-  const notices = entries.length
-    ? data.topics.filter(topic => group.topicIds.includes(topic.id) && entries.some(entry => entry.topicId === topic.id)).map(topic => `<p>${escapeHtml(topic.notice)}</p>`).join('')
-    : '';
-  return `<section class="panel motorcycle-topic" data-information-group="${group.id}"><h3>${escapeHtml(group.label)}</h3>${content}${notices}</section>`;
+  const catalogSources = catalogFields.length ? `<p><small>Factory catalog information; fitted equipment may differ. Model-level sources (not field-specific): ${model.sourceIds.map(id => {
+    const source = state.sources.sources.find(item => item.id === id);
+    return source.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(source.title)}</a>` : escapeHtml(source.title);
+  }).join(' · ')}</small></p>` : '';
+  const notices = (information?.topics || []).filter(topic => topic.fields.some(field => field.entries.length)).map(topic => `<p>${escapeHtml(topic.notice)}</p>`).join('');
+  return `<section class="panel motorcycle-topic" data-information-group="${group.id}"><h3>${escapeHtml(group.label)}</h3>${content}${catalogSources}${notices}</section>`;
 }
 
 function procedureDetailsMarkup(task) {
@@ -116,8 +169,8 @@ function renderMotorcycle() {
     return;
   }
   const model = profileModel(state.catalog, state.profile);
-  const data = model?.year === 2001 ? state.specs2001 : model?.year === 2012 ? state.specs2012 : null;
-  container.innerHTML = `<p>${escapeHtml(profileName(state.profile))}</p><p>Manual reference specifications. Verify against the official manual before work.</p><div class="motorcycle-information-grid">${MOTORCYCLE_INFORMATION_GROUPS.map(group => motorcycleInformationGroupMarkup(group, data, model)).join('')}</div>`;
+  const data = modelSpecifications(model);
+  container.innerHTML = `<p>${escapeHtml(profileName(state.profile))}</p><p>Factory catalog information and model-specific manual references. Verify against the official manual before work.</p><div class="motorcycle-information-grid">${MOTORCYCLE_INFORMATION_GROUPS.map(group => motorcycleInformationGroupMarkup(group, data, model)).join('')}</div>`;
 }
 
 function serviceScheduleKey() {
@@ -241,7 +294,7 @@ function updateModelPresets(selected = '') {
   const select = $('#bike-model-preset');
   const year = $('#bike-year').value;
   const models = modelsForYear(state.catalog, year).filter(isSupportedModel);
-  select.innerHTML = `<option value="">Select your model</option>${models.length ? `<optgroup label="Verified Twin Cam, Milwaukee-Eight, and selected Evolution models">${models.map(model => `<option value="${escapeHtml(model.code)}">${escapeHtml(`${model.name} (${model.code})`)}</option>`).join('')}</optgroup>` : ''}<option value="__other__">My model is not listed</option>`;
+  select.innerHTML = `<option value="">Select your model</option>${models.length ? `<optgroup label="Reviewed models">${models.map(model => `<option value="${escapeHtml(model.code)}">${escapeHtml(`${model.name} (${model.code})`)}</option>`).join('')}</optgroup>` : ''}<option value="__other__">My model is not listed</option>`;
   if (selected === '__other__' || models.some(model => model.code === selected)) select.value = selected;
 }
 
@@ -254,7 +307,7 @@ function applyModelPreset() {
   $('#bike-model-notice').textContent = model
     ? 'Available factory configuration is prefilled; unknown equipment is marked Not sure. Confirm the wheels fitted and check the official manual for modifications and market differences.'
     : !selected
-      ? 'Only verified Twin Cam, Milwaukee-Eight, and selected Evolution models are listed. If yours is missing, choose “My model is not listed”; its service data will remain unavailable until verified.'
+      ? 'Only reviewed models are listed. If yours is missing, choose “My model is not listed”; its service data will remain unavailable until verified.'
       : 'Your model is not available yet. We are working on it; consult its official manual in the meantime.';
 }
 
@@ -284,9 +337,9 @@ function profileReady() {
 }
 
 function profileName(profile, includeNickname = true) {
-  if (!profile) return 'Twin Cam, Milwaukee-Eight and selected Evolution models';
+  if (!profile) return 'Selected reviewed motorcycle models';
   const model = profileModel(state.catalog, profile);
-  const details = model ? `${model.year} ${model.name} (${model.code}) · ${model.engineFamily} ${model.engine}`
+  const details = model ? `${model.year} ${model.name} (${model.code}) · ${model.engineFamily === 'Not sure' ? 'Engine not verified' : `${model.engineFamily} ${model.engine}`}`
     : `${profile.year} ${profile.model || 'Model not selected'}`;
   return includeNickname && profile.nickname ? `${profile.nickname} · ${details}` : details;
 }
@@ -357,6 +410,7 @@ function renderDashboard() {
     `${state.profile.clutch} clutch`,
     model.engineDisplacementCc ? `${model.engineDisplacementCc.toLocaleString()} cc` : '',
     model.transmissionSpeeds ? `${model.transmissionSpeeds}-speed` : '',
+    model.dryWeightLb ? `${model.dryWeightLb} lb dry weight` : '',
     model.runningWeightLb ? `${model.runningWeightLb} lb running weight` : '',
     model.gvwrLb ? `${model.gvwrLb.toLocaleString()} lb GVWR` : ''
   ].filter(Boolean).join(' · ') : 'Select a listed model to see verified details.';
@@ -431,7 +485,7 @@ function updateProgress() {
 }
 
 function scheduleSourceMarkup() {
-  const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.schedule2012 ? 2012 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule2022 && state.schedule?.id === state.schedule2022.id ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : null;
+  const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.schedule2012 ? 2012 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule2022 && state.schedule?.id === state.schedule2022.id ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : state.schedule === state.schedule2027 || state.schedule === state.schedule2027Cvo ? 2027 : null;
   const code = profileModel(state.catalog, state.profile)?.code;
   const manual2017 = year === 2017 && state.profile?.family === 'Touring' && Boolean(code);
   const manual2018 = year === 2018 && state.profile?.family === 'Touring' && Boolean(code);
@@ -445,6 +499,8 @@ function scheduleSourceMarkup() {
     ? state.schedule2001.sourcePages.Sportster
     : year === 2012
     ? '258–260 (printed pages 244–246)'
+    : year === 2027
+    ? state.schedule === state.schedule2027Cvo ? state.schedule2027Cvo.sourcePages[code] : state.schedule2027.sourcePages.Touring
     : year === 2026
     ? state.schedule2026.sourcePages.Touring
     : manual2025
@@ -478,7 +534,7 @@ function scheduleSourceMarkup() {
     scheduleLabel = `2023 ${state.profile.scheduleVariant} schedule`;
   }
   const sourceId2022 = state.profile?.family === 'Touring' ? `hd-2022-touring-${state.profile?.scheduleVariant?.toLowerCase()}-schedule` : `hd-2022-softail-${state.profile?.scheduleVariant === 'FX' ? 'fx' : 'fl'}-schedule`;
-  const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2012 ? 'hd-2012-flhtcuse7-owner' : manual2017 ? 'hd-2017-touring-owner' : manual2018 ? 'hd-2018-touring-owner' : manual2022 ? 'hd-2022-touring-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : year === 2026 ? 'hd-2026-touring-owner' : manual2025 ? 'hd-2025-touring-owner' : manual2024Street ? 'hd-2024-street-road-owner' : manual2024Touring ? 'hd-2024-touring-owner' : manual2023 ? 'hd-2023-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
+  const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2012 ? 'hd-2012-flhtcuse7-owner' : manual2017 ? 'hd-2017-touring-owner' : manual2018 ? 'hd-2018-touring-owner' : manual2022 ? 'hd-2022-touring-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : state.schedule === state.schedule2027Cvo ? `hd-2027-${code.toLowerCase()}-owner` : year === 2026 || year === 2027 ? `hd-${year}-touring-owner` : manual2025 ? 'hd-2025-touring-owner' : manual2024Street ? 'hd-2024-street-road-owner' : manual2024Touring ? 'hd-2024-touring-owner' : manual2023 ? 'hd-2023-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
   const sourceTitle = year === 2001 || year === 2012 || manual2017 || manual2018 || year === 2019 || year >= 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
   const sourceReference = source?.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>` : escapeHtml(sourceTitle);
   if (!year) return '';
@@ -661,7 +717,7 @@ async function loadProfileData(profile) {
 }
 
 function renderAll() {
-  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022, state.schedule2019, state.schedule2021, state.schedule2026, state.schedule2001, state.schedule2012);
+  state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022, state.schedule2019, state.schedule2021, state.schedule2026, state.schedule2001, state.schedule2012, state.schedule2027, state.schedule2027Cvo);
   renderGarage();
   renderDashboard();
   renderMotorcycle();
@@ -853,8 +909,8 @@ function bindEvents() {
 
 async function init() {
   try {
-    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2020, state.schedule2021, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.schedule2026, state.twinCam2017, state.schedule2001, state.schedule2012, state.procedures, state.specs, state.specs2001, state.specs2012, state.specs2017, state.specs2018, state.specs2019, state.specs2020, state.specs2021, state.specs2022, state.specs2023, state.specs2024, state.specs2025, state.specs2026, state.sources] = await Promise.all([
-      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2019-touring.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2021-touring.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2026-m8.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/schedules/2001-sportster-1200c.json'), fetchJson('data/schedules/2012-flhtcuse7.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/specifications-2001.json'), fetchJson('data/specifications-2012.json'), fetchJson('data/specifications-2017.json'), fetchJson('data/specifications-2018.json'), fetchJson('data/specifications-2019.json'), fetchJson('data/specifications-2020.json'), fetchJson('data/specifications-2021.json'), fetchJson('data/specifications-2022.json'), fetchJson('data/specifications-2023.json'), fetchJson('data/specifications-2024.json'), fetchJson('data/specifications-2025.json'), fetchJson('data/specifications-2026.json'), fetchJson('data/sources.json')
+    [state.catalog, state.candidates, state.baseline, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2020, state.schedule2021, state.schedule2022, state.schedule2023, state.schedule2024, state.schedule2025, state.schedule2026, state.schedule2027, state.schedule2027Cvo, state.twinCam2017, state.schedule2001, state.schedule2012, state.procedures, state.specs, state.specs2001, state.specs2012, state.specs2017, state.specs2018, state.specs2019, state.specs2020, state.specs2021, state.specs2022, state.specs2023, state.specs2024, state.specs2025, state.specs2026, state.specs2027, state.sources] = await Promise.all([
+      fetchJson('data/catalog.json'), fetchJson('data/nhtsa-models.json'), fetchJson('data/schedules/common-m8.json'), fetchJson('data/schedules/2017-m8.json'), fetchJson('data/schedules/2018-m8.json'), fetchJson('data/schedules/2019-touring.json'), fetchJson('data/schedules/2020-m8.json'), fetchJson('data/schedules/2021-touring.json'), fetchJson('data/schedules/2022-m8.json'), fetchJson('data/schedules/2023-m8.json'), fetchJson('data/schedules/2024-m8.json'), fetchJson('data/schedules/2025-m8.json'), fetchJson('data/schedules/2026-m8.json'), fetchJson('data/schedules/2027-touring.json'), fetchJson('data/schedules/2027-cvo.json'), fetchJson('data/schedules/2017-twincam-dyna.json'), fetchJson('data/schedules/2001-sportster-1200c.json'), fetchJson('data/schedules/2012-flhtcuse7.json'), fetchJson('data/procedures.json'), fetchJson('data/specifications.json'), fetchJson('data/specifications-2001.json'), fetchJson('data/specifications-2012.json'), fetchJson('data/specifications-2017.json'), fetchJson('data/specifications-2018.json'), fetchJson('data/specifications-2019.json'), fetchJson('data/specifications-2020.json'), fetchJson('data/specifications-2021.json'), fetchJson('data/specifications-2022.json'), fetchJson('data/specifications-2023.json'), fetchJson('data/specifications-2024.json'), fetchJson('data/specifications-2025.json'), fetchJson('data/specifications-2026.json'), fetchJson('data/specifications-2027.json'), fetchJson('data/sources.json')
     ]);
     await loadLocalData();
     bindEvents();

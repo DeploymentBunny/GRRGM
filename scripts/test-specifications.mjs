@@ -39,6 +39,11 @@ for (const code of covered) {
     ['tires', 'Front tire pressure'], ['tires', 'Rear tire pressure'],
     ['brakes', 'Front brake pad wear limit'], ['brakes', 'Rear brake pad wear limit']
   ]) assert.equal(fieldEntries(model, task, field).length, 1, `${code}: ${field}`);
+  for (const position of ['Front', 'Rear']) {
+    const pressure = fieldEntries(model, 'tires', `${position} tire pressure`)[0];
+    const tire = fieldEntries(model, 'tires', `${position} tire size`)[0];
+    assert.ok(tire && pressure.condition.includes(tire.value), `${code}: ${position} tire must match the reviewed pressure condition`);
+  }
   for (const task of ['engine-oil', 'primary-lube', 'transmission-lube']) {
     const [torque] = fieldEntries(model, task, 'Drain plug torque');
     assert.equal(torque.value, '19–28.5 N·m (14–21 ft-lb)');
@@ -99,6 +104,15 @@ for (const code of covered2018) {
 for (const [code, tire] of [['FLHXS', '180/55B18'], ['FLTRXS', '180/55B18'], ['FLHX', '180/65B16']]) {
   const model = catalog.models.find(item => item.year === 2018 && item.code === code);
   assert.match(fields2018(model, 'tires', 'Rear tire pressure')[0].condition, new RegExp(tire));
+}
+for (const code of covered2018) {
+  const model = catalog.models.find(item => item.year === 2018 && item.code === code);
+  for (const position of ['Front', 'Rear']) {
+    const [pressure] = fields2018(model, 'tires', `${position} tire pressure`);
+    const [tire] = fields2018(model, 'tires', `${position} tire size`);
+    if (pressure) assert.ok(tire && pressure.condition.includes(tire.value), `${code}: ${position} tire must match the reviewed pressure condition`);
+    else assert.equal(tire, undefined, `${code}: ${position} tire must remain unverified`);
+  }
 }
 for (const code of ['FLHTCUTG', 'FLHXSE', 'FLHC']) {
   const model = catalog.models.find(item => item.year === 2018 && item.code === code);

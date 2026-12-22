@@ -1,10 +1,10 @@
 {
   "name": "grrgm",
-  "version": "0.1.29",
+  "version": "0.1.35",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/validate-data.mjs && node scripts/test-distance.mjs && node scripts/test-models.mjs && node scripts/test-specifications.mjs && node scripts/test-2001-sportster.mjs && node scripts/test-2012-flhtcuse7.mjs && node scripts/test-twincam-schedule.mjs && node scripts/test-2017-schedule.mjs && node scripts/test-2018-schedule.mjs && node scripts/test-2019-schedule.mjs && node scripts/test-2020-schedule.mjs && node scripts/test-2021-schedule.mjs && node scripts/test-2023-schedule.mjs && node scripts/test-2024-schedule.mjs && node scripts/test-2025-schedule.mjs && node scripts/test-2026-schedule.mjs && node --check js/app.js && node --check js/db.js && node --check js/schedules.js && node --check js/specifications.js && node --check sw.js",
+    "test": "node scripts/validate-data.mjs && node scripts/test-distance.mjs && node scripts/test-models.mjs && node scripts/test-specifications.mjs && node scripts/test-2001-sportster.mjs && node scripts/test-2012-flhtcuse7.mjs && node scripts/test-twincam-schedule.mjs && node scripts/test-2017-schedule.mjs && node scripts/test-2018-schedule.mjs && node scripts/test-2019-schedule.mjs && node scripts/test-2020-schedule.mjs && node scripts/test-2021-schedule.mjs && node scripts/test-2023-schedule.mjs && node scripts/test-2024-schedule.mjs && node scripts/test-2025-schedule.mjs && node scripts/test-2026-schedule.mjs && node scripts/test-2027-schedule.mjs && node --check js/app.js && node --check js/db.js && node --check js/schedules.js && node --check js/specifications.js && node --check sw.js",
     "serve": "python3 -m http.server 4173"
   },
   "license": "MIT"

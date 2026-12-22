@@ -18,6 +18,8 @@ const schedule2023 = await read('data/schedules/2023-m8.json');
 const schedule2024 = await read('data/schedules/2024-m8.json');
 const schedule2025 = await read('data/schedules/2025-m8.json');
 const schedule2026 = await read('data/schedules/2026-m8.json');
+const schedule2027 = await read('data/schedules/2027-touring.json');
+const schedule2027Cvo = await read('data/schedules/2027-cvo.json');
 const schedule2001 = await read('data/schedules/2001-sportster-1200c.json');
 const schedule2012 = await read('data/schedules/2012-flhtcuse7.json');
 const twinCam2017 = await read('data/schedules/2017-twincam-dyna.json');
@@ -33,6 +35,7 @@ const specs2023 = await read('data/specifications-2023.json');
 const specs2024 = await read('data/specifications-2024.json');
 const specs2025 = await read('data/specifications-2025.json');
 const specs2026 = await read('data/specifications-2026.json');
+const specs2027 = await read('data/specifications-2027.json');
 const specs2001 = await read('data/specifications-2001.json');
 const specs2012 = await read('data/specifications-2012.json');
 const sources = await read('data/sources.json');
@@ -78,7 +81,8 @@ for (const model of catalog.models) {
   modelKeys.add(key);
   const families = catalog.familiesByYear[String(model.year)] || catalog.legacyFamilies;
   assert(catalog.years.includes(model.year) && families.includes(model.family), `Invalid year or family for ${key}.`);
-  const engines = model.engineFamily === 'Twin Cam' ? catalog.twinCamEngines : model.engineFamily === 'Milwaukee-Eight' ? catalog.engines : model.engineFamily === 'Evolution' ? catalog.evolutionEngines : [];
+  const is2027Touring = model.year === 2027 && schedule2027.coverage.models.includes(model.code) && model.family === 'Touring' && model.engineFamily === 'Not sure';
+  const engines = is2027Touring ? ['Not sure'] : model.engineFamily === 'Twin Cam' ? catalog.twinCamEngines : model.engineFamily === 'Milwaukee-Eight' ? catalog.engines : model.engineFamily === 'Evolution' ? catalog.evolutionEngines : [];
   assert(model.name && model.code && engines.includes(model.engine) && typeof model.scheduleVariant === 'string', `Invalid model or engine for ${key}.`);
   if (model.engineFamily === 'Evolution') assert(model.year === 2001 && model.code === 'XL1200C', `Unverified Evolution model ${key}.`);
   assert(catalog.equipment.cooling.includes(model.cooling) && catalog.equipment.clutch.includes(model.clutch), `Invalid equipment for ${key}.`);
@@ -214,6 +218,24 @@ for (const task of schedule2026.tasks) {
 }
 assert(new Set(schedule2026.timeOrDistance.map(task => task.id)).size === schedule2026.timeOrDistance.length, 'Duplicate 2026 time/distance task id.');
 for (const id of schedule2026.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2027.coverage.years.join(',') === '2027' && schedule2027.coverage.families.join(',') === 'Touring' && schedule2027.coverage.models.join(',') === 'FLTRX,FLHXL,FLHRXST,FLTRXL,FLHX,FLHXST,FLTRXST' && schedule2027.repeatAfterMiles === 50000 && schedule2027.repeatFromMiles === 5000 && schedule2027.repeatEveryMiles === 5000, 'Unexpected 2027 schedule coverage.');
+assert(schedule2027.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2027 interval sequence mismatch.');
+assert(new Set(schedule2027.tasks.map(task => task.id)).size === schedule2027.tasks.length, 'Duplicate 2027 task id.');
+for (const task of schedule2027.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2027 task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2027.intervalsMiles.includes(interval)), `Unknown interval in ${task.id}.`);
+}
+assert(new Set(schedule2027.timeOrDistance.map(task => task.id)).size === schedule2027.timeOrDistance.length, 'Duplicate 2027 time/distance task id.');
+for (const id of schedule2027.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
+assert(schedule2027Cvo.coverage.years.join(',') === '2027' && schedule2027Cvo.coverage.families.join(',') === 'CVO Touring,CVO Trike' && schedule2027Cvo.coverage.models.join(',') === 'FLHXLSE,FLTRXSE,FLTRXSTSE,FLHLTSE', 'Unexpected 2027 CVO coverage.');
+assert(schedule2027Cvo.intervalsMiles.join(',') === schedule.intervalsMiles.join(',') && schedule2027Cvo.repeatAfterMiles === 50000 && schedule2027Cvo.repeatFromMiles === 5000 && schedule2027Cvo.repeatEveryMiles === 5000, 'Invalid 2027 CVO intervals.');
+assert(new Set(schedule2027Cvo.tasks.map(task => task.id)).size === schedule2027Cvo.tasks.length, 'Duplicate 2027 CVO task id.');
+for (const task of schedule2027Cvo.tasks) {
+  assert(task.id && task.label && task.risk, 'Every 2027 CVO task needs id, label and risk.');
+  assert(task.intervals === 'all' || task.intervals.every(interval => schedule2027Cvo.intervalsMiles.includes(interval)), `Unknown 2027 CVO interval in ${task.id}.`);
+}
+assert(new Set(schedule2027Cvo.timeOrDistance.map(task => task.id)).size === schedule2027Cvo.timeOrDistance.length, 'Duplicate 2027 CVO time/distance task id.');
+for (const id of schedule2027Cvo.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2001.coverage.years.join(',') === '2001' && schedule2001.coverage.families.join(',') === 'Sportster', 'Unexpected 2001 schedule coverage.');
 assert(schedule2001.coverage.models.join(',') === 'XL1200C' && schedule2001.coverage.throughMiles === 50000, 'Unexpected 2001 model or mileage coverage.');
 assert(schedule2001.intervalsMiles.length === 21 && schedule2001.intervalsMiles[0] === 1000 && schedule2001.intervalsMiles.at(-1) === 50000, 'Unexpected 2001 service interval coverage.');
@@ -248,10 +270,18 @@ for (const [data, year, yearSchedule, ownerSource] of [
   [specs2023, 2023, schedule2023, 'hd-2023-touring-owner'],
   [specs2024, 2024, schedule2024, 'hd-2024-street-road-owner'],
   [specs2025, 2025, schedule2025, 'hd-2025-touring-owner'],
-  [specs2026, 2026, schedule2026, 'hd-2026-touring-owner']
+  [specs2026, 2026, schedule2026, 'hd-2026-touring-owner'],
+  [specs2027, 2027, schedule2027, 'hd-2027-touring-owner']
 ]) {
 assert(data.year === year, 'Incorrect specification year.');
 assert(new Set(data.topics.map(topic => topic.id)).size === data.topics.length, 'Duplicate specification topic.');
+const modelsBy2024Source = {
+  'hd-2024-street-road-owner': ['FLHX', 'FLTRX'],
+  'hd-2024-touring-owner': ['FLHTK', 'FLTRK', 'FLHRXS']
+};
+const cvo2027Codes = ['FLHLTSE', 'FLHXLSE', 'FLTRXSE', 'FLTRXSTSE'];
+const isCvo2027Source = entry => year === 2027 && entry.modelCodes.every(code =>
+  cvo2027Codes.includes(code) && entry.sourceId === `hd-2027-${code.toLowerCase()}-owner`);
 const taskIds = new Set([...yearSchedule.tasks, ...yearSchedule.timeOrDistance].map(task => task.id));
 const mappedTaskIds = new Set();
 assert(Array.isArray(data.excludedTaskIds) && data.excludedTaskIds.every(id => taskIds.has(id)), 'Invalid excluded specification task.');
@@ -269,36 +299,43 @@ for (const entry of data.entries) {
   assert(topic && topic.fields.includes(entry.field), 'Unknown specification field.');
   assert(MOTORCYCLE_INFORMATION_GROUPS.filter(group => group.topicIds.includes(entry.topicId)).length === 1, 'Specification topic must map to exactly one motorcycle information group.');
   if (entry.field.toLowerCase().includes('torque')) {
-    const allowed = (entry.field === 'Drain plug torque' && ['engine-oil', 'primary-lube', 'transmission-lube'].includes(entry.topicId)) ||
-      (entry.field === 'Filler plug/dipstick torque' && entry.topicId === 'transmission-lube') ||
+    const allowed = (entry.field === 'Drain plug torque' && ['engine-oil', 'primary-lube', 'transmission-lube', 'primary-lubricant', 'transmission-lubricant'].includes(entry.topicId)) ||
+      (entry.field === 'Filler plug/dipstick torque' && ['transmission-lube', 'transmission-lubricant'].includes(entry.topicId)) ||
       (entry.field === 'Spark plug torque' && entry.topicId === 'spark-plugs');
-    assert(allowed && (entry.sourceId === ownerSource || year === 2024 && entry.sourceId === 'hd-2024-touring-owner') && typeof entry.condition === 'string' && entry.condition.trim(), 'Torque requires an approved oil plug, source and installation condition.');
+    assert(allowed && (entry.sourceId === ownerSource || year === 2024 && entry.sourceId === 'hd-2024-touring-owner' || isCvo2027Source(entry)) && typeof entry.condition === 'string' && entry.condition.trim(), 'Torque requires an approved oil plug, source and installation condition.');
   }
   assert(typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Specification requires a value and source location.');
   assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Specification requires a reviewed primary source with a URL or supplied document filename.');
   assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Specification requires distinct model codes.');
   for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code &&
     (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution' ||
-      year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7')), `Unknown ${year} supported model ${code}.`);
+      year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7' ||
+      year === 2027 && model.engineFamily === 'Not sure' && model.family === 'Touring' && schedule2027.coverage.models.includes(code))), `Unknown ${year} supported model ${code}.`);
+  if (year === 2027 && entry.modelCodes.some(code => cvo2027Codes.includes(code))) assert(isCvo2027Source(entry), '2027 CVO specification must use the model-specific manual.');
   if (year === 2024) {
-    const modelsBySource = {
-      'hd-2024-street-road-owner': ['FLHX', 'FLTRX'],
-      'hd-2024-touring-owner': ['FLHTK', 'FLTRK', 'FLHRXS']
-    };
-    assert(modelsBySource[entry.sourceId] && entry.modelCodes.every(code => modelsBySource[entry.sourceId].includes(code)), '2024 specification does not match the models in its source manual.');
+    assert(modelsBy2024Source[entry.sourceId] && entry.modelCodes.every(code => modelsBy2024Source[entry.sourceId].includes(code)), '2024 specification does not match the models in its source manual.');
   }
 }
 if (data.overview !== undefined) {
   assert(Array.isArray(data.overview), 'Model specification overview must be an array.');
+  const overviewFields = new Set();
   for (const entry of data.overview) {
     const source = sources.sources.find(item => item.id === entry.sourceId);
     assert(typeof entry.label === 'string' && entry.label.trim() && typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Model overview requires a label, value and source location.');
     assert(MOTORCYCLE_INFORMATION_GROUPS.filter(group => group.overviewLabels.includes(entry.label)).length === 1, 'Overview field must map to exactly one motorcycle information group.');
     assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Model overview requires a reviewed primary source.');
     assert(Array.isArray(entry.modelCodes) && entry.modelCodes.length && new Set(entry.modelCodes).size === entry.modelCodes.length, 'Model overview requires distinct model codes.');
-    for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code &&
-      (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution' ||
-        year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7')), `Unknown ${year} supported overview model ${code}.`);
+    for (const code of entry.modelCodes) {
+      assert(catalog.models.some(model => model.year === year && model.code === code &&
+        (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution' ||
+          year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7' ||
+          year === 2027 && model.engineFamily === 'Not sure' && model.family === 'Touring' && schedule2027.coverage.models.includes(code))), `Unknown ${year} supported overview model ${code}.`);
+      const key = `${code}:${entry.label}`;
+      assert(!overviewFields.has(key), `Duplicate ${year} overview field ${key}.`);
+      overviewFields.add(key);
+    }
+    if (year === 2027 && entry.modelCodes.some(code => cvo2027Codes.includes(code))) assert(isCvo2027Source(entry), '2027 CVO overview must use the model-specific manual.');
+    if (year === 2024) assert(modelsBy2024Source[entry.sourceId] && entry.modelCodes.every(code => modelsBy2024Source[entry.sourceId].includes(code)), '2024 overview does not match the models in its source manual.');
   }
 }
 }
