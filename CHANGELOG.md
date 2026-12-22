@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.14 - 2026-12-22
+
+### Changed
+- Let riders select a service interval to preview the names of all its checklist actions without checkboxes, details or links.
+
 ## 0.1.13 - 2026-12-22
 
 ### Fixed

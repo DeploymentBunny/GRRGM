@@ -14,6 +14,7 @@ const procedures = await read('../data/procedures.json');
 const specs = await read('../data/specifications.json');
 const baseline = await read('../data/schedules/common-m8.json');
 const schedule2001 = await read('../data/schedules/2001-sportster-1200c.json');
+const schedule2012 = await read('../data/schedules/2012-flhtcuse7.json');
 const schedule = await read('../data/schedules/2017-m8.json');
 const schedule2018 = await read('../data/schedules/2018-m8.json');
 const schedule2019 = await read('../data/schedules/2019-touring.json');
@@ -26,6 +27,7 @@ const schedule2025 = await read('../data/schedules/2025-m8.json');
 const schedule2026 = await read('../data/schedules/2026-m8.json');
 const specs2017 = await read('../data/specifications-2017.json');
 const specs2001 = await read('../data/specifications-2001.json');
+const specs2012 = await read('../data/specifications-2012.json');
 const specs2018 = await read('../data/specifications-2018.json');
 const specs2019 = await read('../data/specifications-2019.json');
 const specs2020 = await read('../data/specifications-2020.json');
@@ -40,7 +42,7 @@ const profile = { ...model, id: 'primary', modelCode: model.code, model: `${mode
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(index, /id="time-tasks"/);
 assert.doesNotMatch(index, /id="time-distance-list"/);
-assert.match(index, /id="app-version" class="version">App v0\.1\.13</);
+assert.match(index, /id="app-version" class="version">App v0\.1\.14</);
 assert.doesNotMatch(index, /data-view="procedures"|id="view-procedures"/);
 assert.match(index, /id="install-button" class="button button-ghost"/);
 const historyForm = index.match(/<form id="history-form"[\s\S]*?<\/form>/)?.[0];
@@ -458,7 +460,7 @@ function element(selector) {
       },
       addEventListener(type, handler) { this.listeners[type] = handler; },
       removeAttribute(name) { delete this[name]; },
-      close() {}, showModal() {},
+      close() {}, showModal() {}, focus() {},
       set innerHTML(value) { html = value; if (selector === '#bike-model-preset') this.value = ''; },
       get innerHTML() { return html; }
     };
@@ -584,7 +586,19 @@ assert.equal((element('#current-checklist').innerHTML.match(/Check front and rea
 assert.match(element('#current-checklist').innerHTML, /Replace spark plugs/);
 assert.match(element('#current-checklist').innerHTML, /24 months.*30,000 mi \(≈ 48,280 km\)/);
 assert.doesNotMatch(element('#current-checklist').innerHTML, /Replace fuel filter/);
+const previewLabels = () => [...element('#schedule-list').innerHTML.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
+const checklistLabels = () => [...element('#current-checklist').innerHTML.matchAll(/<label for="check-[^"]+"><strong>(.*?)<\/strong><\/label>/g)].map(match => match[1]);
+const escapeLabel = value => value.replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+const expectedLabels = miles => checklistTasksForInterval(schedule, miles, { ...profile, spokedWheels: true }).map(task => escapeLabel(task.label));
+assert.deepEqual(previewLabels(), expectedLabels(1000));
+assert.deepEqual(previewLabels(), checklistLabels());
+const originalChecklist = JSON.stringify(hooks.state.checklist);
 hooks.renderSchedule(5000);
+assert.deepEqual(previewLabels(), expectedLabels(5000));
+assert.match(element('#schedule-interval-title').textContent, /5,000 mi/);
+assert.match(element('#schedule-list').innerHTML, /Inspect air cleaner/);
+assert.doesNotMatch(element('#schedule-list').innerHTML, /<input|<button|<a[ >]|<details|Procedure steps/);
+assert.equal(JSON.stringify(hooks.state.checklist), originalChecklist, 'Preview must not change the active checklist.');
 assert.doesNotMatch(element('#interval-chips').innerHTML, /Procedure steps|Air filter/);
 hooks.renderSchedule(1000);
 hooks.state.profile = { ...profile, odometer: toKm(1500, 'mi') };
@@ -624,6 +638,20 @@ assert.match(element('#interval-chips').innerHTML, /5,000 mi \(≈ 8,047 km\)<\/
 assert.match(element('#interval-chips').innerHTML, /10,000 mi \(≈ 16,093 km\)<\/strong><span class="pill">Not recorded/);
 assert.match(element('#interval-chips').innerHTML, /15,000 mi \(≈ 24,140 km\)<\/strong><span class="pill">Not recorded/);
 hooks.state.history = [];
+hooks.state.profile = { ...profile, id: 'other' };
+hooks.renderDashboard();
+hooks.renderSchedule();
+assert.equal(hooks.state.previewInterval, hooks.state.checklist.targetMiles, 'Switching motorcycles must reset the preview selection.');
+hooks.state.profile = profile;
+hooks.renderDashboard();
+hooks.renderSchedule(5000);
+hooks.state.profile = { ...profile, wheelsConfirmed: true, spokedWheels: false };
+hooks.renderDashboard();
+hooks.renderSchedule(1000);
+assert.deepEqual(previewLabels(), checklistLabels());
+assert.doesNotMatch(element('#schedule-list').innerHTML, /spokes/i);
+hooks.state.profile = profile;
+hooks.renderDashboard();
 assert.match(element('#current-checklist').innerHTML, /19–28\.5 N·m/);
 assert.match(element('#current-checklist').innerHTML, /Every 24 months.*30,000 mi \(≈ 48,280 km\).*whichever comes first/i);
 hooks.state.profile = { ...profile, odometer: toKm(95000, 'mi') };
@@ -723,6 +751,10 @@ for (const invalid of [
 hooks.state.profile = profile;
 hooks.bindEvents();
 hooks.state.checklist = { id: 'current', targetMiles: 1000, checked: [] };
+element('#interval-chips').listeners.click({ target: { closest: () => ({ dataset: { previewMiles: '5000' } }) } });
+assert.equal(hooks.state.previewInterval, 5000);
+assert.equal(hooks.state.checklist.targetMiles, 1000);
+assert.deepEqual(previewLabels(), expectedLabels(5000));
 document.querySelectorAll = selector => selector === '#current-checklist input:checked'
   ? [{ dataset: { taskId: 'engine-oil' } }, { dataset: { taskId: 'battery' } }]
   : [];
@@ -787,6 +819,19 @@ hooks.updateModelPresets('__other__');
 element('#bike-model-preset').value = '__other__';
 element('#bike-model-preset').listeners.change();
 assert.match(element('#bike-model-notice').textContent, /not available yet/);
+const cvo2012 = findModel(catalog, 2012, 'FLHTCUSE7');
+hooks.state.profile = { ...cvo2012, id: 'cvo', modelCode: cvo2012.code, odometer: 0, distanceUnit: 'mi' };
+hooks.state.schedule2012 = schedule2012;
+hooks.state.specs2012 = specs2012;
+hooks.state.schedule = schedule2012;
+hooks.state.history = [];
+hooks.state.checklist = null;
+hooks.renderDashboard();
+hooks.renderSchedule();
+assert.deepEqual(previewLabels(), checklistLabels());
+assert.equal(previewLabels().length, 24);
+hooks.renderSchedule(5000);
+assert.deepEqual(previewLabels(), checklistTasksForInterval(schedule2012, 5000, { ...hooks.state.profile, spokedWheels: true }).map(task => escapeLabel(task.label)));
 const sportster2001 = findModel(catalog, 2001, 'XL1200C');
 const profile2001 = { ...sportster2001, id: 'primary', modelCode: sportster2001.code, odometer: 0, distanceUnit: 'mi' };
 hooks.state.profile = profile2001;
@@ -805,6 +850,12 @@ assert.match(element('#current-checklist').innerHTML, /Manual reference specific
 assert.match(element('#current-checklist').innerHTML, /HD-6R12/);
 assert.match(element('#current-checklist').innerHTML, /0\.038-0\.043 in \(0\.97-1\.09 mm\)/);
 assert.match(element('#current-checklist').innerHTML, /Maximum engine torque/);
+hooks.state.profile = { ...profile2001, odometer: toKm(60000, 'mi') };
+hooks.state.checklist = null;
+hooks.renderDashboard();
+hooks.renderSchedule();
+assert.equal(hooks.state.checklist.targetMiles, 50000);
+assert.deepEqual(previewLabels(), checklistLabels(), 'The final missed interval must include the same additional time/distance tasks as the checklist.');
 hooks.state.profile = profile;
 hooks.state.schedule = schedule;
 hooks.renderSchedule(1000);

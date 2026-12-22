@@ -7,7 +7,7 @@ import { specificationsForTask } from './specifications.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, previewInterval: null, previewScheduleKey: null, editingNew: false, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MOTORCYCLE_SILHOUETTE = 'assets/motorcycle-silhouette.png';
@@ -314,6 +314,16 @@ function checklistItemMarkup(task) {
   return `<div class="check-item"><input id="check-${escapeHtml(task.id)}" type="checkbox" data-task-id="${escapeHtml(task.id)}" ${checked ? 'checked' : ''}><div><label for="check-${escapeHtml(task.id)}"><strong>${escapeHtml(task.label)}</strong></label><small>${escapeHtml(notes || task.action)}</small>${procedureDetailsMarkup(task)}${taskDetails(task)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
 }
 
+function checklistTasks(target, options) {
+  const tasks = checklistTasksForInterval(state.schedule, target, scheduleProfile(), options.currentMiles);
+  if (target !== null && target === options.target && options.next === null && options.missed !== null) {
+    const taskIds = new Set(tasks.map(task => task.id));
+    const laterTasks = checklistTasksForInterval(state.schedule, null, scheduleProfile(), options.currentMiles);
+    tasks.push(...laterTasks.filter(task => !taskIds.has(task.id)));
+  }
+  return tasks;
+}
+
 function renderDashboard() {
   const hasProfile = Boolean(state.profile);
   $('#no-bike').classList.toggle('hidden', hasProfile);
@@ -368,7 +378,7 @@ function renderDashboard() {
     $('#previous-service').textContent = `Last verified interval: ${formatServiceDistance(options.previous)}`;
     $('#distance-left').textContent = 'Consult the exact model-year manual for later intervals.';
     $('#current-interval-title').textContent = 'No verified later interval';
-    const tasks = checklistTasksForInterval(state.schedule, null, scheduleProfile(), fromKm(state.profile.odometer, 'mi'));
+    const tasks = checklistTasks(null, options);
     $('#reset-checklist').disabled = tasks.length === 0;
     $('#current-checklist').innerHTML = `${reference}${serviceChoice}<div class="notice">Later service intervals have not been verified. Consult the official manual.</div>${tasks.map(checklistItemMarkup).join('')}`;
     updateProgress();
@@ -376,12 +386,7 @@ function renderDashboard() {
   }
   const normalized = normalizeInterval(target, state.schedule);
   const currentMiles = options.currentMiles;
-  const tasks = checklistTasksForInterval(state.schedule, target, scheduleProfile());
-  if (options.next === null && options.missed !== null) {
-    const taskIds = new Set(tasks.map(task => task.id));
-    const laterTasks = checklistTasksForInterval(state.schedule, null, scheduleProfile(), currentMiles);
-    tasks.push(...laterTasks.filter(task => !taskIds.has(task.id)));
-  }
+  const tasks = checklistTasks(target, options);
   const previous = serviceIntervals(toKm(target, 'mi'), state.schedule).previous;
   const withinServiceWindow = Math.abs(currentMiles - target) <= SERVICE_WINDOW_MILES + 1e-9;
   const windowStatus = withinServiceWindow
@@ -448,12 +453,17 @@ function scheduleSourceMarkup() {
   return `<details class="task-details checklist-reference"><summary>Service schedule source</summary><p>${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.</p></details>`;
 }
 
-function renderSchedule() {
+function renderSchedule(interval) {
   if (!profileReady()) {
     $('#interval-chips').innerHTML = '<div class="notice">Select a listed motorcycle to see its service intervals.</div>';
+    $('#schedule-preview').classList.add('hidden');
+    $('#schedule-list').innerHTML = '';
+    state.previewScheduleKey = null;
+    state.previewInterval = null;
     return;
   }
   const scheduleKey = serviceScheduleKey();
+  const previewKey = `${state.profile.id}:${scheduleKey}`;
   const records = state.history.filter(entry => (entry.profileId || 'primary') === state.profile.id &&
     entry.serviceScheduleKey === scheduleKey &&
     Number.isFinite(entry.serviceIntervalMiles));
@@ -461,15 +471,26 @@ function renderSchedule() {
   const intervals = new Set(state.schedule.intervalsMiles);
   for (const entry of records) intervals.add(entry.serviceIntervalMiles);
   if (target !== null) intervals.add(target);
+  if (state.previewScheduleKey !== previewKey) {
+    state.previewScheduleKey = previewKey;
+    state.previewInterval = null;
+  }
+  const requested = Number(interval);
+  if (interval !== undefined && intervals.has(requested)) state.previewInterval = requested;
+  if (!intervals.has(state.previewInterval)) state.previewInterval = target ?? state.schedule.intervalsMiles[0];
   $('#interval-chips').innerHTML = [...intervals].sort((a, b) => a - b).map(miles => {
     const entries = records.filter(entry => entry.serviceIntervalMiles === miles);
     const status = entries.length ? 'Completed' : 'Not recorded';
     const current = miles === target && !entries.length ? ' · Current checklist' : '';
-    return `<div class="schedule-row" role="listitem"><strong>${formatServiceDistance(miles)}</strong><span class="pill">${status}${current}</span></div>`;
+    return `<div class="schedule-row" role="listitem"><button class="interval-preview" type="button" data-preview-miles="${miles}" aria-pressed="${miles === state.previewInterval}"><strong>${formatServiceDistance(miles)}</strong><span class="pill">${status}${current}</span></button></div>`;
   }).join('');
   if (state.schedule.coverage?.throughMiles === undefined) {
     $('#interval-chips').innerHTML += `<p>After ${formatServiceDistance(state.schedule.repeatAfterMiles)}, the schedule repeats every ${formatServiceDistance(state.schedule.repeatEveryMiles)}. Recorded and current later intervals are shown above.</p>`;
   }
+  const tasks = checklistTasks(state.previewInterval, serviceChecklistOptions());
+  $('#schedule-preview').classList.remove('hidden');
+  $('#schedule-interval-title').textContent = formatServiceDistance(state.previewInterval);
+  $('#schedule-list').innerHTML = tasks.map(task => `<li>${escapeHtml(task.label)}</li>`).join('');
 }
 
 function renderHistory() {
@@ -766,6 +787,13 @@ function bindEvents() {
     renderDashboard();
     renderSchedule();
     renderHistory();
+  });
+  $('#interval-chips').addEventListener('click', event => {
+    const button = event.target.closest('button[data-preview-miles]');
+    if (!button) return;
+    const miles = Number(button.dataset.previewMiles);
+    renderSchedule(miles);
+    $(`#interval-chips button[data-preview-miles="${miles}"]`)?.focus();
   });
   $('#export-backup').addEventListener('click', exportBackup);
   $('#import-backup').addEventListener('change', async event => { try { if (event.target.files[0]) await importBackup(event.target.files[0]); } catch (error) { toast(error.message); } finally { event.target.value = ''; } });
