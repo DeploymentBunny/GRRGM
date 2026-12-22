@@ -7,7 +7,7 @@ import { specificationsForTask } from './specifications.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const DATA_VERSION = 1;
-const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, selectedInterval: 1000, deferredInstall: null };
+const state = { catalog: null, candidates: null, schedule: null, baseline: null, schedule2001: null, schedule2012: null, schedule2017: null, schedule2018: null, schedule2019: null, schedule2020: null, schedule2021: null, schedule2022: null, schedule2023: null, schedule2024: null, schedule2025: null, schedule2026: null, twinCam2017: null, procedures: null, specs: null, specs2001: null, specs2012: null, specs2017: null, specs2018: null, specs2019: null, specs2020: null, specs2021: null, specs2022: null, specs2023: null, specs2024: null, specs2025: null, specs2026: null, sources: null, profiles: [], profile: null, history: [], checklist: null, editingNew: false, deferredInstall: null };
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MOTORCYCLE_SILHOUETTE = 'assets/motorcycle-silhouette.png';
@@ -56,7 +56,7 @@ function riskLabel(risk) {
   return { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced' }[risk] || risk;
 }
 
-function taskDetails(task, expanded = false) {
+function taskDetails(task) {
   if (task.id === 'recalls') {
     return '<p><a href="https://www.harley-davidson.com/us/en/tools/service-recalls.html" target="_blank" rel="noreferrer">Motorcycle Safety Recall Information | Harley-Davidson USA</a></p>';
   }
@@ -68,7 +68,7 @@ function taskDetails(task, expanded = false) {
     const values = field.entries.length ? field.entries.map(specificationEntryMarkup).join('') : '<span>Not yet verified for this model.</span>';
     return `<li><span>${escapeHtml(field.label)}:</span> ${values}</li>`;
   }).join('');
-  return `<details class="task-details"${expanded ? ' open' : ''}><summary>Model-specific service information</summary>${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
+  return `<details class="task-details"><summary>Model-specific service information</summary>${fields ? `<ul>${fields}</ul>` : ''}<p>${escapeHtml(details.notice)}</p><p>Verify against the official manual before work.</p></details>`;
 }
 
 function specificationEntryMarkup(entry) {
@@ -182,6 +182,7 @@ async function chooseServiceChecklist(miles) {
   state.checklist.checked = retainedChecklistTasks(miles);
   await putRecord('state', state.checklist);
   renderDashboard();
+  renderSchedule();
 }
 
 function formatDistance(value, unit) {
@@ -303,14 +304,14 @@ function checklistItemMarkup(task) {
     timeTask.whicheverFirst ? 'whichever comes first' : '',
     timeTask.condition || ''
   ].filter(Boolean).join(' · ') : '';
-  const repeat = [state.schedule2017, state.schedule2018, state.schedule2019].includes(state.schedule) && timeTask && (timeTask.months || timeTask.miles) ? 'Every ' : '';
+  const repeat = [state.schedule2012, state.schedule2017, state.schedule2018, state.schedule2019].includes(state.schedule) && timeTask && (timeTask.months || timeTask.miles) ? 'Every ' : '';
   const notes = [
     task.dealerRecommended ? 'A service shop is recommended if data, tools, or skills are unavailable' : '',
     task.annual ? 'Also at least annually where specified by the schedule' : '',
     task.severeUse ? 'More frequently under severe riding conditions' : '',
     timing ? `${repeat}${timing}` : ''
   ].filter(Boolean).join(' · ');
-  return `<div class="check-item"><input id="check-${escapeHtml(task.id)}" type="checkbox" data-task-id="${escapeHtml(task.id)}" ${checked ? 'checked' : ''}><div><label for="check-${escapeHtml(task.id)}"><strong>${escapeHtml(task.label)}</strong></label><small>${escapeHtml(notes || task.action)}</small>${procedureDetailsMarkup(task)}${taskDetails(task, true)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
+  return `<div class="check-item"><input id="check-${escapeHtml(task.id)}" type="checkbox" data-task-id="${escapeHtml(task.id)}" ${checked ? 'checked' : ''}><div><label for="check-${escapeHtml(task.id)}"><strong>${escapeHtml(task.label)}</strong></label><small>${escapeHtml(notes || task.action)}</small>${procedureDetailsMarkup(task)}${taskDetails(task)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
 }
 
 function renderDashboard() {
@@ -347,7 +348,7 @@ function renderDashboard() {
   const options = serviceChecklistOptions();
   const { target } = options;
   const serviceChoice = serviceChoiceMarkup(options);
-  const reference = checklistReferenceMarkup();
+  const reference = checklistReferenceMarkup() + scheduleSourceMarkup();
   const specific = state.schedule !== state.baseline;
   const scheduleKey = options.scheduleKey;
   const scheduleChanged = state.checklist && state.checklist.scheduleKey !== scheduleKey && (state.checklist.scheduleKey || specific);
@@ -407,20 +408,12 @@ function updateProgress() {
   $('#progress-pill').textContent = `${checked} / ${boxes.length}`;
 }
 
-function renderSchedule(interval = state.selectedInterval) {
-  state.selectedInterval = Number(interval);
-  const ready = profileReady();
-  $('#interval-chips').innerHTML = !ready ? '' : state.schedule.intervalsMiles.map(miles => `<button class="interval-chip ${miles === state.selectedInterval ? 'active' : ''}" data-miles="${miles}" role="listitem" type="button">${formatServiceDistance(miles)}</button>`).join('');
-  const currentTarget = ready ? state.checklist?.targetMiles ?? serviceIntervals(state.profile.odometer, state.schedule).next : null;
-  const currentTaskIds = new Set(checklistTasksForInterval(state.schedule, currentTarget, scheduleProfile(),
-    fromKm(state.profile?.odometer, 'mi')).map(task => task.id));
-  const intervalTasks = ready ? tasksForInterval(state.schedule, state.selectedInterval, scheduleProfile()) : [];
-  const tasks = intervalTasks.filter(task => !currentTaskIds.has(task.id));
+function scheduleSourceMarkup() {
   const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.schedule2012 ? 2012 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule === state.schedule2022 ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : null;
   const pages = state.schedule === state.twinCam2017 ? '12–13' : year === 2001
     ? state.schedule2001.sourcePages.Sportster
     : year === 2012
-    ? state.schedule2012.sourcePages['CVO Touring']
+    ? '258–260 (printed pages 244–246)'
     : year === 2026
     ? state.schedule2026.sourcePages.Touring
     : year === 2025
@@ -451,10 +444,32 @@ function renderSchedule(interval = state.selectedInterval) {
   const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2012 ? 'hd-2012-flhtcuse7-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : year === 2026 ? 'hd-2026-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
   const sourceTitle = year === 2001 || year === 2012 || year === 2019 || year >= 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
   const sourceReference = source?.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>` : escapeHtml(sourceTitle);
-  $('#schedule-notice').innerHTML = !ready ? 'Your model is not available yet. Select a listed model or consult the correct official manual.' : year ? `${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.` : 'General baseline only; not verified for the selected model year and configuration. Consult the correct official schedule.';
-  $('#schedule-interval-title').textContent = !ready ? 'No verified schedule' : formatServiceDistance(state.selectedInterval);
-  $('#schedule-count').textContent = `${intervalTasks.length} items`;
-  $('#schedule-list').innerHTML = `${ready && currentTaskIds.size ? '<div class="notice">Items already on the checkable Current checklist are omitted here so each task appears only once.</div>' : ''}${tasks.map(task => `<div class="schedule-row"><div><strong>${escapeHtml(task.label)}</strong><p>${escapeHtml([task.action, task.annual ? 'annually or at the specified interval, whichever comes first' : '', task.manualRequired ? 'official manual required' : ''].filter(Boolean).join(' · '))}</p>${procedureDetailsMarkup(task)}${taskDetails(task)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`).join('')}`;
+  if (!year) return '';
+  return `<details class="task-details checklist-reference"><summary>Service schedule source</summary><p>${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.</p></details>`;
+}
+
+function renderSchedule() {
+  if (!profileReady()) {
+    $('#interval-chips').innerHTML = '<div class="notice">Select a listed motorcycle to see its service intervals.</div>';
+    return;
+  }
+  const scheduleKey = serviceScheduleKey();
+  const records = state.history.filter(entry => (entry.profileId || 'primary') === state.profile.id &&
+    entry.serviceScheduleKey === scheduleKey &&
+    Number.isFinite(entry.serviceIntervalMiles));
+  const target = state.checklist?.targetMiles ?? serviceIntervals(state.profile.odometer, state.schedule).next;
+  const intervals = new Set(state.schedule.intervalsMiles);
+  for (const entry of records) intervals.add(entry.serviceIntervalMiles);
+  if (target !== null) intervals.add(target);
+  $('#interval-chips').innerHTML = [...intervals].sort((a, b) => a - b).map(miles => {
+    const entries = records.filter(entry => entry.serviceIntervalMiles === miles);
+    const status = entries.length ? 'Completed' : 'Not recorded';
+    const current = miles === target && !entries.length ? ' · Current checklist' : '';
+    return `<div class="schedule-row" role="listitem"><strong>${formatServiceDistance(miles)}</strong><span class="pill">${status}${current}</span></div>`;
+  }).join('');
+  if (state.schedule.coverage?.throughMiles === undefined) {
+    $('#interval-chips').innerHTML += `<p>After ${formatServiceDistance(state.schedule.repeatAfterMiles)}, the schedule repeats every ${formatServiceDistance(state.schedule.repeatEveryMiles)}. Recorded and current later intervals are shown above.</p>`;
+  }
 }
 
 function renderHistory() {
@@ -748,9 +763,10 @@ function bindEvents() {
     if (!id || !confirm('Delete this service entry?')) return;
     await deleteRecord('history', id);
     state.history = state.history.filter(entry => entry.id !== id);
+    renderDashboard();
+    renderSchedule();
     renderHistory();
   });
-  $('#interval-chips').addEventListener('click', event => { if (event.target.dataset.miles) renderSchedule(event.target.dataset.miles); });
   $('#export-backup').addEventListener('click', exportBackup);
   $('#import-backup').addEventListener('change', async event => { try { if (event.target.files[0]) await importBackup(event.target.files[0]); } catch (error) { toast(error.message); } finally { event.target.value = ''; } });
   $('#report-issue').addEventListener('click', reportIssue);

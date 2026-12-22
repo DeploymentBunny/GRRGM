@@ -28,6 +28,23 @@ assert.equal(schedule.repeatFromMiles, 5000);
 assert.equal(serviceIntervals(50101 * 1.609344, schedule).next, 55000);
 
 const idsAt = miles => new Set(tasksForInterval(schedule, miles, profile).map(task => task.id));
+assert.ok(idsAt(1000).size >= 19, 'The first service must include all applicable manual table rows.');
+assert.ok(idsAt(5000).size >= 17, 'The 5,000-mile service must include all applicable manual table rows.');
+for (const id of ['oil-brake-lines', 'clutch-fluid-level', 'drive-belt', 'controls', 'jiffy', 'fuel-lines',
+  'brake-fluid-level', 'brakes', 'electrical', 'air-suspension', 'latches', 'exhaust', 'road-test']) {
+  assert.ok(idsAt(1000).has(id) && idsAt(5000).has(id), `${id} must be present at both services`);
+}
+assert.ok(!idsAt(1000).has('air-cleaner'));
+assert.ok(idsAt(5000).has('air-cleaner'));
+assert.ok(idsAt(1000).has('steering-lubrication'));
+assert.ok(!idsAt(50000).has('steering-lubrication'));
+assert.ok(idsAt(25000).has('steering-adjustment'));
+assert.ok(idsAt(50000).has('steering-adjustment'));
+assert.ok(!idsAt(5000).has('windshield'));
+assert.ok(idsAt(10000).has('windshield'));
+assert.ok(!idsAt(95000).has('fuel-filter'));
+assert.ok(idsAt(100000).has('fuel-filter'));
+assert.ok(idsAt(200000).has('fuel-filter'));
 assert.ok(idsAt(1000).has('engine-oil'));
 assert.ok(idsAt(1000).has('primary-lube'));
 assert.ok(idsAt(1000).has('transmission-lube'));
@@ -38,6 +55,8 @@ assert.ok(tasksForInterval(schedule, 55000, profile).some(task => task.id === 'e
 assert.ok(tasksForInterval(schedule, 60000, profile).some(task => task.id === 'primary-lube'));
 assert.ok(distanceTasksForInterval(schedule, 30000, profile).some(task => task.id === 'spark-plugs'));
 assert.ok(checklistTasksForInterval(schedule, 5000, profile, 5000).some(task => task.id === 'brake-fluid'));
+assert.ok(checklistTasksForInterval(schedule, 5000, profile, 5000).some(task => task.id === 'battery'));
+assert.ok(checklistTasksForInterval(schedule, 5000, profile, 5000).some(task => task.id === 'rear-sprocket-isolators'));
 
 const fieldsFor = (taskId, label) => specificationsForTask(specifications, model, taskId).fields
   .find(field => field.label === label).entries;

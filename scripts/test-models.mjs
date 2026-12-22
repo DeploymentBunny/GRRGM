@@ -9,6 +9,7 @@ import { fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist, SE
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const catalog = await read('../data/catalog.json');
 const candidates = await read('../data/nhtsa-models.json');
+const sourceData = await read('../data/sources.json');
 const procedures = await read('../data/procedures.json');
 const specs = await read('../data/specifications.json');
 const baseline = await read('../data/schedules/common-m8.json');
@@ -39,9 +40,14 @@ const profile = { ...model, id: 'primary', modelCode: model.code, model: `${mode
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(index, /id="time-tasks"/);
 assert.doesNotMatch(index, /id="time-distance-list"/);
-assert.match(index, /id="app-version" class="version">App v0\.1\.12</);
+assert.match(index, /id="app-version" class="version">App v0\.1\.13</);
 assert.doesNotMatch(index, /data-view="procedures"|id="view-procedures"/);
 assert.match(index, /id="install-button" class="button button-ghost"/);
+const historyForm = index.match(/<form id="history-form"[\s\S]*?<\/form>/)?.[0];
+assert.ok(historyForm);
+assert.match(historyForm, /<button[^>]*value="cancel"[^>]*formnovalidate[^>]*aria-label="Close"/);
+assert.match(historyForm, /<button[^>]*value="cancel"[^>]*formnovalidate[^>]*>Cancel<\/button>/);
+assert.match(historyForm, /id="history-title-input"[^>]*required/);
 assert.equal(model.name, 'Street Glide Special');
 assert.equal(profileModel(catalog, profile), model);
 const roadKing = findModel(catalog, 2017, 'FLHR');
@@ -473,7 +479,7 @@ class TestFileReader {
 const app = (await readFile(new URL('../js/app.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\r?\n/gm, '')
   .replace(/\binit\(\);\s*$/, '');
-const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, baseline, schedule, schedule2001, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs, specs2001, specs2017, specs2018, specs2019, specs2020, specs2021, specs2022, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist, SERVICE_WINDOW_MILES,
+const context = { document, window: { addEventListener() {} }, crypto: { randomUUID: () => `new-id-${++nextId}` }, FileReader: TestFileReader, confirm: () => confirmDelete, console: { error() {} }, catalog, candidates, sourceData, baseline, schedule, schedule2001, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, specs, specs2001, specs2017, specs2018, specs2019, specs2020, specs2021, specs2022, specs2023, profile, findModel, modelsForYear, candidatesForYear, findCandidate, profileModel, selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile, specificationsForTask, fromKm, toKm, normalizeInterval, serviceIntervals, migrateChecklist, SERVICE_WINDOW_MILES,
   getRecord: async (store, id) => {
     if (failChecklistRead && store === 'state' && id === 'current') throw new Error('Simulated read failure');
     return stores[store].get(id);
@@ -510,6 +516,7 @@ state.schedule2022 = schedule2022;
 state.schedule = schedule;
 state.profile = profile;
 state.sources = { sources: [{ id: 'hd-2017-touring-owner', title: '2017 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2018-touring-owner', title: '2018 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2019-touring-owner', title: '2019 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2017-schedule', url: 'https://example.test/2017' }, { id: 'hd-2018-schedule', url: 'https://example.test/2018' }, { id: 'hd-2020-schedule', title: '2020 provided PDF (no public link)' }, { id: 'hd-2020-touring-owner', title: '2020 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2021-touring-owner', title: '2021 Touring owner manual', reviewed: '2026-12-13' }, { id: 'hd-2022-softail-fl-schedule', title: '2022 Softail FL', url: 'https://example.test/2022-fl' }, { id: 'hd-2022-softail-fx-schedule', title: '2022 Softail FX', url: 'https://example.test/2022-fx' }, { id: 'hd-2022-touring-flht-schedule', title: '2022 FLHT Touring', url: 'https://example.test/2022-flht' }, { id: 'hd-2022-touring-owner', title: '2022 Touring owner manual', reviewed: '2026-12-13' }] };
+state.sources.sources.push(...sourceData.sources.filter(source => !state.sources.sources.some(existing => existing.id === source.id)));
 state.sources.sources.find(item => item.id === 'hd-2017-schedule').title = '2017 official schedule';
 state.sources.sources.find(item => item.id === 'hd-2017-schedule').reviewed = '2026-12-13';
 state.sources.sources.find(item => item.id === 'hd-2018-schedule').title = '2018 official schedule';
@@ -528,8 +535,8 @@ state.specs2023 = specs2023;
 globalThis.hooks = { state, taskDetails, profileReady, renderDashboard, renderSchedule, serviceChecklistOptions, chooseServiceChecklist, openHistoryDialog, renderBikeForm, renderGarage, updateModelPresets, applyModelPreset, bindEvents, loadLocalData, importBackup };
 `, context);
 const { hooks } = context;
-hooks.state.sources.sources.push({ id: 'hd-2001-sportster-owner', title: '2001 XLH Models Owner manual', reviewed: '2026-12-21' });
-hooks.state.sources.sources.push({ id: 'hd-2023-touring-owner', title: '2023 Touring owner manual', reviewed: '2026-12-13' });
+Object.assign(hooks.state.sources.sources.find(item => item.id === 'hd-2001-sportster-owner'), { title: '2001 XLH Models Owner manual', reviewed: '2026-12-21' });
+Object.assign(hooks.state.sources.sources.find(item => item.id === 'hd-2023-touring-owner'), { title: '2023 Touring owner manual', reviewed: '2026-12-13' });
 const roadKing2022 = findModel(catalog, 2022, 'FLHR');
 hooks.state.profile = { ...roadKing2022, id: 'primary', modelCode: roadKing2022.code };
 const recallDetails = hooks.taskDetails({ id: 'recalls' });
@@ -565,7 +572,7 @@ hooks.renderDashboard();
 hooks.renderSchedule();
 assert.equal(element('#next-service-miles').textContent, '1,000 mi (≈ 1,609 km)');
 assert.equal(element('#current-interval-title').textContent, '1,000 mi (≈ 1,609 km) service');
-assert.equal(element('#schedule-interval-title').textContent, '1,000 mi (≈ 1,609 km)');
+assert.match(element('#interval-chips').innerHTML, /1,000 mi \(≈ 1,609 km\).*Not recorded · Current checklist/);
 assert.match(element('#current-checklist').innerHTML, /Check battery, terminal torque and clean connections/);
 assert.match(element('#current-checklist').innerHTML, /12 months/);
 assert.match(element('#current-checklist').innerHTML, /type="checkbox"/);
@@ -578,7 +585,7 @@ assert.match(element('#current-checklist').innerHTML, /Replace spark plugs/);
 assert.match(element('#current-checklist').innerHTML, /24 months.*30,000 mi \(≈ 48,280 km\)/);
 assert.doesNotMatch(element('#current-checklist').innerHTML, /Replace fuel filter/);
 hooks.renderSchedule(5000);
-assert.match(element('#schedule-list').innerHTML, /Procedure steps: Air filter/);
+assert.doesNotMatch(element('#interval-chips').innerHTML, /Procedure steps|Air filter/);
 hooks.renderSchedule(1000);
 hooks.state.profile = { ...profile, odometer: toKm(1500, 'mi') };
 hooks.renderDashboard();
@@ -599,12 +606,24 @@ hooks.renderDashboard();
 assert.match(element('#current-checklist').innerHTML, /data-task-id="spark-plugs" checked/);
 hooks.state.profile = profile;
 hooks.renderDashboard();
-assert.match(element('#interval-chips').innerHTML, /data-miles="5000"[^>]*>5,000 mi \(≈ 8,047 km\)/);
+assert.match(element('#interval-chips').innerHTML, /5,000 mi \(≈ 8,047 km\)/);
 assert.match(element('#current-checklist').innerHTML, /engine oil/i);
 assert.match(element('#current-checklist').innerHTML, /Front tire pressure/);
 assert.match(element('#current-checklist').innerHTML, /spokes/i, 'old factory defaults must not hide unconfirmed wheel checks');
-assert.doesNotMatch(element('#schedule-list').innerHTML, /engine oil|Check front and rear axle nut torque/i);
-assert.match(element('#schedule-list').innerHTML, /omitted here so each task appears only once/i);
+assert.doesNotMatch(element('#interval-chips').innerHTML, /engine oil|Check front and rear axle nut torque/i);
+assert.match(element('#interval-chips').innerHTML, /Not recorded/);
+hooks.state.history = [
+  { profileId: 'primary', serviceScheduleKey: '2017-m8:2017:FLHXS:Touring:', serviceIntervalMiles: 1000 },
+  { profileId: 'other', serviceScheduleKey: '2017-m8:2017:FLHXS:Touring:', serviceIntervalMiles: 5000 },
+  { profileId: 'primary', serviceScheduleKey: 'other-model', serviceIntervalMiles: 10000 },
+  { profileId: 'primary', title: '15,000 mi service' }
+];
+hooks.renderSchedule();
+assert.match(element('#interval-chips').innerHTML, /1,000 mi \(≈ 1,609 km\)<\/strong><span class="pill">Completed/);
+assert.match(element('#interval-chips').innerHTML, /5,000 mi \(≈ 8,047 km\)<\/strong><span class="pill">Not recorded/);
+assert.match(element('#interval-chips').innerHTML, /10,000 mi \(≈ 16,093 km\)<\/strong><span class="pill">Not recorded/);
+assert.match(element('#interval-chips').innerHTML, /15,000 mi \(≈ 24,140 km\)<\/strong><span class="pill">Not recorded/);
+hooks.state.history = [];
 assert.match(element('#current-checklist').innerHTML, /19–28\.5 N·m/);
 assert.match(element('#current-checklist').innerHTML, /Every 24 months.*30,000 mi \(≈ 48,280 km\).*whichever comes first/i);
 hooks.state.profile = { ...profile, odometer: toKm(95000, 'mi') };
@@ -624,14 +643,14 @@ hooks.state.schedule = schedule2019;
 assert.equal(hooks.profileReady(), true);
 hooks.renderDashboard();
 hooks.renderSchedule(5000);
-assert.match(element('#schedule-notice').innerHTML, /2019 Touring owner manual.*Japan/);
+assert.match(element('#current-checklist').innerHTML, /2019 Touring owner manual.*Japan/);
 assert.match(element('#current-checklist').innerHTML, /2019 Touring owner manual/);
 assert.match(element('#current-checklist').innerHTML, /19–28\.5 N·m/);
 hooks.state.profile = profile;
 hooks.state.schedule = schedule;
 hooks.renderDashboard();
 hooks.renderSchedule(5000);
-assert.doesNotMatch(element('#schedule-list').innerHTML, /front and rear axle nut torque/i);
+assert.doesNotMatch(element('#interval-chips').innerHTML, /front and rear axle nut torque/i);
 hooks.state.profile = null;
 assert.doesNotThrow(() => hooks.renderSchedule(), 'rendering schedules with an empty garage must not require motorcycle settings');
 hooks.state.profile = profile;
@@ -698,8 +717,7 @@ for (const invalid of [
     assert.doesNotMatch(element('#equipment-display').textContent, /107|114|clutch/i);
     assert.equal(element('#reset-checklist').disabled, true);
   }
-  assert.equal(element('#interval-chips').innerHTML, '');
-  assert.equal(element('#schedule-list').innerHTML, '');
+  assert.match(element('#interval-chips').innerHTML, /Select a listed motorcycle/);
 }
 
 hooks.state.profile = profile;
@@ -776,12 +794,13 @@ hooks.state.schedule = selectSchedule(profile2001, baseline, null, null, null, n
 assert.equal(hooks.profileReady(), true);
 assert.match(hooks.taskDetails({ id: 'engine-oil' }), /3\.0 qt \(2\.84 L\), with filter/);
 hooks.renderDashboard();
-assert.match(element('#current-checklist').innerHTML, /<details class="task-details" open>/);
+assert.match(element('#current-checklist').innerHTML, /<details class="task-details"><summary>Model-specific service information/);
+assert.doesNotMatch(element('#current-checklist').innerHTML, /<details class="task-details" open>/);
 assert.match(element('#current-checklist').innerHTML, /3\.0 qt \(2\.84 L\), with filter/);
 assert.match(element('#current-checklist').innerHTML, /Harley-Davidson HD 360 SAE 20W-50/);
 hooks.renderSchedule(10000);
-assert.match(element('#schedule-notice').innerHTML, /2001 XLH Models Owner manual, PDF pages 158-159, 161-202/);
-assert.match(element('#schedule-list').innerHTML, /11-18 ft-lb \(14\.9-24\.4 N·m\)/);
+assert.match(element('#current-checklist').innerHTML, /2001 XLH Models Owner manual, PDF pages 158-159, 161-202/);
+assert.match(element('#current-checklist').innerHTML, /11-18 ft-lb \(14\.9-24\.4 N·m\)/);
 assert.match(element('#current-checklist').innerHTML, /Manual reference specifications · 2001 Sportster 1200 Custom/);
 assert.match(element('#current-checklist').innerHTML, /HD-6R12/);
 assert.match(element('#current-checklist').innerHTML, /0\.038-0\.043 in \(0\.97-1\.09 mm\)/);
@@ -822,7 +841,7 @@ assert.equal(hooks.profileReady(), false);
 hooks.renderDashboard();
 hooks.renderSchedule();
 assert.equal(element('#next-service-miles').textContent, 'Unavailable');
-assert.equal(element('#interval-chips').innerHTML, '');
+assert.match(element('#interval-chips').innerHTML, /Select a listed motorcycle/);
 hooks.renderBikeForm();
 assert.equal(element('#bike-model-preset').value, '__other__');
 assert.equal(element('#bike-model').value, 'Street Glide');
@@ -858,7 +877,7 @@ hooks.state.schedule = schedule2018;
 hooks.renderDashboard();
 hooks.renderSchedule();
 assert.match(element('#current-checklist').innerHTML, /clutch adjustment/i);
-assert.match(element('#schedule-notice').innerHTML, /PDF pages 13–14/);
+assert.match(element('#current-checklist').innerHTML, /PDF pages 13–14/);
 
 element('#bike-year').value = '2020';
 element('#bike-year').listeners.change();
@@ -872,8 +891,7 @@ hooks.state.schedule = schedule2020;
 hooks.renderDashboard();
 hooks.renderSchedule();
 assert.match(element('#current-checklist').innerHTML, /engine oil/i);
-assert.match(element('#schedule-notice').innerHTML, /2020 Touring owner manual.*PDF pages 267–270 \(printed pages 255–258\)/);
-assert.doesNotMatch(element('#schedule-notice').innerHTML, /href=/);
+assert.match(element('#current-checklist').innerHTML, /2020 Touring owner manual.*PDF pages 267–270 \(printed pages 255–258\)/);
 assert.match(element('#current-checklist').innerHTML, /4\.5 L \(4\.75 US qt\), including filter/);
 element('#bike-year').value = '2020';
 element('#bike-year').listeners.change();
@@ -886,7 +904,7 @@ hooks.renderSchedule();
 assert.equal(saved.at(-1)[1].clutch, 'Cable');
 assert.match(element('#current-checklist').innerHTML, /clutch adjustment/i);
 assert.doesNotMatch(element('#current-checklist').innerHTML, /clutch fluid|coolant/i);
-assert.match(element('#schedule-notice').innerHTML, /PDF pages 19–20/);
+assert.match(element('#current-checklist').innerHTML, /PDF pages 19–20/);
 
 const model2021 = catalog.models.find(model => model.year === 2021 && model.code === 'FLHX');
 hooks.state.profile = { ...model2021, id: 'primary', modelCode: model2021.code, model: `${model2021.name} (${model2021.code})`, odometer: 0, distanceUnit: 'mi' };
@@ -896,7 +914,7 @@ hooks.renderDashboard();
 hooks.renderSchedule();
 assert.match(element('#current-checklist').innerHTML, /4\.5 L \(4\.75 US qt\), including filter/);
 assert.match(element('#current-checklist').innerHTML, /19–28\.5 N·m \(14–21 ft-lb\)/);
-assert.match(element('#schedule-notice').innerHTML, /2021 Touring owner manual.*PDF pages 261–264/);
+assert.match(element('#current-checklist').innerHTML, /2021 Touring owner manual.*PDF pages 261–264/);
 
 element('#bike-year').value = '2022';
 element('#bike-year').listeners.change();
@@ -908,7 +926,7 @@ hooks.renderDashboard();
 hooks.renderSchedule();
 assert.equal(hooks.profileReady(), true);
 assert.match(element('#current-checklist').innerHTML, /clutch system/i);
-assert.match(element('#schedule-notice').innerHTML, /2022 Softail FL.*PDF pages 3–23/);
+assert.match(element('#current-checklist').innerHTML, /2022 Softail FL.*PDF pages 3–23/);
 hooks.state.profile.odometer = toKm(50000, 'mi');
 hooks.state.checklist = {
   id: 'current',
@@ -933,17 +951,19 @@ element('#bike-model-preset').value = 'FXLRST';
 element('#bike-model-preset').listeners.change();
 await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
 hooks.state.schedule = schedule2022;
+hooks.renderDashboard();
 hooks.renderSchedule();
 assert.equal(saved.at(-1)[1].engine, '117');
-assert.match(element('#schedule-notice').innerHTML, /2022 Softail FX.*PDF pages 3–23/);
+assert.match(element('#current-checklist').innerHTML, /2022 Softail FX.*PDF pages 3–23/);
 element('#bike-year').value = '2022';
 element('#bike-year').listeners.change();
 element('#bike-model-preset').value = 'FLHTK';
 element('#bike-model-preset').listeners.change();
 await element('#bike-form').listeners.submit({ preventDefault() {}, submitter: { value: 'default' } });
 hooks.state.schedule = schedule2022;
+hooks.renderDashboard();
 hooks.renderSchedule();
-assert.match(element('#schedule-notice').innerHTML, /2022 FLHT Touring.*PDF pages 3–23/);
+assert.match(element('#current-checklist').innerHTML, /2022 FLHT Touring.*PDF pages 3–23/);
 
 hooks.state.profile = { id: 'primary', year: 2025, model: 'My missing model', modelCode: '', odometer: 0, distanceUnit: 'mi' };
 hooks.state.checklist = { id: 'current', targetMiles: 1000, checked: ['engine-oil'] };

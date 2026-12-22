@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.13 - 2026-12-22
+
+### Fixed
+- Complete the 2012 FLHTCUSE7 checklist using every applicable item and interval in the owner's manual, including annual and tire-change items.
+- Allow the service-history dialog to be cancelled or closed without completing required fields.
+
+### Changed
+- Keep service tasks and their source references in the checklist. The interval view now lists intervals and marks only those with matching recorded service history as completed.
+- Keep model-specific service information collapsed until opened.
+
 ## 0.1.12 - 2026-12-21
 
 ### Added

@@ -22,7 +22,7 @@
         <p id="bike-summary">Twin Cam, Milwaukee-Eight and selected Evolution models</p>
       </div>
       <div class="header-actions">
-        <span id="app-version" class="version">App v0.1.12</span>
+        <span id="app-version" class="version">App v0.1.13</span>
         <button id="install-button" class="button button-ghost" type="button">Install</button>
       </div>
     </div>
@@ -71,10 +71,8 @@
 
     <section id="view-schedule" class="view" aria-labelledby="schedule-title">
       <div class="section-heading"><div><p class="eyebrow">Model-year schedule</p><h2 id="schedule-title">Service intervals</h2></div></div>
-      <div class="notice"><strong>How to read the schedule:</strong> Verify all intervals against the official manual for your motorcycle. The current checklist is available from 100 mi (about 161 km) before through 100 mi after each interval. This buffer does not change the official schedule.</div>
-      <div id="schedule-notice" class="notice"></div>
-      <div id="interval-chips" class="interval-chips" role="list"></div>
-      <section class="panel"><div class="panel-title-row"><div><p class="eyebrow">Selected interval</p><h3 id="schedule-interval-title">1,000 mi</h3></div><span id="schedule-count" class="pill">—</span></div><div id="schedule-list" class="schedule-list"></div></section>
+      <div class="notice">Completed means a service was recorded for that exact interval. Older entries without an interval are not matched automatically.</div>
+      <section class="panel"><div id="interval-chips" class="schedule-list" role="list"></div></section>
     </section>
 
     <section id="view-history" class="view" aria-labelledby="history-title">
@@ -88,7 +86,7 @@
         <section class="panel"><h3>Backup</h3><p>Export all motorcycles, photos, checklists, and service history to JSON. Import replaces data only after validation.</p><div class="panel-actions"><button id="export-backup" class="button" type="button">Export</button><label class="button button-ghost file-label">Import<input id="import-backup" type="file" accept="application/json"></label></div></section>
         <section class="panel"><h3>Report an error</h3><p>Create a GitHub issue with the selected model year, family, and data version. Never include personal information in the report.</p><button id="report-issue" class="button" type="button">Report incorrect information</button></section>
         <section class="panel"><h3>Sources and data quality</h3><p>Each published item has a source and review date. Numerical torque values are blocked until double-verified for the exact model and joint.</p><div id="source-list" class="source-list"></div></section>
-        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">App v0.1.12 · Data v1 · reviewed 2026-12-21</p></section>
+        <section class="panel"><h3>About the app</h3><p>Free and independent. No sign-in, analytics, or cloud storage. Harley-Davidson and model names belong to their respective owners.</p><button id="show-disclaimer" class="button button-ghost" type="button">View full disclaimer</button><p class="version">App v0.1.13 · Data v1 · reviewed 2026-12-22</p></section>
       </div>
     </section>
   </main>
@@ -118,14 +116,14 @@
 
   <dialog id="history-dialog" class="modal">
     <form id="history-form" method="dialog">
-      <div class="modal-heading"><div><p class="eyebrow">Service history</p><h2>New entry</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <div class="modal-heading"><div><p class="eyebrow">Service history</p><h2>New entry</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="form-grid">
         <label>Date<input id="history-date" type="date" required></label>
         <label><span>Odometer (<span id="history-unit-label">mi</span>)</span><input id="history-odometer" type="number" min="0" step="any" required></label>
         <label class="span-2">Title<input id="history-title-input" maxlength="100" required placeholder="e.g., 10,000 mi service"></label>
         <label class="span-2">Notes<textarea id="history-notes" rows="4" maxlength="2000"></textarea></label>
       </div>
-      <div class="modal-actions"><button class="button button-ghost" value="cancel">Cancel</button><button id="save-history" class="button" value="default">Save locally</button></div>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel" formnovalidate>Cancel</button><button id="save-history" class="button" value="default">Save locally</button></div>
     </form>
   </dialog>
 
