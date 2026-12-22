@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.28 - 2026-12-22
+
+### Changed
+- Move the 2001 XL1200C and 2012 FLHTCUSE7 owner-manual overviews from the checklist to a Motorcycle tab between Checklist and Schedule.
+
+## 0.1.27 - 2026-12-22
+
+### Changed
+- Make the missed-service checklist prompt more compact and dismiss it after a choice, including after reload.
+
 ## 0.1.26 - 2026-12-22
 
 ### Fixed

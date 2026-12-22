@@ -96,17 +96,26 @@ function procedureDetailsMarkup(task) {
 
 function checklistReferenceMarkup() {
   const model = profileModel(state.catalog, state.profile);
-  if (model?.year === 2001) {
-    return `<details class="task-details checklist-reference"><summary>Manual reference specifications · ${escapeHtml(model.year)} ${escapeHtml(model.name)}</summary><div class="spec-list">${specificationOverviewMarkup(state.specs2001, model)}</div></details>`;
-  }
-  if (model?.year === 2012) {
-    return `<details class="task-details checklist-reference"><summary>Manual reference specifications · ${escapeHtml(model.year)} ${escapeHtml(model.name)}</summary><div class="spec-list">${specificationOverviewMarkup(state.specs2012, model)}</div></details>`;
-  }
   if (model?.engineFamily === 'Milwaukee-Eight' && ![2017, 2018, 2019].includes(Number(model.year))) {
     const entries = state.specs.verified.map(spec => `<div class="spec-item"><span>${escapeHtml(spec.label)} · ${escapeHtml(spec.scope)}</span>${specificationEntryMarkup({ ...spec, condition: spec.scope, reference: spec.scope })}</div>`).join('');
     return `<details class="task-details checklist-reference"><summary>General maintenance references · Milwaukee-Eight</summary><div class="spec-list">${entries}</div><p>${escapeHtml(state.specs.torqueNotice)}</p></details>`;
   }
   return '';
+}
+
+function renderMotorcycle() {
+  const container = $('#motorcycle-info');
+  if (!state.profile) {
+    container.innerHTML = '<div class="notice">Add a motorcycle to see its information.</div>';
+    return;
+  }
+  const model = profileModel(state.catalog, state.profile);
+  const data = model?.year === 2001 ? state.specs2001 : model?.year === 2012 ? state.specs2012 : null;
+  if (!data) {
+    container.innerHTML = '<div class="notice">A motorcycle overview has not yet been verified for this model. Available service specifications remain in the checklist.</div>';
+    return;
+  }
+  container.innerHTML = `<section class="panel"><h3>${escapeHtml(model.year)} ${escapeHtml(model.name)} (${escapeHtml(model.code)})</h3><p>Manual reference specifications. Verify against the official manual before work.</p><div class="spec-list">${specificationOverviewMarkup(data, model)}</div></section>`;
 }
 
 function serviceScheduleKey() {
@@ -154,13 +163,16 @@ function serviceChecklistOptions() {
 }
 
 function serviceChoiceMarkup(options) {
-  if (options.missed === null) return '';
+  if (options.missed === null ||
+      (state.checklist?.scheduleKey === options.scheduleKey &&
+       state.checklist.serviceChoiceForMissedMiles === options.missed &&
+       state.checklist.serviceChoiceMiles === options.target)) return '';
   const next = options.choices.find(miles => miles !== options.missed);
   const missed = formatServiceDistance(options.missed);
   const nextAction = next === undefined
     ? '<p>No later service interval has been verified for this model. Consult the official manual.</p>'
-    : `<button class="button button-small ${options.target === next ? '' : 'button-ghost'}" type="button" data-service-target="${next}" aria-pressed="${options.target === next}">Use ${formatServiceDistance(next)} checklist early</button>`;
-  return `<div class="notice service-choice"><p>The ${missed} service window has passed. Choose whether to do that interval now or move to the next service early.</p><div class="panel-actions"><button class="button button-small ${options.target === options.missed ? '' : 'button-ghost'}" type="button" data-service-target="${options.missed}" aria-pressed="${options.target === options.missed}">Use missed ${missed} checklist</button>${nextAction}</div></div>`;
+    : `<button class="button button-small button-ghost" type="button" data-service-target="${next}">Use ${formatServiceDistance(next)} early</button>`;
+  return `<div class="notice service-choice"><p>The ${missed} service window has passed. Choose a checklist:</p><div class="panel-actions"><button class="button button-small" type="button" data-service-target="${options.missed}">Use missed ${missed}</button>${nextAction}</div></div>`;
 }
 
 function retainedChecklistTasks(target) {
@@ -177,10 +189,10 @@ function retainedChecklistTasks(target) {
 async function chooseServiceChecklist(miles) {
   const options = serviceChecklistOptions();
   if (!options.choices.includes(miles) || !state.checklist) return;
-  state.checklist.targetMiles = miles;
-  state.checklist.serviceChoiceMiles = miles;
-  state.checklist.checked = retainedChecklistTasks(miles);
-  await putRecord('state', state.checklist);
+  const checklist = { ...state.checklist, targetMiles: miles, serviceChoiceMiles: miles,
+    serviceChoiceForMissedMiles: options.missed, checked: retainedChecklistTasks(miles) };
+  await putRecord('state', checklist);
+  state.checklist = checklist;
   renderDashboard();
   renderSchedule();
 }
@@ -374,6 +386,7 @@ function renderDashboard() {
   }
   if (options.missed !== null) state.checklist.serviceChoiceMiles = target;
   else delete state.checklist.serviceChoiceMiles;
+  if (state.checklist.serviceChoiceForMissedMiles !== options.missed) delete state.checklist.serviceChoiceForMissedMiles;
   if (target === null) {
     $('#complete-service').disabled = true;
     $('#next-service-miles').textContent = 'Unavailable';
@@ -606,7 +619,8 @@ async function importBackup(file) {
         ((item.id === 'current' || item.id.startsWith('checklist:')) &&
          (!ids.has(item.id === 'current' ? 'primary' : item.id.slice('checklist:'.length)) ||
           !Array.isArray(item.checked) || item.checked.some(id => typeof id !== 'string') ||
-          (item.serviceChoiceMiles !== undefined && (!Number.isFinite(Number(item.serviceChoiceMiles)) || Number(item.serviceChoiceMiles) <= 0))))) throw new Error('A state record in the backup is invalid.');
+          (item.serviceChoiceMiles !== undefined && (!Number.isFinite(Number(item.serviceChoiceMiles)) || Number(item.serviceChoiceMiles) <= 0)) ||
+          (item.serviceChoiceForMissedMiles !== undefined && (!Number.isFinite(Number(item.serviceChoiceForMissedMiles)) || Number(item.serviceChoiceForMissedMiles) <= 0))))) throw new Error('A state record in the backup is invalid.');
     stateIds.add(item.id);
   }
   if (!confirm('Import will replace all local motorcycles, photos, history, and checklists. Continue?')) return;
@@ -648,6 +662,7 @@ function renderAll() {
   state.schedule = selectSchedule(state.profile, state.baseline, state.schedule2017, state.schedule2018, state.schedule2023, state.schedule2024, state.schedule2025, state.twinCam2017, state.schedule2020, state.schedule2022, state.schedule2019, state.schedule2021, state.schedule2026, state.schedule2001, state.schedule2012);
   renderGarage();
   renderDashboard();
+  renderMotorcycle();
   renderSchedule();
   renderHistory();
   renderSources();
@@ -787,6 +802,7 @@ function bindEvents() {
       state.checklist.checked = [];
       state.checklist.targetMiles = serviceChecklistOptions().target;
       delete state.checklist.serviceChoiceMiles;
+      delete state.checklist.serviceChoiceForMissedMiles;
       await putRecord('state', state.checklist);
     } else if (state.checklist && profileReady() && serviceIntervals(state.profile.odometer, state.schedule).next !== null) {
       state.checklist.checked = [];
