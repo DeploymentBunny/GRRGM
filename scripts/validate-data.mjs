@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isExcludedSpecialModel } from '../js/models.js';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
 const catalog = await read('data/catalog.json');
@@ -65,11 +66,13 @@ for (const year of catalog.years) {
   const entries = candidates.years[String(year)];
   assert(Array.isArray(entries) && entries.length > 0, `Missing model candidates for ${year}.`);
   assert(entries.every(entry => Number.isInteger(entry.id) && entry.id > 0 && typeof entry.name === 'string' && entry.name.trim()), `Invalid model candidate for ${year}.`);
+  assert(entries.every(entry => !isExcludedSpecialModel(entry)), `Excluded special model candidate in ${year}.`);
   assert(new Set(entries.map(entry => entry.id)).size === entries.length, `Duplicate candidate id in ${year}.`);
 }
 const modelKeys = new Set();
 for (const model of catalog.models) {
   const key = `${model.year}:${model.code}`;
+  assert(!isExcludedSpecialModel(model), `Excluded special model preset ${key}.`);
   assert(!modelKeys.has(key), `Duplicate model preset ${key}.`);
   modelKeys.add(key);
   const families = catalog.familiesByYear[String(model.year)] || catalog.legacyFamilies;
@@ -141,6 +144,9 @@ for (const task of schedule2021.tasks) {
 assert(new Set(schedule2021.timeOrDistance.map(task => task.id)).size === schedule2021.timeOrDistance.length, 'Duplicate 2021 time/distance task id.');
 for (const id of schedule2021.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2022.coverage.years.join(',') === '2022' && schedule2022.coverage.families.join(',') === 'Softail,Touring' && schedule2022.coverage.variants.join(',') === 'FL,FX,FLHT,FLHR,FLTR' && schedule2022.coverage.throughMiles === 50000, 'Unexpected 2022 schedule coverage.');
+assert(schedule2022.repeatAfterMiles === 50000 && schedule2022.repeatFromMiles === 5000 && schedule2022.repeatEveryMiles === 5000, 'Unexpected 2022 Touring recurrence.');
+assert(Array.isArray(schedule2022.repeatScheduleModelCodes) && schedule2022.repeatScheduleModelCodes.length && new Set(schedule2022.repeatScheduleModelCodes).size === schedule2022.repeatScheduleModelCodes.length, 'Invalid 2022 repeating models.');
+for (const code of schedule2022.repeatScheduleModelCodes) assert(catalog.models.some(model => model.year === 2022 && model.family === 'Touring' && model.code === code), `Unknown 2022 repeating Touring model ${code}.`);
 assert(schedule2022.intervalsMiles.join(',') === schedule.intervalsMiles.join(','), '2022 interval sequence mismatch.');
 assert(new Set(schedule2022.tasks.map(task => task.id)).size === schedule2022.tasks.length, 'Duplicate 2022 task id.');
 for (const task of schedule2022.tasks) {
@@ -181,6 +187,19 @@ for (const task of schedule2025.tasks) {
   if (task.repeatEveryMiles) assert(task.repeatFromMiles > 0 && task.repeatEveryMiles > 0, `Invalid recurrence in ${task.id}.`);
 }
 assert(new Set(schedule2025.timeOrDistance.map(task => task.id)).size === schedule2025.timeOrDistance.length, 'Duplicate 2025 time/distance task id.');
+for (const scopedSchedule of [schedule2017, schedule2018, schedule2019, schedule2020, schedule2021, schedule2022, schedule2023, schedule2024, schedule2025]) {
+  const year = scopedSchedule.coverage.years[0];
+  for (const task of [...scopedSchedule.tasks, ...scopedSchedule.timeOrDistance]) {
+    for (const field of ['modelCodes', 'excludedModelCodes', 'annualModelCodes', 'severeUseModelCodes', 'severeUseExcludedModelCodes', 'repeatModelCodes', 'repeatDistanceModelCodes', 'unknownCoolingModelCodes']) {
+      if (task[field] === undefined) continue;
+      assert(Array.isArray(task[field]) && task[field].length && new Set(task[field]).size === task[field].length, `Invalid ${field} for ${task.id}.`);
+      for (const code of task[field]) assert(catalog.models.some(model => model.year === year && model.code === code), `Unknown ${year} model ${code} in ${task.id}.`);
+    }
+    if (task.repeatModelCodes) assert(task.repeatEveryMiles > 0 && task.repeatFromMiles > 0, `Missing model-scoped recurrence in ${task.id}.`);
+    if (task.repeatDistanceModelCodes) assert(task.miles > 0, `Missing recurring distance in ${task.id}.`);
+    if (task.unknownCoolingModelCodes) assert(task.requires === 'liquidCooling', `Missing cooling requirement in ${task.id}.`);
+  }
+}
 for (const id of schedule2025.sourceIds) assert(sourceIds.has(id), `Missing source ${id}.`);
 assert(schedule2025.coverage.softailVariants.join(',') === 'FL,FX', 'Unexpected 2025 Softail model coverage.');
 assert(schedule2025.coverage.cvoVariants.join(',') === 'FLHXSE,FLTRXSE,FLTRXSTSE', 'Unexpected 2025 CVO model coverage.');
@@ -251,7 +270,7 @@ for (const entry of data.entries) {
     const allowed = (entry.field === 'Drain plug torque' && ['engine-oil', 'primary-lube', 'transmission-lube'].includes(entry.topicId)) ||
       (entry.field === 'Filler plug/dipstick torque' && entry.topicId === 'transmission-lube') ||
       (entry.field === 'Spark plug torque' && entry.topicId === 'spark-plugs');
-    assert(allowed && entry.sourceId === ownerSource && typeof entry.condition === 'string' && entry.condition.trim(), 'Torque requires an approved oil plug, source and installation condition.');
+    assert(allowed && (entry.sourceId === ownerSource || year === 2024 && entry.sourceId === 'hd-2024-touring-owner') && typeof entry.condition === 'string' && entry.condition.trim(), 'Torque requires an approved oil plug, source and installation condition.');
   }
   assert(typeof entry.value === 'string' && entry.value.trim() && typeof entry.reference === 'string' && entry.reference.trim(), 'Specification requires a value and source location.');
   assert(source && source.kind === 'primary' && (source.url || (source.access === 'user-supplied' && source.documentFile)) && /^\d{4}-\d{2}-\d{2}$/.test(source.reviewed), 'Specification requires a reviewed primary source with a URL or supplied document filename.');
@@ -259,6 +278,13 @@ for (const entry of data.entries) {
   for (const code of entry.modelCodes) assert(catalog.models.some(model => model.year === year && model.code === code &&
     (model.engineFamily === 'Milwaukee-Eight' || year === 2001 && model.engineFamily === 'Evolution' ||
       year === 2012 && model.engineFamily === 'Twin Cam' && code === 'FLHTCUSE7')), `Unknown ${year} supported model ${code}.`);
+  if (year === 2024) {
+    const modelsBySource = {
+      'hd-2024-street-road-owner': ['FLHX', 'FLTRX'],
+      'hd-2024-touring-owner': ['FLHTK', 'FLTRK', 'FLHRXS']
+    };
+    assert(modelsBySource[entry.sourceId] && entry.modelCodes.every(code => modelsBySource[entry.sourceId].includes(code)), '2024 specification does not match the models in its source manual.');
+  }
 }
 if (data.overview !== undefined) {
   assert(Array.isArray(data.overview), 'Model specification overview must be an array.');

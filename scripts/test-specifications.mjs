@@ -13,7 +13,7 @@ const models = catalog.models.filter(model => model.year === 2017 && model.engin
 for (const model of models) {
   for (const task of [...schedule.tasks, ...schedule.timeOrDistance]) {
     const details = specificationsForTask(data, model, task.id);
-    if (['forks', 'spark-plugs'].includes(task.id)) assert.equal(details, null, `${model.code}: ${task.id}`);
+    if (task.id === 'forks') assert.equal(details, null, `${model.code}: ${task.id}`);
     else assert.ok(details, `${model.code}: ${task.id}`);
   }
 }
@@ -28,7 +28,7 @@ assert.equal(specificationsForTask(fixture, street, 'tires').fields[0].entries[0
 assert.equal(specificationsForTask(fixture, road, 'tires').fields[0].entries.length, 0);
 assert.equal(specificationsForTask(fixture, street, 'tires').fields[1].entries.length, 0);
 
-const covered = ['FLTRX', 'FLHR', 'FLHTKL', 'FLHTCU', 'FLHTK SHRINE', 'FLHRC', 'FLHXS', 'FLHX', 'FLHTK', 'FLTRU', 'FLTRXS', 'FLHRXS'];
+const covered = ['FLTRX', 'FLHR', 'FLHTKL', 'FLHTCU', 'FLHRC', 'FLHXS', 'FLHX', 'FLHTK', 'FLTRU', 'FLTRXS', 'FLHRXS'];
 const fieldEntries = (model, task, field) => specificationsForTask(data, model, task).fields.find(item => item.label === field).entries;
 for (const code of covered) {
   const model = models.find(item => item.code === code);
@@ -45,6 +45,12 @@ for (const code of covered) {
     assert.ok(torque.condition && torque.reference && torque.sourceId === 'hd-2017-touring-owner');
   }
   assert.equal(fieldEntries(model, 'transmission-lube', 'Filler plug/dipstick torque')[0].value, '2.8–8.5 N·m (25–75 in-lb)');
+  assert.equal(fieldEntries(model, 'spark-plugs', 'Spark plug type').length, 0);
+  assert.equal(fieldEntries(model, 'spark-plugs', 'Spark plug size')[0].value, '10 mm');
+  assert.equal(fieldEntries(model, 'spark-plugs', 'Spark plug gap')[0].value, '0.031–0.035 in (0.80–0.90 mm)');
+  assert.equal(fieldEntries(model, 'spark-plugs', 'Spark plug torque')[0].value, '84–108 in-lb (9.5–12.2 N·m)');
+  assert.match(fieldEntries(model, 'engine-oil', 'Cold-weather service')[0].condition, /less than 15 mi/);
+  assert.equal(fieldEntries(model, 'controls', 'Lubricant')[0].value, 'HARLEY LUBE');
   assert.ok(!specificationsForTask(data, model, 'engine-oil').fields.some(field => field.label === 'Filter'));
 }
 assert.match(fieldEntries(street, 'engine-oil', 'Service fill quantity')[0].condition, /initially add 3\.8 L/i);
@@ -52,13 +58,14 @@ assert.match(fieldEntries(street, 'primary-lube', 'Service fill quantity')[0].co
 assert.match(fieldEntries(street, 'brakes', 'Front brake pad wear limit')[0].condition, /before reaching/i);
 assert.match(fieldEntries(models.find(item => item.code === 'FLHRC'), 'tires', 'Front tire pressure')[0].condition, /D402F.*laced/i);
 assert.match(fieldEntries(models.find(item => item.code === 'FLHRXS'), 'tires', 'Rear tire pressure')[0].condition, /180\/55B18/);
-for (const code of ['FLHP', 'FLHTCUTG', 'FLHXSE']) {
+for (const code of ['FLHTCUTG', 'FLHXSE']) {
   const other = models.find(item => item.code === code);
   assert.equal(fieldEntries(other, 'engine-oil', 'Service fill quantity').length, 0, `${code} must not inherit Touring data`);
   assert.equal(fieldEntries(other, 'engine-oil', 'Drain plug torque').length, 0, `${code} must not inherit Touring torque`);
   assert.equal(fieldEntries(other, 'transmission-lube', 'Filler plug/dipstick torque').length, 0);
+  assert.ok(specificationsForTask(data, other, 'spark-plugs').fields.every(field => field.entries.length === 0));
 }
-const covered2018 = ['FLHTK SHRINE', 'FLHR', 'FLHXS', 'FLHTCU', 'FLTRXS', 'FLHRC', 'FLHRXS', 'FLHX', 'FLHTK ANV', 'FLHTK', 'FLTRU', 'FLHX ANV', 'FLTRX', 'FLHXS ANX', 'FLHTKL'];
+const covered2018 = ['FLHR', 'FLHXS', 'FLHTCU', 'FLTRXS', 'FLHRC', 'FLHRXS', 'FLHX', 'FLHTK ANV', 'FLHTK', 'FLTRU', 'FLHX ANV', 'FLTRX', 'FLHXS ANX', 'FLHTKL'];
 const fields2018 = (model, task, field) => specificationsForTask(data2018, model, task).fields.find(item => item.label === field).entries;
 for (const code of covered2018) {
   const model = catalog.models.find(item => item.year === 2018 && item.code === code);
@@ -67,7 +74,13 @@ for (const code of covered2018) {
   assert.ok(scheduleReady(model));
   assert.ok(tasksForInterval(schedule2018, 1000, model).some(task => task.id === 'engine-oil'));
   assert.ok(tasksForInterval(schedule2018, 20000, model).some(task => task.id === 'transmission-lube'));
-  for (const task of ['forks', 'spark-plugs']) assert.equal(specificationsForTask(data2018, model, task), null);
+  assert.equal(specificationsForTask(data2018, model, 'forks'), null);
+  assert.equal(fields2018(model, 'spark-plugs', 'Spark plug type').length, 0);
+  assert.equal(fields2018(model, 'spark-plugs', 'Spark plug size')[0].value, '10 mm');
+  assert.equal(fields2018(model, 'spark-plugs', 'Spark plug gap')[0].value, '0.031–0.035 in (0.80–0.90 mm)');
+  assert.equal(fields2018(model, 'spark-plugs', 'Spark plug torque')[0].value, '84–108 in-lb (9.5–12.2 N·m)');
+  assert.match(fields2018(model, 'engine-oil', 'Cold-weather service')[0].condition, /less than 15 mi/);
+  assert.equal(fields2018(model, 'controls', 'Lubricant')[0].value, 'HARLEY LUBE');
   for (const task of ['engine-oil', 'primary-lube', 'transmission-lube']) {
     assert.equal(fields2018(model, task, 'Service fill quantity').length, 1, `${code}: ${task}`);
     const [torque] = fields2018(model, task, 'Drain plug torque');
@@ -80,17 +93,18 @@ for (const code of covered2018) {
   assert.equal(fields2018(model, 'brakes', 'Rear brake pad wear limit')[0].value, '0.4 mm (0.016 in) friction material minimum');
   for (const field of ['Front tire pressure', 'Rear tire pressure']) {
     const entries = fields2018(model, 'tires', field);
-    assert.equal(entries.length, ['FLHTK SHRINE', 'FLHTK ANV', 'FLHX ANV', 'FLHXS ANX'].includes(code) ? 0 : 1, `${code}: ${field}`);
+    assert.equal(entries.length, ['FLHTK ANV', 'FLHX ANV', 'FLHXS ANX'].includes(code) ? 0 : 1, `${code}: ${field}`);
   }
 }
 for (const [code, tire] of [['FLHXS', '180/55B18'], ['FLTRXS', '180/55B18'], ['FLHX', '180/65B16']]) {
   const model = catalog.models.find(item => item.year === 2018 && item.code === code);
   assert.match(fields2018(model, 'tires', 'Rear tire pressure')[0].condition, new RegExp(tire));
 }
-for (const code of ['FLHP', 'FLHTCUTG', 'FLHXSE', 'FLHC']) {
+for (const code of ['FLHTCUTG', 'FLHXSE', 'FLHC']) {
   const model = catalog.models.find(item => item.year === 2018 && item.code === code);
   assert.equal(fields2018(model, 'engine-oil', 'Service fill quantity').length, 0, `${code} must not inherit Touring data`);
   assert.equal(fields2018(model, 'engine-oil', 'Drain plug torque').length, 0);
+  assert.ok(specificationsForTask(data2018, model, 'spark-plugs').fields.every(field => field.entries.length === 0));
 }
 assert.equal(specificationsForTask(data2018, street, 'tires'), null);
 console.log('2017 specification scoping and missing-data tests passed.');

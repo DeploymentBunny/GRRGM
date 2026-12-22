@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.1.26 - 2026-12-22
+
+### Fixed
+- Cross-check the 11 supported 2017 Touring models against owner manual 99466-17ENB, Table 42. Correct recurring coolant and fuel-filter replacement and show fork overhaul only at its scheduled interval.
+- Add verified spark-plug, control-lubricant and cold-weather service details and cite the Touring owner's manual. Preserve the separate CVO and Trike behavior.
+
+## 0.1.25 - 2026-12-22
+
+### Fixed
+- Cross-check the 14 supported 2018 Touring models against owner manual 94000475EN, Table 42. Add recall and coolant-level checks, recurring coolant and fuel-filter replacement, and restrict fork overhaul to its scheduled interval.
+- Add verified spark-plug, control-lubricant and cold-weather service details and cite the Touring owner's manual. Preserve the separate Softail, CVO and Trike behavior.
+
+## 0.1.24 - 2026-12-22
+
+### Fixed
+- Cross-check the 12 supported 2019 Touring models against owner manual 94000687, Table 43. Add recall checks, recurring coolant and fuel-filter replacement, and show fork overhaul only at its scheduled interval.
+- Preserve conditional coolant tasks when cooling equipment is unknown; add verified tire, spark-plug, lubricant and cold-weather service details.
+
+## 0.1.23 - 2026-12-22
+
+### Fixed
+- Cross-check the nine supported 2020 Touring models against owner manual 94000748, Table 45. Add recall checks, correct conditional coolant inspection and recurring 30,000-mile coolant replacement, and avoid showing fork overhaul at adjacent intervals.
+- Repeat Touring fuel-filter replacement every 100,000 miles; preserve the separate 2020 Softail schedule. Add verified tire, lubricant and spark-plug specifications and correct oil and lubricant source references.
+
+## 0.1.22 - 2026-12-22
+
+### Fixed
+- Cross-check the 10 supported 2021 Touring models against owner manual 94000916, Table 49. Correct clutch cable tasks, coolant replacement to 45,000 miles, annual exhaust inspection and recall checks.
+- Add recurring 100,000-mile fuel-filter service and model-scoped tire, lubricant and spark-plug specifications; show the correct PDF page numbers.
+
+## 0.1.21 - 2026-12-22
+
+### Changed
+- Remove Shrine, Firefighter, Peace Officer and Police models and their exclusive service data. Previously saved profiles require a supported model selection; existing history is retained.
+
+## 0.1.20 - 2026-12-22
+
+### Changed
+- Remove Shrine editions from new motorcycle model selections while retaining previously saved profiles, their service data and history.
+
+## 0.1.19 - 2026-12-22
+
+### Fixed
+- Cross-check the 12 reviewed 2022 Touring models against owner manual 94001065, Table 49, including recall checks and conditional coolant tasks.
+- Repeat the reviewed Touring schedule beyond 50,000 miles, preserving the existing Softail cutoff, and apply the manual's separate spoke and fuel-filter recurrences.
+- Add model-scoped oil, lubricant, tire, coolant and spark-plug details; correct the primary-lubricant table reference and show the owner's manual as the schedule source.
+
+## 0.1.18 - 2026-12-22
+
+### Fixed
+- Cross-check the 14 reviewed 2023 Touring models against owner manual 94001074EN, including recall checks, severe-use stand lubrication and recurring spoke and fuel-filter intervals.
+- Keep conditional coolant tasks visible for reviewed models with unknown cooling equipment without assuming they are liquid-cooled.
+- Add model-scoped oil, lubricant, tire, coolant and spark-plug details and show the correct owner's manual and page numbers.
+
+## 0.1.17 - 2026-12-22
+
+### Fixed
+- Cross-check the 2024 FLHX, FLTRX, FLHTK, FLTRK and FLHRXS checklists against their respective owner's manuals, including recalls, annual tires, severe-use air-cleaner guidance and rear tire-change isolator inspection.
+- Correct the reviewed models' recurring spoke checks and fuel-filter replacement beyond 50,000 miles, and add model-scoped oil, lubricant, tire, brake, coolant and spark-plug specifications.
+- Show the appropriate supplied 2024 owner's manual and page numbers for each reviewed model.
+
+## 0.1.16 - 2026-12-22
+
+### Fixed
+- Cross-check the 2025 FLHX, FLHXU and FLTRX service checklist against owner manual 94001311EN, including recall checks, rear tire-change isolator inspection, annual tire checks and severe-use air-cleaner guidance.
+- Add model-scoped oil, lubricant, tire, coolant, brake and spark-plug specifications from that manual to the matching checklist actions.
+
+## 0.1.15 - 2026-12-22
+
+### Fixed
+- Correct the four 2026 Touring models' checklist against owner manual 94001383EN, Table 51: include brake and clutch control lubrication and the rear tire-change isolator inspection, and remove an incorrect annual windshield-bushing requirement.
+
 ## 0.1.14 - 2026-12-22
 
 ### Changed

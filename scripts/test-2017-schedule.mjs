@@ -1,15 +1,62 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, annualTasksForProfile } from '../js/schedules.js';
+import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, annualTasksForProfile, distanceTasksForInterval, distanceTasksForOdometer } from '../js/schedules.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const schedule = await read('../data/schedules/2017-m8.json');
 const schedule2018 = await read('../data/schedules/2018-m8.json');
 const baseline = await read('../data/schedules/common-m8.json');
+const catalog = await read('../data/catalog.json');
 const bike = (family, extra = {}) => ({ year: 2017, family, cooling: 'Oil/air cooled', ...extra });
 const ids = (profile, miles) => tasksForInterval(schedule, miles, profile).map(task => task.id);
 const checklistIds = (profile, miles) => checklistTasksForInterval(schedule, miles, profile).map(task => task.id);
 const timeIds = profile => schedule.timeOrDistance.filter(task => taskApplies(task, profile)).map(task => task.id);
+
+const touringCodes = ['FLHXS', 'FLHR', 'FLHRXS', 'FLHRC', 'FLHTCU', 'FLHTK', 'FLHTKL', 'FLHX', 'FLTRX', 'FLTRXS', 'FLTRU'];
+const baselineTasks = [
+  'recalls', 'calibration', 'electrical', 'tires', 'brake-fluid-level', 'brake-moisture',
+  'clutch-moisture', 'clutch-lines', 'controls', 'engine-oil', 'cooler', 'lines', 'brakes',
+  'jiffy', 'belt', 'exhaust', 'fuel-door', 'road-test'
+];
+for (const code of touringCodes) {
+  const model = { ...catalog.models.find(item => item.year === 2017 && item.code === code), spokedWheels: true };
+  assert.equal(model.code, code);
+  const coolantPossible = ['FLHRC', 'FLHTK', 'FLHTKL', 'FLTRU'].includes(code);
+  for (const miles of schedule.intervalsMiles) {
+    const expected = [...baselineTasks];
+    if (coolantPossible) expected.push('coolant-inspection');
+    if ([1000, 5000, 20000, 35000, 50000].includes(miles)) expected.push('spokes');
+    if ([1000, 10000, 20000, 30000, 40000, 50000].includes(miles)) expected.push('hand-fasteners', 'axles', 'primary-lube');
+    if ([1000, 20000, 40000].includes(miles)) expected.push('transmission-lube');
+    if ([25000, 50000].includes(miles)) expected.push('steering');
+    if ([10000, 20000, 30000, 40000, 50000].includes(miles)) expected.push('windshield');
+    if (miles > 1000) expected.push('air-cleaner');
+    if (miles === 50000) expected.push('forks');
+    assert.deepEqual(ids(model, miles).sort(), expected.sort(), `${code} at ${miles} mi`);
+  }
+  for (const miles of [30000, 60000, 90000]) {
+    assert.equal(distanceTasksForInterval(schedule, miles, model).some(task => task.id === 'coolant'), coolantPossible);
+    assert.equal(checklistIds(model, miles).includes('coolant'), coolantPossible);
+  }
+  for (const miles of [95000, 100000, 105000, 195000, 200000, 205000]) {
+    assert.ok(distanceTasksForInterval(schedule, miles, model).some(task => task.id === 'fuel-filter'));
+    assert.ok(checklistIds(model, miles).includes('fuel-filter'));
+  }
+  assert.ok(!distanceTasksForInterval(schedule, 190000, model).some(task => task.id === 'fuel-filter'));
+  assert.ok(distanceTasksForOdometer(schedule, 200000, model).some(task => task.id === 'fuel-filter'));
+  assert.ok(!checklistIds(model, 45000).includes('forks'));
+  assert.equal(checklistIds(model, 50000).filter(id => id === 'forks').length, 1);
+  assert.ok(!checklistIds(model, 55000).includes('forks'));
+  assert.ok(checklistIds(model, 5000).includes('rear-isolators'));
+  assert.ok(!ids({ ...model, spokedWheels: false }, 5000).includes('spokes'));
+}
+for (const model of catalog.models.filter(item => item.year === 2017 && ['Trike', 'CVO Touring'].includes(item.family))) {
+  for (const miles of [45000, 50000, 55000, 200000]) {
+    const tasks = checklistIds(model, miles);
+    if (miles === 200000) assert.ok(!tasks.includes('fuel-filter'));
+    if ([45000, 50000, 55000].includes(miles)) assert.ok(tasks.includes('forks'));
+  }
+}
 
 assert.equal(selectSchedule(bike('Touring'), baseline, schedule, schedule2018), schedule);
 assert.equal(selectSchedule({ year: 2020, family: 'Touring' }, baseline, schedule, schedule2018), baseline);
@@ -47,7 +94,6 @@ for (const id of ['fuel-filter', 'forks', 'coolant']) assert.ok(!noNextChecklist
 const trike = bike('Trike');
 for (const model of [
   bike('Touring'),
-  bike('Police Touring'),
   bike('CVO Touring', { scheduleVariant: 'FLHXSE' }),
   trike
 ]) assert.ok(ids(model, 1000).includes('calibration'), `ECM calibration check applies to ${model.family}`);
@@ -58,7 +104,6 @@ assert.ok(!ids(trike, 5000).includes('brake-moisture'));
 assert.ok(timeIds(trike).includes('trike-brake-fluid'));
 assert.ok(!timeIds(trike).includes('brake-fluid'));
 assert.ok(timeIds(touring).includes('brake-fluid'));
-assert.ok(!timeIds(bike('Police Touring')).includes('coolant'));
 
 for (const miles of [1000, 5000, 10000, 20000, 25000, 30000, 40000, 50000, 60000]) {
   const tasks = ids(touring, miles);

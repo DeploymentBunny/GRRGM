@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { isExcludedSpecialModel } from '../js/models.js';
 
 const catalog = JSON.parse(await readFile(new URL('../data/catalog.json', import.meta.url), 'utf8'));
 const years = {};
@@ -17,7 +18,8 @@ for (const year of catalog.years) {
     }
     ids.add(item.Model_ID);
     return { id: item.Model_ID, name: item.Model_Name.trim() };
-  }).sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+  }).filter(model => !isExcludedSpecialModel(model)).sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+  if (!years[year].length) throw new Error(`NHTSA ${year}: no supported candidate names`);
   console.log(`${year}: ${years[year].length} candidate names`);
 }
 const output = { sourceId: 'nhtsa-model-names', retrieved: new Date().toISOString().slice(0, 10), years };

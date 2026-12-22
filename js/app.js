@@ -1,6 +1,6 @@
 import { getRecord, getAllRecords, putRecord, putProfileAndActivate, deleteRecord, deleteMotorcycle, replaceAll, exportAll } from './db.js';
 import { toKm, fromKm, serviceIntervals, normalizeInterval, migrateChecklist, SERVICE_WINDOW_MILES } from './distance.js';
-import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile } from './schedules.js';
+import { selectSchedule, scheduleReady, taskApplies, taskIsAnnual, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval, annualTasksForProfile } from './schedules.js';
 import { modelsForYear, findModel, findCandidate, profileModel } from './models.js';
 import { specificationsForTask } from './specifications.js';
 
@@ -297,18 +297,20 @@ function renderGarage() {
 
 function checklistItemMarkup(task) {
   const checked = state.checklist.checked.includes(task.id);
-  const timeTask = state.schedule.timeOrDistance.find(item => item.id === task.id);
+  const timeTask = state.schedule.timeOrDistance.find(item => item.id === task.id && taskApplies(item, scheduleProfile()));
   const timing = timeTask ? [
     timeTask.months ? `${timeTask.months} months` : '',
     timeTask.miles ? formatServiceDistance(timeTask.miles) : '',
     timeTask.whicheverFirst ? 'whichever comes first' : '',
     timeTask.condition || ''
   ].filter(Boolean).join(' · ') : '';
-  const repeat = [state.schedule2012, state.schedule2017, state.schedule2018, state.schedule2019].includes(state.schedule) && timeTask && (timeTask.months || timeTask.miles) ? 'Every ' : '';
+  const repeat = timeTask && (timeTask.months || timeTask.miles) &&
+    ([state.schedule2012, state.schedule2017, state.schedule2018, state.schedule2019, state.schedule2021].includes(state.schedule) ||
+      timeTask.repeatDistanceModelCodes?.includes(state.profile.modelCode || state.profile.code)) ? 'Every ' : '';
   const notes = [
     task.dealerRecommended ? 'A service shop is recommended if data, tools, or skills are unavailable' : '',
-    task.annual ? 'Also at least annually where specified by the schedule' : '',
-    task.severeUse ? 'More frequently under severe riding conditions' : '',
+    taskIsAnnual(task, state.profile) ? 'Also at least annually where specified by the schedule' : '',
+    ((task.severeUse && !task.severeUseExcludedModelCodes?.includes(state.profile.modelCode || state.profile.code)) || task.severeUseModelCodes?.includes(state.profile.modelCode || state.profile.code)) ? 'More frequently under severe riding conditions' : '',
     timing ? `${repeat}${timing}` : ''
   ].filter(Boolean).join(' · ');
   return `<div class="check-item"><input id="check-${escapeHtml(task.id)}" type="checkbox" data-task-id="${escapeHtml(task.id)}" ${checked ? 'checked' : ''}><div><label for="check-${escapeHtml(task.id)}"><strong>${escapeHtml(task.label)}</strong></label><small>${escapeHtml(notes || task.action)}</small>${procedureDetailsMarkup(task)}${taskDetails(task)}</div><span class="risk risk-${task.risk}">${riskLabel(task.risk)}</span></div>`;
@@ -414,29 +416,44 @@ function updateProgress() {
 }
 
 function scheduleSourceMarkup() {
-  const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.schedule2012 ? 2012 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule === state.schedule2022 ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : null;
+  const year = state.schedule === state.schedule2001 ? 2001 : state.schedule === state.schedule2012 ? 2012 : state.schedule === state.twinCam2017 || state.schedule === state.schedule2017 ? 2017 : state.schedule === state.schedule2018 ? 2018 : state.schedule === state.schedule2019 ? 2019 : state.schedule === state.schedule2020 ? 2020 : state.schedule === state.schedule2021 ? 2021 : state.schedule2022 && state.schedule?.id === state.schedule2022.id ? 2022 : state.schedule === state.schedule2023 ? 2023 : state.schedule === state.schedule2024 ? 2024 : state.schedule === state.schedule2025 ? 2025 : state.schedule === state.schedule2026 ? 2026 : null;
+  const code = profileModel(state.catalog, state.profile)?.code;
+  const manual2017 = year === 2017 && state.profile?.family === 'Touring' && Boolean(code);
+  const manual2018 = year === 2018 && state.profile?.family === 'Touring' && Boolean(code);
+  const manual2024Street = year === 2024 && ['FLHX', 'FLTRX'].includes(code);
+  const manual2024Touring = year === 2024 && ['FLHTK', 'FLTRK', 'FLHRXS'].includes(code);
+  const manual2023 = year === 2023 && state.profile?.family === 'Touring' &&
+    profileModel(state.catalog, state.profile)?.sourceIds.includes('hd-2023-touring-owner');
+  const manual2022 = year === 2022 && state.schedule2022.repeatScheduleModelCodes.includes(code);
+  const manual2025 = year === 2025 && ['FLHX', 'FLHXU', 'FLTRX'].includes(code);
   const pages = state.schedule === state.twinCam2017 ? '12–13' : year === 2001
     ? state.schedule2001.sourcePages.Sportster
     : year === 2012
     ? '258–260 (printed pages 244–246)'
     : year === 2026
     ? state.schedule2026.sourcePages.Touring
+    : manual2025
+    ? '266–269 (printed pages 252–255)'
     : year === 2025
     ? state.schedule2025.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2025.sourcePages[state.profile?.family] || ''
+    : manual2024Street
+    ? '251–255 (printed pages 237–241)'
+    : manual2024Touring
+    ? '253–257 (printed pages 239–243)'
     : year === 2024
     ? state.schedule2024.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2024.sourcePages[state.profile?.family] || ''
+    : manual2023
+    ? '267–271 (printed pages 253–257)'
     : year === 2023
       ? state.schedule2023.sourcePages[state.profile?.family]?.[state.profile?.scheduleVariant] || state.schedule2023.sourcePages[state.profile?.family] || ''
-    : year === 2017 ? state.profile?.family === 'Trike' ? '21–22'
-      : state.profile?.family === 'Police Touring' ? '6–7'
+    : manual2017 ? '267–271 (printed pages 253–257)' : year === 2017 ? state.profile?.family === 'Trike' ? '21–22'
       : state.profile?.family === 'CVO Touring' ? state.profile.scheduleVariant === 'FLHTKSE' ? '8–9' : '10–11'
-      : '4–5' : year === 2018
+      : '4–5' : manual2018 ? '269–273 (printed pages 257–261)' : year === 2018
       ? state.profile?.family === 'Softail' ? '13–14'
         : state.profile?.family === 'Trike' ? '15–16'
-        : state.profile?.family === 'Police Touring' ? '6–7'
         : state.profile?.family === 'CVO Touring' ? state.profile.scheduleVariant === 'FLHTKSE' ? '8–9'
           : state.profile.scheduleVariant === 'FLHXSE' ? '9–10' : '11–12'
-        : '4–5' : year === 2019 ? '267–270 (printed pages 253–256)' : year === 2020 ? state.profile?.family === 'Softail' ? '19–20' : '267–270 (printed pages 255–258)' : year === 2021 ? '261–264' : year === 2022 ? '3–23' : '';
+        : '4–5' : year === 2019 ? '267–270 (printed pages 253–256)' : year === 2020 ? state.profile?.family === 'Softail' ? '19–20' : '267–270 (printed pages 255–258)'         : year === 2021 ? '275–278 (printed pages 261–264)' : manual2022 ? '273–276 (printed pages 261–264)' : year === 2022 ? '3–23' : '';
   let scheduleLabel = state.schedule === state.twinCam2017 ? '2017 Twin Cam Dyna schedule' : `${year} schedule`;
   if ((year === 2024 || year === 2025) && state.profile?.family === 'CVO Touring') {
     scheduleLabel = `${year} ${state.profile.scheduleVariant} schedule`;
@@ -446,11 +463,11 @@ function scheduleSourceMarkup() {
     scheduleLabel = `2023 ${state.profile.scheduleVariant} schedule`;
   }
   const sourceId2022 = state.profile?.family === 'Touring' ? `hd-2022-touring-${state.profile?.scheduleVariant?.toLowerCase()}-schedule` : `hd-2022-softail-${state.profile?.scheduleVariant === 'FX' ? 'fx' : 'fl'}-schedule`;
-  const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2012 ? 'hd-2012-flhtcuse7-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : year === 2026 ? 'hd-2026-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
-  const sourceTitle = year === 2001 || year === 2012 || year === 2019 || year >= 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
+  const source = year ? state.sources.sources.find(item => item.id === (year === 2001 ? 'hd-2001-sportster-owner' : year === 2012 ? 'hd-2012-flhtcuse7-owner' : manual2017 ? 'hd-2017-touring-owner' : manual2018 ? 'hd-2018-touring-owner' : manual2022 ? 'hd-2022-touring-owner' : year === 2022 ? sourceId2022 : year === 2019 ? 'hd-2019-touring-owner' : year === 2026 ? 'hd-2026-touring-owner' : manual2025 ? 'hd-2025-touring-owner' : manual2024Street ? 'hd-2024-street-road-owner' : manual2024Touring ? 'hd-2024-touring-owner' : manual2023 ? 'hd-2023-touring-owner' : (year === 2020 || year === 2021) && state.profile?.family === 'Touring' ? `hd-${year}-touring-owner` : `hd-${year}-schedule`)) : null;
+  const sourceTitle = year === 2001 || year === 2012 || manual2017 || manual2018 || year === 2019 || year >= 2020 ? source.title : `Harley-Davidson ${year} Maintenance Schedules`;
   const sourceReference = source?.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(sourceTitle)}</a>` : escapeHtml(sourceTitle);
   if (!year) return '';
-  return `<details class="task-details checklist-reference"><summary>Service schedule source</summary><p>${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.</p></details>`;
+  return `<details class="task-details checklist-reference"><summary>Service schedule source</summary><p>${scheduleLabel}: ${sourceReference}, PDF pages ${pages}. ${manual2017 || manual2018 || year === 2019 ? 'The manual has an unchecked Japan applicability box, interpreted as excluding Japan; verify local requirements and fitted equipment. ' : ''}For torque instructions, see Shop Practices in the model-specific service manual.</p></details>`;
 }
 
 function renderSchedule(interval) {

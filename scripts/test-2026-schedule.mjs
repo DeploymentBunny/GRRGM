@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, distanceTasksForInterval } from '../js/schedules.js';
+import { selectSchedule, scheduleReady, taskApplies, tasksForInterval, checklistTasksForInterval, distanceTasksForInterval } from '../js/schedules.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const catalog = await read('../data/catalog.json');
@@ -28,6 +28,12 @@ for (const code of ['FLHXL', 'FLHX', 'FLTRXL', 'FLTRX']) {
   assert.ok(ids(profile, 1000).includes('recalls'));
   assert.ok(ids(profile, 1000).includes('calibration'));
   assert.ok(ids(profile, 1000).includes('engine-oil'));
+  for (const miles of [1000, 5000, 10000, 50000]) {
+    const checklist = checklistTasksForInterval(schedule, miles, profile);
+    assert.ok(checklist.some(task => task.id === 'controls'), `${code} must include brake and clutch control lubrication at ${miles} mi.`);
+    assert.ok(checklist.some(task => task.id === 'rear-isolators' && task.condition === 'At each rear tire change'), `${code} must show the conditional rear isolator inspection.`);
+    assert.equal(checklist.some(task => task.id === 'touring-windshield'), miles === 10000 || miles === 50000, `Windshield inspection must follow the manual's mileage intervals at ${miles} mi.`);
+  }
   assert.ok(ids(profile, 45000).includes('coolant-replacement'));
   assert.ok(ids(profile, 50000).includes('front-forks'));
   assert.ok(distanceTasksForInterval(schedule, 30000, profile).some(task => task.id === 'spark-plugs'));

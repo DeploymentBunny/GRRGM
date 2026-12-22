@@ -30,7 +30,7 @@
     {"id":"touring-front-brake-fastener","label":"Tighten front brake handlebar clamp screw","action":"Torque check","intervals":[1000,10000,20000,30000,40000,50000],"annual":true,"risk":"advanced","dealerRecommended":true,"manualRequired":true},
     {"id":"touring-front-axle-fastener","label":"Tighten front axle nut","action":"Torque check","intervals":[1000,10000,20000,30000,40000,50000],"annual":true,"risk":"advanced","dealerRecommended":true,"manualRequired":true},
     {"id":"steering-bearings","label":"Lubricate steering head bearings","action":"Lubrication","intervals":[25000,50000],"risk":"advanced","dealerRecommended":true,"manualRequired":true},
-    {"id":"touring-windshield","label":"Inspect windshield bushings if equipped","action":"Inspection","intervals":[10000,20000,30000,40000,50000],"annual":true,"risk":"intermediate"},
+    {"id":"touring-windshield","label":"Inspect windshield bushings if equipped","action":"Inspection","intervals":[10000,20000,30000,40000,50000],"risk":"intermediate"},
     {"id":"air-cleaner","label":"Inspect air cleaner filter","action":"Inspection","intervals":[5000,10000,15000,20000,25000,30000,35000,40000,45000,50000],"risk":"basic","severeUse":true},
     {"id":"engine-oil","label":"Replace engine oil and filter","action":"Replacement","intervals":"all","annual":true,"risk":"intermediate","severeUse":true},
     {"id":"engine-coolant-check","label":"Check engine coolant level, freeze point and leaks","action":"Inspection","intervals":"all","requires":"liquidCooling","risk":"intermediate"},
@@ -47,6 +47,7 @@
     {"id":"belt-inspection","label":"Inspect drive belt and sprockets","action":"Inspection","intervals":"all","risk":"advanced","dealerRecommended":true},
     {"id":"belt-adjustment","label":"Adjust drive belt","action":"Adjustment","intervals":"all","risk":"advanced","dealerRecommended":true,"manualRequired":true},
     {"id":"side-stand","label":"Lubricate jiffy stand","action":"Lubrication","intervals":"all","risk":"intermediate","dealerRecommended":true,"severeUse":true},
+    {"id":"controls","label":"Lubricate brake and clutch controls","action":"Lubrication","intervals":"all","risk":"intermediate","dealerRecommended":true},
     {"id":"touring-rear-axle-fastener","label":"Tighten rear axle nut","action":"Torque check","intervals":[1000,10000,20000,30000,40000,50000],"annual":true,"risk":"advanced","dealerRecommended":true,"manualRequired":true},
     {"id":"exhaust","label":"Inspect exhaust system, fasteners and shields","action":"Inspection","intervals":"all","annual":true,"risk":"intermediate","severeUse":true},
     {"id":"fuel-door","label":"Lubricate fuel door hinge and latch","action":"Lubrication","intervals":"all","risk":"basic"},
@@ -57,7 +58,8 @@
     {"id":"battery","label":"Check battery, terminal torque and clean connections; lubricate terminals with Electrical Contact Lubricant","months":12,"risk":"intermediate"},
     {"id":"brake-fluid","label":"Flush brake systems and replace DOT 4 hydraulic brake fluid","months":24,"condition":"Sooner if moisture content is 3% or greater","risk":"advanced","dealerRecommended":true},
     {"id":"spark-plugs","label":"Replace spark plugs","months":24,"miles":30000,"whicheverFirst":true,"risk":"intermediate"},
-    {"id":"fuel-filter","label":"Replace fuel filter element","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true}
+    {"id":"fuel-filter","label":"Replace fuel filter element","miles":100000,"risk":"advanced","dealerRecommended":true,"severeUse":true},
+    {"id":"rear-isolators","label":"Inspect rear sprocket isolators for wear at each rear tire change","condition":"At each rear tire change","risk":"advanced"}
   ],
   "notes": [
     "The 2026 Touring chart covers service intervals through 50,000 miles. After the final interval, repeat the schedule starting at 5,000 miles.",

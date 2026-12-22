@@ -1,3 +1,8 @@
+export function isExcludedSpecialModel(model) {
+  return /^(?:FLHP|FLHTP)$/i.test(model.code || '') ||
+    /\b(?:shrine|fire[ -]?fighter|peace[ -]+officer|police)\b/i.test(`${model.name || ''} ${model.code || ''} ${model.family || ''}`);
+}
+
 export function modelsForYear(catalog, year) {
   return catalog.models.filter(model => model.year === Number(year));
 }
